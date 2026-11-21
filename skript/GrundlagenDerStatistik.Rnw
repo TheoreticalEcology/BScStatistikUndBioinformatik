@@ -1,0 +1,2013 @@
+\documentclass[a4paper,twoside]{tufte-book} %style file is in the same folder.
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+%\usepackage{german}
+
+\usepackage{color}
+\usepackage{xcolor}
+\usepackage{framed}
+\usepackage{listings}
+
+\usepackage{graphicx}
+
+\usepackage{multicol}              
+\usepackage{multirow}
+\usepackage{booktabs}
+%\usepackage{natbib} 
+
+\usepackage[innerrightmargin = 0.7cm, innerleftmargin = 0.3cm]{mdframed}
+\usepackage{mdwlist}
+
+\usepackage[]{hyperref}
+\definecolor{darkblue}{rgb}{0,0,.5}
+\hypersetup{colorlinks=true, breaklinks=true, linkcolor=darkblue, menucolor=darkblue, urlcolor=blue, citecolor=darkblue}
+
+\usepackage[toc,page]{appendix}
+
+
+\setcounter{secnumdepth}{1}
+\setcounter{tocdepth}{1}
+
+\lstset{ % settings for listings needs to be be changed to R sytanx 
+language=R,
+breaklines = true,
+columns=fullflexible,
+breakautoindent = false,
+%basicstyle=\listingsfont, 
+basicstyle=\ttfamily \scriptsize,
+keywordstyle=\color{black},                          
+identifierstyle=\color{black},
+commentstyle=\color{gray},
+xleftmargin=3.4pt,
+xrightmargin=3.4pt,
+numbers=none,
+literate={*}{{\char42}}1
+         {-}{{\char45}}1
+         {\ }{{\copyablespace}}1
+}
+% http://www.monperrus.net/martin/copy-pastable-listings-in-pdf-from-latex
+\usepackage[space=true]{accsupp}
+% requires the latest version of package accsupp
+\newcommand{\copyablespace}{
+    \BeginAccSupp{method=hex,unicode,ActualText=00A0}
+\ %
+    \EndAccSupp{}
+}
+
+
+\makeatletter
+\renewcommand{\@chapapp}{}% Not necessary...
+\newenvironment{chapquote}[2][2em]
+  {\setlength{\@tempdima}{#1}%
+   \def\chapquote@author{#2}%
+   \parshape 1 \@tempdima \dimexpr\textwidth-2\@tempdima\relax%
+   \itshape}
+  {\par\normalfont\hfill--\ \chapquote@author\hspace*{\@tempdima}\par\bigskip}
+\makeatother
+
+
+
+<<setup, cache=FALSE, include=FALSE>>=
+library(knitr)
+opts_knit$set(tidy = T, fig=TRUE, fig.height = 4, fig.width=4, fig.align='center')
+render_listings()
+@
+
+<<echo=FALSE, cache=TRUE, results='hide', message=FALSE, warning=FALSE>>=
+set.seed(123)
+@
+
+
+
+\title{Grundlagen der\\Statistik}
+\author{Florian Hartig}
+
+
+\begin{document}
+%\SweaveOpts{concordance=TRUE} % don't activate this for knitr
+
+\let\cleardoublepage\clearpage % No empty pages between chapters
+\maketitle
+
+
+\thispagestyle{empty}
+\null
+
+
+\href{Prof. Dr. Florian Hartig}{http://www.uni-regensburg.de/biologie-vorklinische-medizin/theoretische-oekologie/mitarbeiter/hartig/index.html}\\
+University of Regensburg\\
+Germany\\[0.5cm]
+
+\begin{fullwidth}
+Vorlesungsunterlagen für Studierende der
+
+\begin{itemize*}
+  \item BSc Biostatistik
+  \item MSc Einführung in die Statistik mit R
+\end{itemize*}
+
+\vspace{0.5cm}
+
+Fehler oder Verbesserungsvorschläge bitte über den \href{https://github.com/florianhartig/Statistics/issues}{issue tracker} melden. 
+
+\end{fullwidth}
+
+
+\vfill
+\begin{fullwidth}
+Grundlagen der Statistik Version 0.1.2, compiled \today. Translated into German 2017, based on lecture notes "Essential Statistics", created 2014-2016. This work is licensed under a \href{https://creativecommons.org/licenses/by-nc-nd/4.0/}{Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International License}. 
+\end{fullwidth}
+
+
+\newpage
+\tableofcontents
+
+\chapter{Einleitung} % Use chapters instead of sections
+
+\section{Ziel und Zielgruppe diese Textes}
+	
+Ziel dieses Textes ist es, eine kurze, aber präzise Einführung in die Methoden und Philosophie der modernen Statistik zu liefern, sowie in die praktischen Arbeitsschritte, die typischerweise für die statistische Analyse von einfachen Experimenten und Beobachtungsstudien benötigt werden. Zielgruppe sind Studierende der Naturwissenschaften ohne Vorkenntnisse in Statistik oder R.
+	
+	\section{Themen der Statistik und Datenwissenschaften}
+	
+	Statistik, oder der etwas weiter gefasste modernere Begriff "Data Science" = Datenwissenschaften, befasst sich mit der Visualisierung, Beschreibung und Interpretation von Daten, sowie mit dem Erstellen von datenbasierten Vorhersagen. Dieses Skript beinhaltet eine Einführung in die vier wichtigsten Säulen der statistischen Methodik für einen quantitativen Wissenschaftler:
+	
+	\paragraph{Deskriptive Statistik:} Die deskriptive Statistik\marginnote{Deskriptive Statistik = Abbildungen, Visualisierung, Kennzahlen} beinhaltet beschreibende Analysen (Kennzahlen, beispielsweise Mittel- oder Medianwert, Korrelation, Assoziation), und die Visualisierung von Daten (Abbildungen, interaktive Visualisierung).
+	
+	\paragraph{Schließende Statistik:} Die schließende Statistik\marginnote{Schließende Statistik = Parameterschätzer, Hypothesentests, p-Werte, Modellselektion} (auch: induktive oder inferentielle Statistik) befasst sich damit, wie man aus Beobachtungen allgemeine Schlussfolgerungen ziehen kann. Das Problem hierbei ist systematische Abhängigkeiten von zufälligem "Rauschen"  zu trennen.\marginnote{Ein systematischer Effekt wäre z.B. dass Patienten schneller heilen, wenn sie ein bestimmtes Medikament bekommen. Unterschiede in der Heilung eines einzelnen Patienten können aber auch durch zufällige Effekte entstehen. Die Beobachtungen sind eine Mischung beider Prozesse.} Um herauszufinden, ob Variabilität in Daten systematische oder zufällige Ursachen hat, macht man in der schließenden Statistik typischerweise eine Reihe von Annahmen, die in einem statistischen Modell zusammengefasst werden. Diese Annamhen darüber wie Variation und Muster in den Daten erstehen nennt man den "datengenerierenden Prozess".\marginnote{Ein statistisches Modell beschreibt, wie Daten entstehen = datengenerierender Prozess} Auf Grundlage dieses Modells kann die schließende Statistik dann Wahrscheinlichkeitsaussagen für bestimmte Fragestellungen machen (z.B. wie wahrscheinlich wäre es die beobachteten Daten zu sehen, wenn man annimmt dass kein systematischer Effekt da ist). 
+	
+	\paragraph{Prädiktive Statistik und Maschinelles Lernen:} Prädiktive Statistik und maschinelles Lernen\marginnote{Maschinelles Lernen = Modelle deren Zweck vor allem Vorhersagen sind} bezeichnet Methoden, die nicht auf Erkenntnis von Zusammenhängen, sondern auf Vorhersagen optimiert sind. Diese Methoden sind besonders wichtig im kommerziell immer bedeutender werdenden Feld der "künstlichen Intelligenz" und "Big Data". Big Data bezeichnet statistische Methoden für sehr große und komplexe Datensätze,  z.B. die Datensätze die von vielen Internetfirmen (Google, Amazon) über ihre Nutzer gesammelt werden.\marginnote{Big Data = Methoden für große Datensätze, wie sie z.B. von vielen Internetfirmen (Google, Amazon) gesammelt werden} Viele Methoden der prädiktiven Statistik benutzen komplexe Algorithmen, die automatisch tausende von möglichen erklärenden Variable in einem Modell kombinieren. Diese Algorithmen machen oft hervorragende Vorhersagen, aber die Modell sind so komplex, dass sich schwer verstehen lässt warum. Für wissenschaftliche Grundlagenforschung, in der man normalerweise an einem bestimmten Zusammenhang interessiert ist, verwendet man  daher eher schließende Methoden. Wenn es aber darum geht aus großen Datenmengen möglichst genaue Vorhersagen zu machen, z.B. was Kunden interessiert, ohne dass das "warum" im Vordergrund steht, kommen Methoden der prädiktiven Statistik zum Einsatz. 
+	
+	\paragraph{Versuchsplanung:} Versuchsplanung oder experimentelles Design\marginnote{Versuchsplanung oder experimentelles Design = wie erzeugt man gute Daten?} umfasst alle Aspekte der Datenerzeugung, insbesondere Fragen wie "Welche Variablen sollten erfasst werden?", "Wie viele Replikate werden benötigt?", "Wie sollten die Variablen in einem Experiment optimalerweise verändert werden?". Versuchsplanung ist offensichtlich von großer Wichtigkeit für die empirisch arbeitenden Wissenschaften (sowohl die Naturwissenschaften, als auch die empirischen Sozialwissenschaften). 
+	
+	
+\vspace{1cm}
+\begin{fullwidth}
+\begin{mdframed}[backgroundcolor=black!10,rightline=false,leftline=false]
+    
+\textbf{Übungsfragen} 
+\textbf{1.1} Was ist der Unterschied zwischen deskriptiver und schließender Statistik?
+
+
+\end{mdframed}
+\end{fullwidth}
+	
+	\section{Die R Umgebung für wissenschaftliches Rechnen}
+	
+	Die Zeiten, in denen man statistische Analysen mit Papier und Bleistift, oder später mit einem Taschenrechner durchführen konnte, sind vorbei. Heute werden statistische Analysen praktisch ausschließlich am Computer durchgeführt. Hierfür gibt es eine Reihe von wichtigen Programmen, die alle verschieden Stärken und Schwächen haben\marginnote{Eine Aufstellung von verschiedenen Statistikprogrammen finden sie \href{https://www.inwt-statistics.de/blog-artikel-lesen/Statistik-Software-R_SAS_SPSS_STATA_im_Vergleich.html}{hier}}. In diesem Text werden alle Beispiele mit dem Statistikprogramm R berechnet. Die Vorteile von R sind:
+	
+		\begin{itemize}
+		\item Es ist kostenlos (open source)
+		\item Es ist eine Skriptsprache 
+		\item Im Bereich Biologie / Ökologie hat R mit Abstand den größten Funktionsumfang aller verfügbaren Programme, und am weitesten verbreitet. 
+	\end{itemize}
+	
+
+Also, R ist einfach der Standard, und Sie sollten sich an diese Umgebung gewöhnen wenn Sie sie nicht schon kennen. Wir werden in diesem Text immer wieder Beispiele mit R sehen, und mehrere umfangreiche Appendices am Ende zeigen, wie man die hier behandelten Inhalte in R berechnen würde. Trotzdem will dieser Text keine Einführung in die Spezifika der Sprache R geben. Hierzu gibt es schon viele andere Anleitungen. Ein Übersicht ist  \href{http://biometry.github.io/APES/R/R10-gettingStarted.html}{hier} verfügbar, inklusive Hilfestellungen zur Installation von R und zusätzlicher Software wir RStudio.
+	
+	\begin{figure}[]
+		\begin{center}
+			\includegraphics[width = 10cm]{rst_interface.png}
+			\caption{RStudio ist der wohl beliebteste Editor für R. R ist eine script-basierende Sprache. Das heißt man kommuniziert nicht über Mauseingaben mit dem Computer, sondern anhand von schriftlichen Befehlen in der R Konsole, bzw. über ein Textdokuments, welches dann an die R Konsole geschickt wird. Nach kurzer Eingewöhnungszeit merkt man, wie komfortabel und vorteilhaft diese Vorgehensweise ist - so sind alle Schritte der Analyse in einem Textdokument aufgelistet, und man kann leicht die komplette Analyse nachvollziehen, oder wiederholen wenn Änderungen gemacht werden müssen.}
+			\label{fig: Rstudio1}
+		\end{center}
+	\end{figure}
+	
+
+Der Rest dieses Textes befasst sich mit den vier Grundthemen der Statistik, die in der Einführung genannt wurden: deskriptive Statistik, schließende Statistik, prädiktive Statistik und Versuchsplanung. Bevor wir uns diesen Themen widmen, wollen wir uns aber erst noch einmal genauer mit dem befassen worum sich in der Statistik alles dreht: die Daten.
+
+\chapter{Daten, Zufall, und der datengenerierende Prozess}
+
+\begin{chapquote}{W. Edwards Deming (attrib), \textit{Seminars}}
+``In God we Trust, all others bring data'' 
+\end{chapquote}
+
+	
+\section{Die Daten: Darstellung und Skalenniveaus}
+
+Grundlage der Statistik und der Wissenschaft im Allgemeinen sind Beobachtungen der Natur. Wenn diese Beobachtungen in irgendeiner Form systematisch interpretiert werden sprechen wir von Daten.
+
+Daten bestehen üblicherweise aus einzelnen Beobachtungen einer oder mehrere Variablen. Unter diesen Variable gibt es oft eine Variable, die uns besonders interessiert, und von der wir wissen wollen wie sie von anderen Variablen beeinflusst wird. \marginnote{Abhängige Variable = unser Fokus, Frage ist wie diese Variable von anderen Faktoren beeinflusst wird.}  Diese Variable wird als ``abhängige Variable'' bezeichnet (auch Antwort- oder Responsevariable). Anderen Variablen, die unsere Antwortvariable beeinflussen, nennt man "erklärende Variablen" (auch: Prädiktoren, Kovariaten oder unabhängige Variablen).\marginnote{Erklärende Variablen sind Variablen, die potentiell einen Einfluss auf die abhängige Variable ausüben.} Ein Beispiel: in einer medizinischen Studie ist der Heilungserfolg typischerweise die abhängige Variable, während die Information ob ein Medikament gegeben wurde (Behandlung) oder nicht (Kontrolle) die erklärende Variable ist. 
+
+Normalerweise \marginnote{Die Methoden der multivariaten Statistik befassen sich mit Situationen, in denen wir mehrere Variablen als abhängig betrachten} ist die abhängige Variable univariat (d.h. sie besteht aus einem Wert). Es gibt aber auch Fälle, in denen man an komplexeren abhängigen Variablen interessiert ist. Ein Beispiel wäre, wie sich Kombinationen aus Arteigenschaften (Gewicht, Physiologie, ...) mit der Umwelt verändern. Das Auswerten solcher Daten wird als multivariate Statistik bezeichnet. Wir werden solche Methoden nur am Rande erwähnen - weiterführende Informationen über multivariate Statistik sind \href{http://biometry.github.io/APES/Stats/stats50-MultivariateStatistics.html}{hier} verfügbar.
+
+Neben der Unterscheidung in abhängige und unabhängige Variablen unterscheiden sich Variable außerdem in ihrem Typ. Eine numerische Variable (z.B. Gewicht) ist konzeptionell anders als eine Variable, die nur entweder rot, grün, oder blau wird. Der Fachbegriff in der Statistik für den Typ ist das Wort "Skalenniveau".\marginnote{Skalenniveau = Variablentyp. Wichtige Typen: ungeordnet (nominal), geordnet (ordinal), numerisch (metrisch)} Man unterscheidet die folgenden Typen:
+	
+	\begin{itemize}
+	  \item Numerische (metrische) Variablen - metrische Variablen erkennt man daran, dass sie sich wie Distanzen verhalten, z.B. können Sie in sinnvoller Weise addiert werden. Die meisten Messgrößen im Labor (Temperatur, Konzentration, Zeit, Längen etc.) sind metrisch. Zwei für die Statistik wichtige Untertypen sind
+		\begin{itemize}
+  		\item Kontinuierliche metrische Variablen, z.B. Temperatur
+  		\item Ganzzahlig metrische Variablen. Hierzu zählt der wichtige Spezialfall der Zähldaten, z.B. 0,1,2,3, ...
+		\end{itemize}	  
+		\item Geordnete (ordinale) Variablen (klein, mittel, groß).\footnote{Ordinale und nominal Variable werden manchmal auch als "kategorial" bezeichnet, weil sie sie nur eine feste Auswahl von Werten (Kategorien) annehmen.}
+		\item Ungeordnete (nominale) Variablen (z.B. rot, grün, blau). Ein Spezialfall sind binären (dichotome) Variablen (z.B. verstorben / überlebt) die oft durch 0/1 codiert werden.
+	\end{itemize}
+	Bei statistischen Auswertungen ist es äußerst wichtig sich klarzumachen, welches Skalenniveau die verschieden Variable haben. Wie wir später lernen werden, bestimmt das Skalenniveau welche Methoden der deskriptiven und schließenden Statistik angewandt werden können. Falls Sie ein Statistikprogramm (z.B. R) benutzen, wird dieses Programm typischerweise versuchen automatisch festzustellen, welches Skalenniveau vorliegt (wenn es eine Spalte mit "rot", "grün" gibt kann das offensichtlich nicht numerisch sein), und je nach Skalenniveau automatisch bestimmte Entscheidungen für Abbildungen und statistisch Verfahren treffen.\marginnote{Bei der Arbeit am Computer muss man immer prüfen, ob den Variablen das richtige Skalenniveau zugewiesen wurde.} Oft ist es aber nicht möglich, automatisch zu erkennen, ob z.B. eine Variable nominal oder ordinal behandeln werden soll. Nach dem Einlesen der Daten in ein Statistikprogramm müssen Sie deshalb immer kontrollieren, ob das Skalenniveau jeder Variable korrekt kodiert ist. 
+	
+Ein weiterer Tip: die Erfahrung zeigt, dass unerfahrene Experimentatoren dazu neigen, Variablen die eigentlich numerisch sind ordinal zu codieren. Als Beispiel: gemessen wird das Gewicht eines Tieres, aufgeschrieben wird leicht, mittel und schwer. Die Idee, die ich oft als Erklärung höre, ist dass die Messung ungenau war und die kategoriale Einteilung dem Rechnung tragen würde. Kurz gesagt: Das tut es nicht. Die kategoriale Einteilung erzeugt nur zusätzliche Probleme. Merke: Skalenniveaus werden durch die Natur der Meßgröße bestimmt. Um Messfehler zu behandeln gibt es andere Methoden.  
+		
+	\vspace{1cm}
+	\begin{fullwidth}
+\begin{mdframed}[backgroundcolor=black!10,rightline=false,leftline=false]
+			
+			\textbf{Anwendung in R:} 
+			
+			Die grundlegende Datenstruktur in R ist der "data.frame". Ein data.frame ist eine Datentabelle, wobei jede Spalte einen anderen Datentyp (Skalenniveau) haben kann. Mögliche Typen sind:
+			
+			\begin{itemize*}
+				\item integer - ganzzahlig
+				\item numeric - kontinuierliche Zahlen (Gleitkommazahl)
+				\item boolean - wahr / falsch
+				\item factor - kategoriale Variablen. Der Standard ist ungeordnet (z.B. rot, grün, blau), aber man kann auch einen geordneten factor (z.B. klein, mittel, groß) erzeugen.
+			\end{itemize*}
+			
+			Außerdem taucht in realen Datensätzen oft der Wert "NA" auf. Dies ist die Bezeichnung für eine fehlende Beobachtung. Ähnlich, jedoch nicht identisch, ist "NaN" (not a number), was bei einer nicht ausführbaren Rechnung als Ergebnis auftreten kann.
+			
+			Der einfachste Weg um Daten als data.frame in RStudio einzulesen ist der "Import Dataset" im oberen rechten Teil des RStudio Editors. Natürlich geht es aber auch per Skript. Genaueres kann unter "Handling data in R " im Anhang~\ref{HandlingDataInR}, oder auf \href{http://biometry.github.io/APES/R/R20-DataStructures.html}{der Seite hier} nachgelesen werden.
+			
+			\textbf{Wichtig:} Nachdem die Daten eingelesen wurden muss man immer überprüfen ob die Werte und auch der Typ richtig eingelesen wurde. Ein häufiges Problem ist das numerische Werte als factor eingelesen werden (z.B. reicht ein versehentlicher Buchstabe in den Rohdaten so dass R die Spalte als Faktor interpretiert). Um die Daten zu überprüfen ist die R Funktion str(), also str(TheNameOfMyData) hilfreich. Der str Befehl steht für "structure", und zeigt dem Benutzer die Struktur inklusive Typ eines Datenobjektes an. 			
+		\end{mdframed}
+	\end{fullwidth}
+	
+
+\section{Der Zufall: Stichprobe, Populationen und der datengenerierende Prozess}
+	
+Daten sind der eine Grundpfeiler der Statistik. Der andere Pfeiler ist der Zufall.\marginnote{Daten entstehen aus einer Mischung von systematischen und zufälligen Prozessen.} In der Statistik stellt man sich vor, dass es systematische Beziehungen in und zwischen Variablen gibt, über die wir gerne etwas lernen würden. Diese Beziehungen sind aber von zufälliger Variabilität in den beobachteten Variablen überdeckt. Um die systematischen von den zufälligen Prozessen zu trennen, brauchen wir die Methoden der Statistik, insbesondere der schließenden Statistik. Mehr dazu später. Hier wollen wir uns zuerst mit der Frage beschäftigen: wie entsteht überhaupt der Zufall in den Daten?
+	
+Stellen wir uns sich vor,\marginnote{Die Population ist die Menge aller Beobachtungen, die man machen können. Die Stichprobe sind die Beobachtungen, die tatsächlich gemacht wurden.} dass wir gerne wissen würden wie schnell ein Baum in Deutschland im Durchschnitt wächst. Um diese Frage so exakt wie möglich zu beantworten würde man idealerweise alle Bäume in Deutschland wiederholt messen. Dies ist aber offensichtlich unpraktikabel. Also misst man nur eine kleine Menge von normalerweise zufällig ausgewählten Bäumen, und hofft dass die Eigenschaften dieser Bäume ähnlich (=repräsentativ) für die Eigenschaften aller deutschen Bäume sind. Der statistische Terminus für 'alle Bäume in Deutschland' lautet "Population" und die Bezeichnung der ausgewählten gemessenen Bäume ist die "Stichprobe".
+		
+Ich hoffe es ist einsichtig, dass sich die Stichprobe\marginnote{Stichproben erzeugt Zufälligkeit.} bei repräsentativer Auswahl (mehr dazu im Kapitel zur Versuchsplanung) ähnlich verhält wie die ganze Population. Wenn wir statistische Berechnungen auf der Stichprobe ausführen, können wir erwarten, dass die resultierenden Werte der Population ähnlich. Die Werte der Stichproben werden aber nicht genau dem Wert der Population entsprechen, sondern um den wahren Wert der Population schwanken.
+
+%Um ein Beispiel zu geben kehren wir zu den Bäumen zurück: aus logistischen Gründen können wir jedes Jahr nur eine Stichprobe von 1000 Bäumen untersuchen. Wenn wir die Wachstumsrate dieser 1000 Bäume berechnen wird sie ähnlich, aber nicht gleich der Wachstumsrate der Population aller Bäume in Deutschland sein, und wenn wir das jedes Jahr wiederholen wird der Wert der Stichprobe in einem Jahr über, und in einem anderen Jahr unter der Rate der ganzen Population sein. 
+	
+Der Prozess der\marginnote{Die Stichprobe ist nur einer der vielen Prozesse die Zufälligkeit erzeugen.} Stichprobe ist eine Erklärung, wie der Zufall in unsere Daten entsteht. Viele klassische statistische Lehrbücher konzentrieren sich ausschließlich auf diesen Prozess, wodurch sich das Problem der Statistik auf das Problem reduziert die Eigenschaften der Population aus den Eigenschaften der Stichprobe zu schätzen. Leider stößt diese relativ einfache Denkmodell bei vielen komplexeren statistischen Problem an seine Grenzen. Stellen uns z.B. vor, wir erhalten Daten durch den folgenden Prozess: eine Person geht zu zufällig ausgewählten Punkten in einem Wald und ermittelt die Strahlung die von der Vegetation absorbiert wird. Beim Messprozess entsteht Variation durch die innerhalb von Minuten wechselnde Bewölkung, der Fehler des Messinstruments, und dadurch dass die messende Person manchmal Ablesefehler macht. Man kann sich die Erzeugung dieser Daten natürlich trotzdem als das Ziehen aus einer abstrakten Population vorstellen, aber meiner Erfahrung nach führt diese Idealisierung oft zu Verwirrung. 
+	
+	
+Eine moderneres und allgemeineres Gedankenmodell für die Entstehung von Daten ist der "datengenerierende Prozess".\marginnote{Der datengenerierende Prozess beschreibt, wie Zufälligkeit in einer Stichprobe entsteht.} Der datengenerierende Prozess beschreibt, wie die Beobachtungen aus einer Reihe systematischer oder zufälliger Prozesse entstehen. Dies beinhaltet den Prozess der Stichprobenerhebung, aber auch die vielen anderen Vorgänge, die zu systematische und zufällige Mustern in den Daten führen. Mit dieser Vorstellung können wir jetzt sagen: das Ziel der Statistik ist es, aus den Daten auf die Eigenschaften des datengenerierenden Prozesses zu schließen. 
+	
+\begin{figure}[]
+\begin{center}
+	\includegraphics[width = 20cm]{DGP-and-InductiveStats}
+	\caption{Illustration des datengenerierenden Prozesses. Unser eigentliches Ziel ist es, Wissen über einen natürlichen Zusammenhang (in diesem Fall den Parameter $\Delta$) zu gewinnen. Der Effekt von $\Delta$ wird aber durch Stochastizität im natürlichen System oder im Messprozess überdeckt, so dass sich die Unterschiede in den Beobachtungen nicht unbedingt genau $\Delta$ entsprechen. Das Ziel der schließenden Statistik ist es, auf den wahren Wert von $\Delta$, die Unsicherheit der Schätzung, und die Sicherheit über eine Effekt ungleich Null zu schließen.}
+	\label{fig: Data-generating process}
+\end{center}
+\end{figure}
+	
+Egal ob man die klassische Vorstellung der Stichprobe, oder die flexiblere Vorstellung des datengenerierenden Prozesses präferiert: die Grundidee ist, dass die Daten / Stichprobe durch eine Mischung aus systematischen und zufälligen Prozessen entstehend. Man muss deshalb gedanklich zwei Objekte strikt trennen:\marginnote{Die deskriptive Statistik beschreibt die Daten / Stichprobe, während die schließende Statistik die Eigenschaften der unterliegenden Population / des datengenerierenden Prozesses beschreibt.} die Eigenschaften der Daten / Stichprobe (z.B. Mittelwert, Minimum, Maximum), und die Eigenschaften der Population oder des datengenerierenden Prozesses. Daten / Stichprobe sind uns vollständig bekannt. Was zu tun bleibt ist diese Information möglichst kompakt darzustellen. Dies ist die Aufgabe der deskriptiven Statistik, mit der wir uns im nächsten Kapitel beschäftigen werden (siehe Kapitel~\ref{ch: deskriptive Statistik}). Die Eigenschaften der Population / des datengenerierenden Prozesses aber sind uns nicht direkt bekannt. Wir müssen sie aus den Daten schätzen. Dies ist die Aufgabe der schließenden Statistik (siehe Kapitel~\ref{ch: inductive statistics}). Die prädiktive Statistik ist eine Mischung von beiden Standpunkten: Ziel hier ist es aus einer Stichprobe die Eigenschaften der nächsten Stichprobe vorherzusagen, ohne aber notwendigerweise explizit die Population oder der datengenerierenden Prozess zu schätzen. 
+	
+
+\chapter{Deskriptive Statistik und Visualisierung}\label{ch: deskriptive Statistik}
+	
+Die deskriptive Statistik\marginnote{Wie man Daten erhebt wird später noch detaillierter im Kapitel ~\ref{ch: design of experiments} Versuchsplanung behandelt.} behandelt die Zusammenfassung und Veranschaulichung von Daten.
+	
+\section{Kennzahlen der Statistik}
+	
+Kennzahlen der Statistik\marginnote{Kennzahlen der Statistik fassen Daten numerisch zusammen} bezeichnen Rechenvorschriften (z.B. Mittelwert oder Standardabweichung), die Eigenschaften von Datensätzen numerisch zusammenfassen. Kennzahlen dienen also zur kompakten Veranschaulichung der Eigenschaften eines Datensatzes, oder zu deren Vergleich.
+	
+\subsection{Kennzahlen einer univariaten metrischen Variable - Verteilungsparameter}
+	
+Eine wichtiger Anwendungsbereich von Kennzahlen ist die Beschreibung der Verteilung einer metrischen Variable. Der Begriff der Verteilung bezieht sich auf die Häufigkeit des Vorkommens verschiedener Werte dieser Variablen. Als Beispiel kann man sich vorstellen, man habe 2000 Bäume mehrfach vermessen. Man kann jetzt die Verteilung verschiedener Werte für den Durchmesserzuwachs betrachten (siehe Abb.\ref{fig: data distribution}).
+
+
+\begin{figure}[htbp]
+\begin{center}
+<<echo=FALSE>>=
+seed = (123)
+parameter = seq(-2,8,len=500)
+
+mix <- rbinom(2000,1,0.5)
+samples = mix * rnorm(2000, mean = 3) + (1-mix)*rnorm(2000, mean = 0.5, sd=0.5)
+
+distr = (dnorm(parameter, mean = 3) + dnorm(parameter, mean = 0.5, sd=0.5)) /2
+
+plot(parameter,distr, type = "l", ylab = "Frequency", xlab = "Diameter growth [cm]", main = "Tree diameter growth data", col = "red", lwd = 2, ylim = c(0,0.5), lty = 2)
+hist(samples, breaks = 40, add = T,freq = F, col = "#99999930")
+# polygon(parameter, distr, border=NA, col="darksalmon")
+
+MLEEstimate <- parameter[which.max(distr)]
+# abline(v=MLEEstimate, col = "red")
+#text(3.1,0.4, "Mode", col = "red", cex = 1.5)
+@
+\caption{Verteilung von beobachteten zunehmenden Durchmesserzuwächsen (graue Balken). Wir nehmen an (in diesem Fall wissen wir es), dass diese Werte von wahren Verteilungen stammen (Population oder datengenerierender Prozess) die hier in einer rot-gestrichelten Linie angedeutet werden. Wenn wir nun mehr Daten aufzeichnen würden, würden sich die grauen Balken der wahren Verteilung immer mehr annähern.}
+\label{fig: data distribution}
+\end{center}
+\end{figure}
+
+Wie kann man nun die Eigenschaften der beobachteten Stichprobe zusammenfassen? Ein paar grundlegende Eigenschaften die unmittelbar verständlich sind wären beispielsweise das Minimum und das Maximum, der Mittelwert, oder der Modalwert (Maximum der Verteilung). Neben diesen gibt es zwei weitere Klassen von Kennzahlen, die von großer Wichtigkeit sind: die (zentralen) Momente und die Quantile.
+
+Der Begriff "Moment" mag vielleicht nicht jedem geläufig sein, vermutlich haben Sie aber schon das erste Moment und zweite zentrale Moment einer Verteilung berechnet, denn diese sind ebenfalls unter den Bezeichnungen Mittelwert und Standardabweichung bekannt. Allgemein wird das n-te Moment $\mu_n$ einer Verteilung $f(x)$ um einen Wert c definiert als 
+
+\begin{equation}
+\mu_n(c) = \int_{-\infty}^{\infty} f(x) (x - c)^n dx
+\end{equation}
+
+oder, für eine endliche Anzahl an Beobachtungen 
+
+\begin{equation}
+\mu_n(c) = \frac{1}{N}\sum_{i=1}^N (x_i - c)^n
+\end{equation}
+
+Das erste Moment mit $c=0$, ist der Mittelwert. Für die folgenden höheren Momente ist es üblich die zentralen Momente zu betrachten \marginnote{Die zentralen Momente beschreiben die mittelere Abweichung zum Mittelwert zur n-ten Potenz}. Man erhält diese indem man c auf den Mittelwert setz. Über die Werte des zweiten bis vierten zentralen Moments kann man auf die Form der Verteilung zurückschließen: die Varianz (n=2, identisch mit dem mittleren Quadrat der Standardabweichung=) misst die Streuung oder Breite der Verteilung; die Schiefe (n=3) misst die Asymmetrie der Verteilung (positive Schiefe = rechtsschiefe = Verteilung dehnt sich mehr nach rechts als nach links aus), und zuletzt die Wölbung (n=4), die in gewissem Sinne die Flachheit / Spitze der Verteilung misst.
+
+Um die Varianz abzuschätzen, ersetzt man oft den Term 1/N durch den Term 1/(N-1), eine sogenannte Biaskorrektur, die das Problem korrigiert dass die wahre Varianz bei kleinen Stichproben mit der "normalen" Formel oft unterschätz wird. Diese sogenannte korrigierte Stichprobenvarianz ist der Standard in den meinsten Programmen:
+
+\begin{equation}
+Var(x) = \frac{1}{N-1}\sum_{i=1}^N (x_i - c)^2
+\end{equation}
+
+Eine zweite zentrale Kennzahl sind die Quantile. Für jede kontinuierliche Verteilung können wir die Frage stellen: Wo ist der Wert, ab dem der Messwert von einer Hälfte der beobachten Daten kleiner ist? Dieser Punkt wird als Medianwert, oder auch als 0.5-Quantil bezeichnet. Allgemeiner kann man sagen, dass die 0.x Quantile der Wert ist, an dem der Anteil 0.x des Datensatzes kleiner ist. Die 0.25 und 0.75 Quantile werden auch als 1. und 3. Quartil bezeichnet. 
+
+Für eine Wahrscheinlichkeitsverteilung $p(x)$ ist die cummulative Dichtefunktion $cdf(x)$ definiert 
+
+\begin{equation}\label{eq: cummulative distr.}
+cdf(x) = \int_{-\infty}^{x} p(x') dx'
+\end{equation}
+
+\subsection{Kennzahlen der Abhängigkeit mehrerer metrischer Variablen - Korrelation}
+
+Korrelation ist eine Kennzahl die die Abhängigkeit zweier metrischer Variablen misst. Es gibt mehrere unterschiedlich definierte Korrelationskoeffizienten. Die zwei wichtigsten sind:
+
+\paragraph{Lineare Korrelationskoeffizienten:} Lineare Korrelationskoeffizienten messen die lineare Abhängigkeit zwischen zwei Variablen. Der wichtigste Vertreter ist der "Pearson'schen Korrelationskoeffizienten". Wegen seiner schnellen Berechnung und leichten Interpretation ist dieser Wert die Grundeinstellung in den meisten Statistikprogrammen. Man sollte bei der Interpretation beachten, dass der Koeffizient angibt, wie gut die Punkte auf einer geraden Linie liegen. Eine nichtlineare Abhängigkeit wird nicht als perfekt korreliert betrachtet, punktsymmetrische Abhängigkeiten haben grundsätzlich Korrelation Null (Fig.~\ref{fig: correlation}).
+
+\paragraph{Rangkorrelationskoeffizienten:} Rangkorrelationskoeffizienten, wie zum Beispiel der "Spearman'sche Rangkorrelationskoeffizient" und der "Kendall Tau Rangkorrelationskoeffizient" ermitteln, wie genau die Variablen gemeinsam tendenziell steigen oder fallen, ohne hierbei das Ausmaß oder die Linearität ihrer Steigung zu beachten. Diese werden bevorzugt, wenn man von nicht-linearen Korrelationen ausgeht. 
+
+\paragraph{Starke Korrelation != bedeutender Einfluss:} Siehe auch Fig.~\ref{fig: correlation}; ist ein oft falsch verstandener Zustand der Korrelation und Abhängigkeit - ein hoher Korrelationskoeffizient bedeutet nicht, dass eine Variable eine starke Reaktion auf eine andere bewirkt. Um eine hohe Korrelation zu erreichen braucht es nur eine geringe Streuung um die Korrelationslinie (siehe mittlere Reihe - die Auswirkung ist anders, aber die Korrelation bleibt gleich). 
+
+% note about higher-dim correlation
+
+\begin{figure}[htbp]
+\begin{center}
+<<echo = F>>=
+# From https://en.wikipedia.org/wiki/File:Correlation_examples2.svg
+
+#Title: An example of the correlation of x and y for various distributions of (x,y) pairs
+#Tags: Mathematics; Statistics; Correlation
+#Author: Denis Boigelot
+#Packets needed : mvtnorm (rmvnorm), RSVGTipsDevice (devSVGTips)
+#How to use: output()
+#
+#This is an translated version in R of an Matematica 6 code by Imagecreator.
+
+library(mvtnorm)
+
+MyPlot <- function(xy, xlim = c(-4, 4), ylim = c(-4, 4), eps = 1e-15) {
+   title = round(cor(xy[,1], xy[,2]), 1)
+   if (sd(xy[,2]) < eps) title = "" # corr. coeff. is undefined
+   plot(xy, main = title, xlab = "", ylab = "",
+        col = "darkblue", pch = 16, cex = 0.2,
+        xaxt = "n", yaxt = "n", bty = "n",
+        xlim = xlim, ylim = ylim)
+}
+
+MvNormal <- function(n = 1000, cor = 0.8) {
+   for (i in cor) {
+      sd = matrix(c(1, i, i, 1), ncol = 2)
+      x = rmvnorm(n, c(0, 0), sd)
+      MyPlot(x)
+   }
+}
+
+rotation <- function(t, X) return(X %*% matrix(c(cos(t), sin(t), -sin(t), cos(t)), ncol = 2))
+
+RotNormal <- function(n = 1000, t = pi/2) {
+   sd = matrix(c(1, 1, 1, 1), ncol = 2)
+   x = rmvnorm(n, c(0, 0), sd)
+   for (i in t)
+      MyPlot(rotation(i, x))
+}
+
+Others <- function(n = 1000) {
+   x = runif(n, -1, 1)
+   y = 4 * (x^2 - 1/2)^2 + runif(n, -1, 1)/3
+   MyPlot(cbind(x,y), xlim = c(-1, 1), ylim = c(-1/3, 1+1/3))
+
+   y = runif(n, -1, 1)
+   xy = rotation(-pi/8, cbind(x,y))
+   lim = sqrt(2+sqrt(2)) / sqrt(2)
+   MyPlot(xy, xlim = c(-lim, lim), ylim = c(-lim, lim))
+
+   xy = rotation(-pi/8, xy)
+   MyPlot(xy, xlim = c(-sqrt(2), sqrt(2)), ylim = c(-sqrt(2), sqrt(2)))
+   
+   y = 2*x^2 + runif(n, -1, 1)
+   MyPlot(cbind(x,y), xlim = c(-1, 1), ylim = c(-1, 3))
+
+   y = (x^2 + runif(n, 0, 1/2)) * sample(seq(-1, 1, 2), n, replace = TRUE)
+   MyPlot(cbind(x,y), xlim = c(-1.5, 1.5), ylim = c(-1.5, 1.5))
+
+   y = cos(x*pi) + rnorm(n, 0, 1/8)
+   x = sin(x*pi) + rnorm(n, 0, 1/8)
+   MyPlot(cbind(x,y), xlim = c(-1.5, 1.5), ylim = c(-1.5, 1.5))
+
+   xy1 = rmvnorm(n/4, c( 3,  3))
+   xy2 = rmvnorm(n/4, c(-3,  3))
+   xy3 = rmvnorm(n/4, c(-3, -3))
+   xy4 = rmvnorm(n/4, c( 3, -3))
+   MyPlot(rbind(xy1, xy2, xy3, xy4), xlim = c(-3-4, 3+4), ylim = c(-3-4, 3+4))
+}
+
+ par(mfrow = c(3, 7), oma = c(0,0,0,0), mar=c(2,2,2,0))
+ MvNormal(800, c(1.0, 0.8, 0.4, 0.0, -0.4, -0.8, -1.0));
+ RotNormal(200, c(0, pi/12, pi/6, pi/4, pi/2-pi/6, pi/2-pi/12, pi/2));
+ Others(800)
+
+@
+\caption{Beispiele einer möglichen Korrelation mit dem Pearson'schen Korrelationskoeffizienten. Beachte, dass viele Datensätze, die eine klare Abhängigkeit zwischen Variablen aufweisen, einen Pearson'schen Korrelationskoeffizienten von 0 aufweisen, da die Abhängigkeit nicht linear ist.}
+\label{fig: correlation}
+\end{center}
+\end{figure}
+
+\subsection{Verteilung und Abhängigkeit nichtmetrischer Variablen - Häufigkeit- und Kontingenztabellen}
+
+Zu guter Letzt gibt es noch die klassischen Häufigkeits- und Kreuztabellen.
+
+Eine normale Häufigkeitstabelle beschreibt die Verteilung einer nominalen oder ordinalen Variable. Eine solche Tabelle zählt einfach, wie oft verschiedene Merkmale (rot, grün, blau) in einem Datensatz vorkommen. 
+
+Eine Kontingenztabelle (auch: Kontingenztafel oder Kreuztabelle) beschreibt, wie häufig Kombinationen von Merkmalen zweier oder mehr Variablen auftreten. Wenn man z.B. einen Datensatz mit der Variable Farbe (rot, grün, blau) und Preis (hoch, niedrig) hat, zählt die Kontingenztabelle wie oft jede Kombination (z.B. rot, hoher Preis) auftritt. 
+
+Als\marginnote{Dieser Datensatz von Berkeley ist ein berühmtes Beispiel für das Simpson-Paradoxon. Weitere Informationen über dieses wichtige Phänomen im Abschnitt~\ref{ch: design of experiments}, Versuchsplanung.} Beispiel hier eine Kontingenztabelle eines berühmten Datensatzes aus R über die Zulassung von Hochschulbewerber in Berkeley, mit den Variablen Zulassung und Geschlecht. 
+
+<<>>=
+UCBAdmissions[,,1]
+@
+
+
+\vspace{1cm}
+\begin{fullwidth}
+\begin{mdframed}[backgroundcolor=black!10,rightline=false,leftline=false]
+    
+\textbf{Anwendung in R:} 
+
+Für die vielseitigen Berechnungsmöglichkeiten der deskriptiven Statistik in R, siehe \href{http://www.uni-kiel.de/psychologie/rexrepos/rerDescriptive.html}{hier}
+
+\end{mdframed}
+\end{fullwidth} 
+
+
+\section{Visualisierung}
+
+\marginnote{Gib ?anscombe in R ein, um den Code zu sehen, der diese Plots ausgibt und um die statistischen Eigenschaften des Datensatzes zu berechnen.}
+
+Kennzahlen sind sehr nützlich, können aber auch zu Fehlinterpretationen führen. Ein bekanntes Beispiel dafür ist das Anscombe Quartett, ein hypothetischer Datensatz aus vier Stichproben, die identisch bzgl. üblicher Kennzahlen wie z.B. Mittelwert, Varianz, Korrelation, Regressionslinie, etc. sind, aber sehr unterschiedliche Verteilungen aufweisen \citep{Anscombe-Graphsinstatistical-1973}. Das Beispiel zeigt, dass die Berechnung von einfachen Kennzahlen kein vollständiger Ersatz für die graphische Darstellung der Daten darstellt.
+
+
+\begin{figure}[htbp]
+\begin{center}
+<<echo = F, results="hide">>=
+
+require(stats); require(graphics)
+##-- now some "magic" to do the 4 regressions in a loop:
+ff <- y ~ x
+mods <- setNames(as.list(1:4), paste0("lm", 1:4))
+for(i in 1:4) {
+  ff[2:3] <- lapply(paste0(c("y","x"), i), as.name)
+  ## or   ff[[2]] <- as.name(paste0("y", i))
+  ##      ff[[3]] <- as.name(paste0("x", i))
+  mods[[i]] <- lmi <- lm(ff, data = anscombe)
+  print(anova(lmi))
+}
+
+## See how close they are (numerically!)
+sapply(mods, coef)
+lapply(mods, function(fm) coef(summary(fm)))
+
+## Now, do what you should have done in the first place: PLOTS
+op <- par(mfrow = c(2, 2), mar = 0.1+c(4,4,1,1), oma =  c(0, 0, 2, 0))
+for(i in 1:4) {
+  ff[2:3] <- lapply(paste0(c("y","x"), i), as.name)
+  plot(ff, data = anscombe, col = "red", pch = 21, bg = "orange", cex = 1.2,
+       xlim = c(3, 19), ylim = c(3, 13))
+  abline(mods[[i]], col = "blue")
+}
+mtext("Anscombe's 4 Regression data sets", outer = TRUE, cex = 1.5)
+par(op)
+
+@
+\caption{Anscombe's Quartet, ein hypothetischer Datensatz aus vier Variablen die identisch bzgl. üblicher Kennzahlen wie z.B. Mittelwert, Varianz, Korrelation, Regressionslinie, etc. sind, aber sehr unterschiedliche Verteilungen aufweisen.}
+\label{fig: Anscombes Quartet}
+\end{center}
+\end{figure}
+
+\subsection{Grundsätze der Visualisierung}
+
+Ein Grundsatz\marginnote{Beispiele für missverständliche Abbildungen siehe \href{https://en.wikipedia.org/wiki/Misleading_graph}{hier}} von Abbildungen und Darstellungen ist, die Daten so einsehbar und wahr wie möglich darzustellen. Der Leser sollte einen bestmöglichen überblick in kürzester Zeit über die Daten erhalten. Zusätzlich sollten die Abbildungen natürlich auch anschaulich sein. Vorab ein paar generelle Tipps, die vielleicht helfen könnten:
+
+\begin{itemize}
+\item Einfach ist besser als kompliziert
+\item Vermeide übertriebene Farben. Abbildungen sollten wenn möglich auch in schwarz-weiß leserlich sein (benutze einen Farbgradienten, der gleichzeitig ein Intensitätsgradient ist; benutze zusätzlich zu Farben auch gestrichelte Linien). Wenn dein Graph auf Farben basiert, achte darauf welche zu verwenden, die auch Menschen mit einer Rot-Grün-Schwäche erkennen können.
+\item Ehrlichkeit: vermeide Verzerrungen. Benutze quadratische Formen, außer es gibt besondere Gründe. Achsen sollten bei 0 beginnen, außer es gibt gute Gründe, die dagegen sprechen. Verwende die gleiche Skala bei der Darstellung mehrerer Abbildungen, wenn es keine Gründe gibt, die dagegen sprechen. 
+\item Manipuliere deine Abbildungen nicht!
+\item Ausgabe in einem Vektor-Format (pdf, eps, svg)
+\end{itemize}
+
+\begin{figure}[htbp]
+\begin{center}
+
+\setkeys{Gin}{width=\textwidth}
+<<echo = FALSE>>=
+par(mfrow = c(2,2))
+
+plot(co2, ylab = expression("Atmospheric concentration of CO"[2]),
+     las = 1)
+title(main = "a) Athmospheric CO2 Hawai")
+
+plot(airquality$Temp, airquality$Ozone, xlab = "Temperature", ylab = "Ozone", main = "b) Temperature vs. Ozone")
+
+barplot(table(mtcars$gear, mtcars$cyl), beside=T, xlab = "cylinders", main = "c) Gears / cylinders of cars")
+legend("top", legend = c("3 gears", "4 gears", "5 gears"), pch = 15, col = gray.colors(3, end = 0.7), bg = "#FFFFFF66", bty = "n")
+
+boxplot(weight ~ group, data = PlantGrowth, main = "d) Plant Growth",
+        ylab = "Dried weight of plants", col = "lightgray",
+        notch = F, names = c("control", "classical music", "heavy metal"), las = 1)
+@
+\caption{Vier typische Plot-Typen, von oben links nach unten rechts: a) Liniendiagramm, repräsentiert Messungen einer metrischen Variablen; b) Streudiagramm, repräsentiert eine Beziehung zwischen zweier metrischen Variablen; c) Balkendiagramm, repräsentiert Häufigkeiten Messungen in diskreten Gruppen / Variablen; d) Boxplot, repräsentiert metrische Messungen in diskreten Gruppen.}
+\label{fig: exaple plots}
+\end{center}
+\end{figure}
+
+
+\subsection{Abbildungstypen}
+
+Es gibt eine schier unerschöpliche Menge an möglichen Abbildungsformen. Im folgenden vier häufig verwendete Typen: 
+
+\paragraph{Liniendiagramme:} Liniendiagramme werden benutzt, um geordnete metrische Messwerte darzustellen. Typische Beispiele hierfür wären Zeitreihen oder mathematische Funktionen. Beispiel siehe Fig.~\ref{fig: exaple plots} a.
+
+\paragraph{Streudiagramme:} Streudiagramme veranschaulichen zwei metrische Variablen, die paarweise gemessen wurden. Ein typisches Beispiel hierfür wäre das wiederholte Messen von verschiedenen Variablen mit der Absicht herauszufinden, ob diese korrelieren. Beispiel siehe Fig.~\ref{fig: exaple plots} b.
+
+\paragraph{Balkendiagramme:} Balkendiagramme beinhalten Informationen (e.g. Häufigkeit oder Kennzahlen) über diskrete Gruppen. Beispiel siehe Fig.~\ref{fig: exaple plots} c.
+
+\paragraph{Boxplots:} Boxplots benutzt man häufig bei der Verteilung einer metrischen Variable über mehrere diskrete Gruppen. Klassischerweise bestehen sie aus einer Box, 'Whiskers' (Linien) und gegebenfalls Punktewerte um die 'Whiskers'. Deren Bedeutung ist von der benutzten Software abhängig, mit der man die Plots gestaltet hat. Normalerweise bedeckt die Box die in der Mitte liegenden 50\%, mit dem angedeuteten zentralen Medianwert. Die Linien sollen zur Abschätzung der Daten-Bandbreite dienen, Ausreißer ausgenommen. Natürlich liegt es im Auge des Betrachters, was als Ausreißer angesehen wird und was nicht. Die exakte Definition von Whiskers besagt, dass die weit entfernteste Beobachtung weniger oder gleich der oberen Quantile plus 1,5 der Länge des Interquartilabstands ist. Beispiel siehe Fig.~\ref{fig: exaple plots} d.
+
+\vspace{1cm}
+\begin{fullwidth}
+\begin{mdframed}[backgroundcolor=black!10,rightline=false,leftline=false]
+    
+\textbf{Anwendung in R:} 
+
+Es gibt viele gute Einleitungen in Graphiken mit R, sodass diese Details hier nicht weiter aufgeführt werden. Zu Beginn empfehle ich diese  \href{https://github.com/florianhartig/ResearchSkills/tree/master/Labs/Statistics/Practicals/GraphicsInR}{übungen zum graphischen Gestalten mit R}. Diese sind begleitend zu diesem Skript, oder auch zu
+
+\begin{itemize*}
+  \item \href{http://www.statmethods.net/graphs/index.html}{QuickR}
+  \item \href{http://shinyapps.org/apps/RGraphCompendium/index.php}{RGraphCompendium}
+  \item \href{http://www.uni-kiel.de/psychologie/rexrepos/rerDiagrams.html}{rexrepos}
+\end{itemize*}
+
+\end{mdframed}
+\end{fullwidth} 
+
+
+\chapter{Schließende Statistik}\label{ch: inductive statistics}
+
+\marginnote{Schließende Statistik ist das Ziehen von Schlüssen aus Beobachtungen durch statistische Methoden} 
+
+Die deskriptive Statistik beschreibt unsere Daten, kann uns aber nicht sagen, ob Abhängigkeiten in den Daten systematisch oder zufällig sind. Genau dies ist das Ziel der schließenden Statistik. Ein Beispiel wäre eine klinische Studie, in der es 2 Gruppen gab, die eine (Behandlung) die ein Medikament erhalten hat, und die andere (Kontrolle) die einen Placebo erhalten hat.\marginnote{In der Statistik spricht man von "Kontrolle" wenn man Beobachtungen von Versuchseinheiten hat, an denen keine experimentelle Manipulation vorgenommen wurde. Wenn man etwas manipuliert (z.B. Medikament, Düngerzugabe, etc.) so spricht man von einer "Behandlung"} Die Ergebnisse sind dass in der Behandlungsgruppe 15/30 Patienten, und in der Kontrollgruppe 10/30 Patienten geheilt wurden. Dies können wir jetzt erst mal deskriptiv darstellen, aber die Frage an die schließende Statistik wäre: können wir davon ausgehen dass es einen Effekt der Behandlung gibt, und wenn ja, wie groß ist er wahrscheinlich?
+
+
+\section{Datenerzeugendes Modell}
+
+\marginnote{Schließende Statistik ist nicht immer, aber meist mit dem Prinzip des datengenerierenden Prozesses (= statistisches Modell) verknüpft}
+
+
+\begin{figure}[htbp]
+\begin{center}
+<<echo = FALSE>>=
+
+boxplot(weight ~ group, data = PlantGrowth, main = "Plant Growth",
+        ylab = "Biomasse", col = "lightgray",
+        notch = F, names = c("Kontrolle", "Behandlung 1", "Behandlung 2"))
+
+@
+
+\caption{Beispiel: Wachstumsmessungen unter Kontrolle und zwei verschiedenen Behandlungen. Beachte die Interpretation eines Boxplots - die dickere Linie in der Mitte der Box ist der Medianwert. Die Box bedeckt das zentrale 0.5 Quantil der Verteilung}\label{fig: plant growth music}
+\end{center}
+\end{figure}
+
+Eine zentrale Idee der schließenden Statistik ist die Vorstellung eines datengenerierenden Prozesses, welcher in einem statistisches Modell repräsentiert wird. Schauen wir uns z.B. Fig.~\ref{fig: plant growth music}. Oberflächlich betrachtet scheint es im Mittel Unterschiede zwischen Kontrolle und Behandlungen zu geben, gleichzeitig liefert aber wiederholge Messunge der verschieden Gruppen nicht immer das gleiche Ergebnis, so dass sich die Frage stellt, ob die beobachteten Unterschiede nicht auch durch reinen Zufall erklärbar wären. 
+
+Um diese Frage genauer zu untersuchen macht man jetzt normalerweise Annahmen über den datengenerierenden Prozess. Ein Beispiel wäre z.B. die Annahme, dass es in der Natur unbekannte, aber feste Mittelwerte für jede Gruppe (Kontrolle und Behandlungen) gibt, und dass alle Messungen zusätzlich einen normalverteilten Beobachtungsfehler unterliegen. Wenn man diese Annahmen jetzt in einem mathematische Formel ausdrückt, so haben wir ein parametrisches statistisches Modell. Parametrisch, weil der Prozess durch eine Reihe von unbekannten Parameter beschrieben wird, in unserem Fall a) die durchschnittlichen Wachstumsraten der Gruppen und b) die Varianz oder Standardabweichung des normalverteilten Beobachtungsfehlers. Diese Parameter kann man dann mit den Methoden der schließenden Statistik schätzen oder testen (was wir gleich noch genauer besprechen werden). 
+
+Ein zentrales Hilfsmittel für die Definition eines parametrischen statistischen Modells sind Wahrscheinlichkeitsverteilungen (engl: probability density functions = pdf). Eine Wahrscheinlichkeitsverteilungen gibt die Häufigkeit an, mit der eine Zufallsvariable einen bestimmten Wert annimmt. Genauso wie Zufallsvariablen können auch Wahrscheinlichkeitsverteilungen diskret oder kontinuierlich sein. 
+
+Ein Beispiel für eine diskrete Verteilung wäre der Münzwurf, bei dem entweder Kopf oder Zahl entstehen kann. Die zugehörige Wahrscheinlichkeitsverteilung heißt Bernoulliverteilung (1 Wurf), und wird durch den Parameter p (Wahrscheinlichkeit von Kopf) parametrisiert:
+
+\begin{equation}
+f(x\mid p) = \begin{cases} p^x(1-p)^{1-x} & \text{falls} \quad x=0,1 \\
+0 & \text{sonst.}\end{cases}
+\end{equation}
+
+In der Formel bezeichnet x die Wahrscheinlichkeit von Kopf bzw. Zahl. Die Erweiterung der Bernoulliverteilung auf mehrere Würfe ist die Binominialverteilung, die angibt, mit welcher Wahrscheinlichkeit Sie k mal Kopf bei n Münzwürfen erwarten würden, wenn die Wahrscheinlichkeit für Kopf p ist
+
+B(k\mid p,n)=\begin{cases}
+  \binom nk p^k (1-p)^{n-k} &\text{falls} \quad k\in\left\{0,1,\dots,n\right\}\\
+  0            & \text{sonst.}\end{cases}
+
+Andere wichtige diskrete Wahrscheinlichkeitsverteilungen sind die Poissonverteilung, welche die lokale Häufigkeit von zufällig verteilten Punkten beschreibt, und ihre Erweiterung, die negative Binomialveteilung. Die wichtigsten kontinuierlichen Verteilungen sind in Fig.~\ref{fig: continous distributions} dargestellt. 
+
+
+\begin{figure}[htbp]
+\begin{center}
+<<echo = FALSE>>=
+par(mfrow = c(2,3))
+
+curve(dnorm, -3,3, main = "Normal Distribution")
+
+tD <- function(x)dt(x, 1)
+curve(tD, -3,3, main = "Student's t")
+
+betaD <- function(x)dbeta(x, 0.4,0.4)
+curve(betaD, 0,1, main = "Beta distribution")
+
+chiD <- function(x)dchisq(x, df = 3)
+curve(chiD, 0, 5, main = "Chi-square distribution")
+curve(dexp, 0,6, main = "Exponential Distribution")
+gamD <- function(x)dgamma(x, shape = 2)
+curve(gamD, 0,5, main = "Gamma Distribution")
+@
+\caption{Wichtige kontinuierliche Wahrscheinlichkeitsverteilungen}
+\label{fig: continous distributions}
+\end{center}
+\end{figure}
+
+
+Eine andere Möglichkeit datengenerierende Modelle zu erstellen sind nicht-parametrische Methoden.\marginnote{Die nicht-parametrische Statistik versucht Vermutungen über datengenerierende Prozesse zu vermeiden. Normalerweise entsteht der datengenerierende Prozess durch das Imitieren der eigentlichen Daten, z.B. durch das erneute Prüfen von Methoden.} Nicht-parametrische Methoden umgehen die Notwendigkeit Modellannahmen zu erstellen z.B. über Resamplingmethoden, in denen wiederholt Teile aus dem beobachteten Datensatz gezogen werden um so "künstlich" neue Daten zu generieren. Für Pflanzenwachstumsbeobachtungen unter drei verschiedenen Bedingungen (Behandlung) könnte man z.B. ein nichtparametrisches Modell für die Annahmen dass es keine Unterschiede in dem Wachstum gibt dadurch erstellen, dass man alle Beobachtungen ungeachtet der Behandlung in einen Topf wirft, sie dann zufällig den drei Gruppen zuweist, und ausrechnet wir groß die Unterschiede zwischen den Gruppen sind. Wenn wir dies nun oft wiederholen (z.B. 1000 mal) kann man einen guten Eindruck davon bekommen, wie wahrscheinlich es ist die beobachteten Unterschiede zu erhalten, wenn die Behandlungen keinen Effekt hätten.
+
+Nicht-parametrische Methoden sind inzwischen ein wichtiger Bestandteil der modernen Statistik.\marginnote{Parametrische Methoden haben normalerweise eine höhere "Teststärke" (das Konzept wird gleich erklärt, aber grob heißt das dass sie eher einen Effekt finden wenn er da ist). Allerdings basieren alle Ergebnisse der parameterischen Statistik auf der Richtigkeit des parametrischen Modells. Wie man die Modellannahmen überprüft kann werden wir später in diesem Kapitel behandeln.} Ihr Vorteil liegt darin dass sie weniger Annahmen über die Daten treffen. Andererseits sind parametrische Methoden meist wesentlich schneller zu berechnen, und, falls ihre Annahmen korrekt sind, mit der selben Menge an Daten sensitiver (höhere Teststärke, siehe Kap.~\ref{ch: p-werte}), wodurch sie ehereinen vorhandenen Effekt erkennen. Deshalb sind die parametrische Methoden immer noch die Grundlage der meisten statistischen Analysen.
+
+Ob parametrisch oder nicht-parametrisch, am Ende erhalten wir ein Modell dass es uns ermöglicht eine Aussage zu machen über die Wahrscheinlichkeit der Beobachtungen $D_{obs}$
+
+\begin{equation}
+p(D_{obs} | M, \Theta)
+\end{equation}
+
+gegeben unsere Modellannahmen $M$ und potentiell Parameter $\Theta$
+
+\section{Inferentielle Outputs}
+
+Auf diesem Modell basierend (parametrisch oder nicht-parametrisch) können wir nun verschiedene schließenden Methoden anwenden, um Schlüsse über unsere Daten zu ziehen (in unserem Beispiel: Um entscheiden zu können, ob die Behandlung einen Unterschied macht, oder nicht). In der "normalen" Statistik sind hier vor allem zwei Methoden zu nennen, die fast universell auf jedes Problem angewandt werden: p-Werte und Maximum-Likelihood-Schätzer. Außerdem wird ein weiteres drittes Verfahren momentan immer beliebter - die Posterior Wahrscheinlichkeit, die in der Bayes'schen Statistik berechnet wird. Auf diese werde ich am Ende dieses Abschnittes noch kurz eingehen.
+
+\begin{figure}[htb]
+\begin{center}
+\includegraphics[width = 8cm]{InferenceDE}
+\caption{Aus dem datengenerierenden Modell (parametrisch oder nicht-parametrisch) können die drei "Produkte" der schließenden Statistik gewonnen werden: a) der p-Wert, b) der Maximum-Likelihood Schätzer, und c) die Bayes'sche Posterior.}
+\label{fig: InferenceMethods}
+\end{center}
+\end{figure}
+
+
+\subsection{Hypothesentests und p-Werte}\label{ch: p-werte}
+
+Der p-Wert ist die am häufigsten benutzte, aber leider auch am schwierigsten zu interpretierende Methode. Die Verwendung des p-Wertes basiert auf dem Ansatz des Hypothesentests (englisch: null hypothesis significance testing, NHST). Die Idee ist Folgende: wenn wir Beobachtungsdaten und ein statistisches Modell haben, können wir dieses statistische Modell benutzen, um zu testen ob die Daten zu einer festen, vorgegebenen Hypothese passen. Für das Beispiel der Pflanzen könnte unsere Hypothese so lauten: "Die Behandlung hat keinen Einfluss auf Pflanzen; alle beobachteten Unterschiede basieren auf zufälligen Abweichungen zwischen den Individuen." Dieses Szenario wird als Nullhypothese bezeichnet. \marginnote{Eine Nullhypothese $H_0$ ist ein vorgegebenes Szenario, das Vorhersagen über erwartete Wahrscheinlichkeiten von verschiedenen Beobachtungen macht.} In der Praxis wird typischerweise wird als Nullhypothese ein Szenario von "keinem" Einfluss gewählt, so dass man dann zeigen kann das es einen Einfluss gibt. Technisch könnte man aber genauso die Vermutung "Behandlung 2 verdoppelt die Wachstumsrate der Pflanzen" als Nullhypothese setzen. Es liegt im Ermessen des Analytikers, bzw. an der Fragestellung, was als Nullhypothese betrachtet werden soll. Dies ist auch der Grund für die große Auswahlmöglichkeit an verfügbaren Tests. Wir werden noch einige davon im folgenden Kapitel über wichtige Hypothesentests kennen lernen.
+
+Nachdem\marginnote{Die Teststatstik ist eine deskriptive Statistik die die beobachteten Daten und H0 vergleicht.} wir uns für eine Nullhypothese entschieden haben, wollen wir nun feststellen ob die Daten zu der Nullhypothese passen. Die Frage ist natürlich: wie definiert man denn "passen"? Die Strategie der Hypothesentests ist sich zuerst eine Teststatistik zu definieren. Die Teststatistik ist irgendeine deskriptive Statistik die den Datensatz beschreibt (einfachstes Beispiel: der Mittelwert). Im Prinzip steht es jedem frei seine eigene Teststatistik zu wählen, aber es gibt natürlich Teststatistiken die sinnvoller sind als andere. Die Nullhypothese und die Teststatistik zusammen definieren einen Hypothesentest. 
+
+Mit dem Hypothesentest gewappnet können wir jetzt die beobachteten Daten mit H0 vergleichen. Hierzu definieren wir den p-Wert \marginnote{Der p-Wert ist die Wahrscheinlichkeit der beobachteten Daten oder extremer, gegeben H0.} 
+
+\begin{equation}
+p := p(d >= D_{obs} | H_0)
+\end{equation}
+
+als die Wahrscheinlichkeit die beobachteten Daten oder extremer (gemessen an der Teststatsitik) zu bekommen wenn H0 wahr ist (siehe Abb.~\ref{fig: teststatistik}).
+
+
+\begin{figure}[htb]
+\begin{center}
+\includegraphics[width = 6cm]{Teststatistik}
+\caption{Eine Visualisierung des p-Werts und der Teststatistik. Für H0 erwarten wir eine gewisse Verteilung der Teststatistik. Die beobachteten Date haben den Wert $D_obs$ der Teststatistik (rote Linie). Der p-Wert (hier ein rechsseitiger Test) ist die Wahrscheinlichkeit eine größere Teststatistik zu bekommen als der Wert für $D_obs$.}
+\label{fig: teststatistik}
+\end{center}
+\end{figure}
+
+Ein kleiner p-Wert zeigt also an, dass die Wahrscheinlichkeit die beobachteten Daten zu bekommen für H0 sehr klein ist. Jetzt kommt ein Trick der erst mit der weiteren Erklärung richtig sinnvoll wird: Wenn der p-Wert unter eine gewisse Schwelle sinkt (das sog. Signifikanzlevel $\alpha$), so sagt man die "Nullhypothese wird abgelehnt", "es gibt signifikante Evidenz gegen die Nullhypothese", oder einfach: "der Test / Effekt ist siginfikant". Der Wert von $\alpha$ ist eine Übereinkunft, in der Ökologie üblicherweise 0.05, sodass ein p-Wert kleiner als 0.05 ein Abweisen der Nullhypothese veranlässt. \marginnote{Wenn p<0.05, haben wir signifikante Beweise für ein Abweisen der Nullhypothese.} 
+
+Warum diese Definition Sinn macht sieht man wenn man sich überlegt was passiert wenn man diese Regel anwendet. Zuerst: wie oft wird denn ein Ergebnis signifikant wenn H0 wahr ist? Wenn man scharf auf die Definition schaut, sieht man: genau $\alpha$. 	Man weiß also dass, wenn H0 wahr ist, man genau $\alpha$ signifikante Ergebnisse bekommt. Man nennt diese falschen Positiven den Typ I Fehler. \textbf{Der Typ I Fehler ist also immer $\alpha$}. 
+
+Die andere Möglichkeit einen falschen Schluss zu ziehen ist, dass der Test nicht signifikant wird, obwohl H0 falsch ist. Dieses nennt man falsche Negative, oder Typ II Fehler. Den umgekehrten Wert, 1-TypII, also die Wahrscheinlichkeit Signifikanz zu bekommen wenn H0 nicht wahr ist, nennt man die Teststärke. Der Typ II Fehler ist im Allgemeinen nicht bekannt, kann aber berechnet werden wenn man den datengenerierenden Prozess und $\alpha$ kennt. Typischerweise nimmt der Fehler ab mit größerer Effektstärke, mehr Daten, größerem $\alpha$, und weniger Stochastizität (Rauschen). Ein Überblick über die Fehler beiden Fehler gibt Fig.~\ref{fig: Error Types}
+
+\begin{figure}[htb]
+\begin{center}
+\includegraphics[width = 9cm]{ErrorTypes}
+\caption{Visualisierung des TypI/II Fehlers und der Teststärke (Power).}
+\label{fig: Error Types}
+\end{center}
+\end{figure}
+
+Ein Problem der Hypothesentests und der p-Werte ist die notorische Fehlinterpretation der Ergebnisse. Der p-Wert ist NICHT die Wahrscheinlichkeit, dass die Nullhypothese wahr, oder die Alternativhypothese falsch ist \citep[siehe][]{Cohen-earthisround-1994}. Noch garantiert der kontrollierte Typ I Fehler, dass ein signifikantes Ergebnis mit einer festen Wahrscheinlichkeit richtig ist. 
+
+Die Wahrscheinlichkeit, dass ein signifikantes Ergebnis falsch ist, wird durch die False Discovery Rate (FDR) beschrieben. Hierzu überlegt man sich folgendes: ein signifikantes Ergebnis kann durch 2 Wege entstehen: entweder man macht einen Typ I Fehler (Wahrscheinlichkeit $\alpha$ mal Wahrscheinlichkeit dass H0 wahr ist), oder man bekommt ein echtes positives Ergebnis (Wahrscheinlichkeit $1-\beta$ (Teststärke) mal Wahrscheinlichkeit dass H0 wahr ist). Dies ist in Fig~\ref{fig: FDR} dargestellt. Also kann man die FDR ausrechnen
+\begin{equation}
+FDR := \frac{p(H0) \cdot \alpha}{ p(H0) \cdot \alpha + p(!H0) \cdot (1-\beta)}
+\end{equation}
+
+Solange man neben $\alpha$ auch die Teststärke und $p(H0)$ kennt. Beachte: aus der Formel sieht man dass die FDR typischerweise wesentlich höher ist als 5\%. Man sollte also signifikante Ergebnisse mit der entsprechenden Vorsicht genießen. Die FDR ist höher a) je kleiner die Teststärke ist, und b) je wahrscheinlicher H0 ist. 
+
+% Zitat hier
+
+
+\begin{figure}[htb]
+\begin{center}
+\includegraphics[width = 11cm]{FDR}
+\caption{Visualisierung der False Discovery Rate (FDR)}
+\label{fig: FDR}
+\end{center}
+\end{figure}
+
+
+\subsection{Der Maximum-Likelihood-Schätzer}
+
+Das zweite zentrale Verfahren der schließenden Statistik ist die Methode der Maximum Likelihood, die den Maximum Likelihood Schätzer liefert (english: maximum-likelihood estimate = MLE). 
+
+Hierzu definieren wir zunächst die Likelihood funktion $L(\theta)$ eines Modells als die Wahrscheinlichkeit der beobachteten Daten als Funktion der Modellparameter $\theta$
+
+\begin{equation}\label{eq: likelihood}
+L(\theta) := p(D_{obs} | M(\theta))
+\end{equation}
+
+Der Maximum-Likelihood-Schätzer (MLE)\marginnote{Merke: der Maximum Likelihood Schätzer ist ein "Punktschätzer". Es handelt sich um den Punkt im Parameterraum, für den die Daten am wahrscheinlichsten sind, nicht jedoch der wahrscheinlichste Parametersatz!} ist dann die Parameterkombination, für welche die Wahrscheinlichkeit in eq.~\ref{eq: likelihood} maximal wird, und man behandelt diesen Wert als den "best guess" bzgl. des jeweiligen Parameters. Warum macht das Sinn? Weil der MLE bestimmte, günstige Eigenschaften hat, die man sich für eine Schätzer wünscht, z.g. ist er 
+
+\begin{itemize}
+\item Asymptotisch konsistent = konvergiert auf den richtigen Wert wenn die Daten mehr werden
+\item Effizient = es gibt keine konsistenten Punktschätzer, der einen kleiner asymptotischen mittleren quadratische Fehler hat
+\end{itemize}
+
+
+Der Maximum-Likelihood-Schätzung (MLE) ist ein Beispiel für einen "Punktschätzer" (engl: point estimate), weil nur ein Parameterwert berechnet wird. Ein einzelner Wert ist aber oft nicht besonders nützlich, weil man nicht weiß, wie unsicher er ist.\marginnote{Das Konfidenzintervall beschreibt die Unsicherheit um die Punktschätzung} Deswegen wird der MLE normalerweise mit einem Konfidenzintervall angegeben. Ein korrekt definiertes 95\% Konfidenzintervall überdeckt bei wiederholten Experimenten den wahren Parameter in 95\% aller Fälle. Salopp gesagt ist das Konfidenzintervall ist der ungefähre Bereich, in dem wir den korrekten Parameter erwarten. 
+
+\vspace{1cm}
+\begin{fullwidth}
+\begin{mdframed}[backgroundcolor=black!10,rightline=false,leftline=false]
+    
+\textbf{Übungsfragen MLE:} 
+\textbf{4.1} Wie ist die Likelihood der beobachteten Daten D für ein gegebenes Modell M mit Parameter x definiert?
+\textbf{4.2} In einem Experiment wurde der Effekt von Stickstoff auf das Wachstum von Pflanzen getestet - die Likelihood ist maximal für eine Verdoppelung des Wachstums. Die Autoren schreiben: “Die Wahrscheinlichkeit die beobachteten Daten zu erhalten ist maximal wenn man annimmt dass Stickstoff das Wachstum von den beobachteten Pflanzen verdoppelt” - ist diese Aussage korrekt?
+\textbf{4.3} Weiter unten schreiben die Autoren: “Der wahrscheinlichste Wert für den Effekt von Stickstoff ist 2 (Verdoppelung)” - ist diese Aussage korrekt?
+
+\end{mdframed}
+\end{fullwidth}
+
+\subsection{Bayes Verfahren}
+
+Unsere\marginnote{Die Bayes'sche Statistik berechnen eine dritte Größe, die Posterior Wahrscheinlichkeit.} Übersicht der schließenden Methoden wäre nicht komplett ohne eine dritte Methode zu erwähnen, die Bayes'sche Statistik. In der Bayes'schen Statistik wird eine dritte Größe berechnet, die Posterior Wahrscheinlichkeit. 
+
+Die Bayes'sche Statistik beruht auf Bayes' Theorem, einem allgemeinen Theorem über konditionale Wahrscheinlichkeiten in der Statistik, das besagt dass
+
+\begin{equation}
+p(A|B) = \frac{ p(B|A) \cdot p(A)}{p(B)}
+\end{equation}
+
+Die Bedeutung dieses allgemein gültigen Theorems erschließt sich wenn wir A und B durch Daten D und Hypothesen H ersetzen. Dann können wir schreiben
+
+\begin{equation} \label{eq: BayesFormel mit Likelihood}
+p(H|D) = \frac{ p(D|H) \cdot p(H)}{p(D)}
+\end{equation}
+
+Hierbei ist $p(H|D)$ die posterior Wahrscheinlichkeit, dass Hypothese H richtig ist, $ p(D|H)$ ist die Likelihood, und $p(H)$ ist die sogenannte prior Wahrscheinlichkeit, d.h. die Wahrscheinlichkeit dass $H$ richtig ist, unabhängig von den Daten.
+
+Zunächst würde man denken, dass man zusätzlich auch noch $p(D)$ kennen muss. Nach kurzem Nachdeken sieht man aber, dass sich $p(D)$ über den Zähler von Gl.~\ref{eq: BayesFormel mit Likelihood} ausdrücken lässt, und zwar als 
+
+\begin{equation}
+p(D) = \sum_i p(D|H_i) \cdot p(H_i)
+\end{equation}
+
+\begin{equation}
+p(D) = \int dx p(D|x) \cdot p(x) 
+\end{equation}
+
+für diskrete Hypothesen $H_i$ bzw. für einen kontinuierlichen Parameter $x$. Was lernen wir: mit Bayes Formel können wir die Wahrscheinlichkeit von Hypothesen, oder die Wahrscheinlichkeitsverteilung von Parameter für ein Modell (spezifiziert durch eine Likelihood) ausrechen, vorausgesetzt wir sind gewillt, a priori Wahrscheinlichkeiten für die jeweiligen Hyothesen und Parameter zu definieren. 
+
+Die Bayes'sche Statistik wird bei komplizierteren Modellen sehr wichtig, für bestimmte Modelltypen die Posterior wesentlich einfach zu berechnen ist als p-Werte und MLEs. Hier im Skript werden wir aber nicht weiter darauf eingehen. Bei Bedarf und Interesse hilf \citet{Gelman-BayesianDataAnalysis-2003} und diese \href{http://florianhartig.github.io/LearningBayes/}{Webseite}.
+
+\subsection{Verschiedene Methoden != verschiedene Modelle}
+
+Wir kennen nun die drei Methoden der schließenden Statistik (Hypothesentests, Maximum-Likelihood, und Bayes), und wissen dass diese drei verschiedene Größen liefern: p-Wert, MLE und die Posterior. 
+
+\marginnote{ANOVA , t-Tests und lineare Regression sind nur unterschiedliche Begutachtungen des selben Modells} 
+Ein häufiges Missverständnis besteht darin, die Auswertungsmethode mit dem Modell zu verwechseln. Ein Beispiel hierfür sind die nun folgenden Methoden ANOVA, t-Tests und die lineare Regression. Alle basieren auf ein und dem selben datengenerierenden Modell. Nur legen ANOVA und t-Tests verschiedenste Nullhypothesen fest, und die lineare Regression sucht nach dem MLE. 
+
+\section{Wichtige Hypothesentests}
+
+Nachdem jetzt die grundlegenden statistischen Datenausgaben besprochen wurden, gehen wir nun in die Praxis über, um die zwei wohl häufigsten Hypothesentests kennenzulernen - den t-Test und ANOVA. Wie bereits erwähnt, basieren beide auf dem selben datengenerierenden Prozess, legen jedoch geringfügig unterschiedliche Nullhypothesen fest.
+
+\subsection{t-Test}
+
+Der t-Test testet auf Unterschiede in den Mittelwerten zweier normalverteilter Stichproben; oder im Falle einer einzigen Stichprobe auf einen Unterschied des Mittelwerts der Stichprobe zu 0. Die Nullhypothese ist, dass es keine Unterschiede zwischen den Mittelwerten der zwei normalverteilten Gruppen gibt, bzw., wenn wir nur eine Gruppe betrachten, dass der Stichprobenmittelwert 0 ist. 
+
+In dem meisten Programmen gibt es eine Reihe von Optionen für den t-Test. Die wichtigsten sind a) ob die beiden Gruppen die gleiche Varianz haben, und b) Ob die Stichproben in Paaren gesammelt wurden, d.h. ob jeweils eine Beobachtung aus beiden Gruppen irgendwie verbunden sind (z.B. vorher / nachher). Diese Einstellungen können einen großen Effekt haben, es ist daher wichtig die Hilfe richtig zu lesen. 
+
+Hier ein Beispiel für den t-Test in R, mit klassischen Daten von \citet{Student-probableerrormean-1908}. Die Daten zeigen die Wirkung von zwei Schlafmitteln (gesteigerte Anzahl an Schlafstunden verglichen mit der Kontrolle) an 10 Patienten. 
+
+\begin{figure}[htbp]
+\begin{center}
+<< echo = F>>=
+boxplot(extra ~ group, data = sleep, col = "lightgrey", xlab = "treatment", ylab = "Extra hours sleep")
+@
+\caption{Daten von \citet{Student-probableerrormean-1908}}
+\label{fig: Student Sleep Data}
+\end{center}
+\end{figure}
+
+<<eval=FALSE>>=
+## Traditional interface
+with(sleep, t.test(sleep$extra[sleep$group == 1], extra[group == 2]))
+@
+
+<<>>=
+## Formula interface
+t.test(extra ~ group, data = sleep)
+@
+
+Zu beachten ist, dass die Funktion einen p-Wert (H0 = kein Unterschied), aber auch einen MLE mit Konfidenzinterval ausgibt. Dies geht also über den klassischen T-Test hinaus. Vermutlich nahmen die Programmierer an, dass man zusätzlich den besten Schätzwert für die Mittelwertsunterschiede haben möchte.
+
+Hier ein Vorschlag für die verbale Kommunikation der Ergebnisse: wenn p>0.05: Unterschiede zwischen den Gruppen waren nicht signifikant. Wenn p<0.05: Wir erhielten einen Unterschied von X +- Konfidenzintervall zwischen den Gruppen (p-Wert für die Unterschiede eines T-Tests mit X). 
+
+
+\subsection{Varianzanalyse (ANOVA)}
+
+Die Definition der ANOVA (analysis of variance) oder Varianzanalyse ist nicht ganz eindeutig. Die klassische ANOVA macht grundsätzlich die gleichen Annahmen wie ein t-Test (normalverteilte Resonanz), jedoch für mehr als zwei Gruppen. Genauer gesagt testet sie, ob die gemessene abhängige Variable von einer oder mehrerer kategorialer Variablen beeinflusst wird, und wie sich der Einfluss auf die verschiedenen Variablen aufteilt. Es können auch Interaktionen beachtet werden. Eine Interaktion\marginnote{Interaktion: eine Variable verändert den Effekt der anderen Variablen. Beispiel: die Variable Geschlecht könnte eine Auswirkung darauf haben wie gut ein Medikament wirkt. Es besteht also potentielle eine Interaktion zwischen Geschlecht und Behandlung.} zwischen zwei erklärenden Variablen bedeutet, dass sich der Wert der einen auf den Effekt der anderen Variable auswirkt. 
+
+Wir werden später lernen, dass die normale lineare Regression (die die gleichen Annahmen macht wie t-Tests und klassische ANOVA) auf andere Verteilungsannahmen erweitert werden kann. Hierdurch gelangt man zu den sogenannten generalisierten linearen Modellen. Das Prinzip der ANOVA lässt sich auch auf diese Modelle anwenden, und dies wird dann oft auch einfach als ANOVA bezeichnen. Deshalb Vorsicht: normalerweise heißt ANOVA = Normalverteilung, aber oft wird der Begriff auch wesentlich breiter verwendet.
+
+Hier ist ein einfaches Beispiel mit einer Standard-ANOVA (normalverteilte Fehler), in der getestet werden soll, ob Gewicht (von Hühnern) von ihrer Ernährung abhängt, wobei 'Ernährung' ein Faktor mit vier Möglichkeiten ist:
+
+<<>>=
+aovresult <- aov(weight~Diet, ChickWeight)
+summary(aovresult)
+@
+
+Wir erhalten einen p-Wert von 6.43e-07, welcher mit unseren normalen Signifikanzniveau $\alpha=0.05$ höchst signifikant ist. Somit können wir die Nullhypothese (H0: die Ernährung hat keinen Einfluss auf die abhängige Variable "Gewicht") ablehnen. 
+
+Ein Problem der ANOVA ist, dass wir keine Parameterschätzwerte erhalten und deshalb keine Aussagen darüber machen können, welche Ernährung nun am besten ist, oder welche sich von welcher unterscheidet. Man hat jetzt 2 Möglichkeiten
+
+\begin{itemize}
+\item Entweder wendet man den sogenannten Post-Hoc-Test an, welcher auf Unterschiede der Paaren von Ernährungsweisen testet (Bsp. mit einem t-Test).
+\item Oder man wechselt zu einer Regression, die im folgenden Kapitel genauer beschrieben wird.
+\end{itemize}
+
+\paragraph{Multiples Testen}\marginnote{Beim Anwenden multipler Tests auf die selben Daten benötigt man eine Korrektur des p-Werts für multiples Testen.} Typischerweise macht man nicht einen, sondern mehrere Post-Hoc-Test. Dies kann zum Problem werden - der Grundgedanke des p-Werts ist dass der Typ I Fehler fest ist, aber dass man nur einen Test macht. Wenn man nun mehrere Tests macht, aber gerne immer noch eine 5\% Typ I Fehlerrate bei einem $\alpha$ Level von 0.05 hätte, muss man für multiples Testen korrigieren.  
+
+\subsection{Weitere wichtige Tests}
+
+Es gibt natürlich wesentlich mehr Hypothesentests als wir hier durchgenommen haben. Eine Liste mit wichtigen Tests gibt es beispielsweise auf \href{http://en.wikipedia.org/wiki/Category:Statistical_tests}{Wikipedia}. Niemand kann alle Tests auswendig kennen. Der Trick ist sich genau zu überlegen welche Nullhypothese man testen will, und sich dann den entsprechenden Test zu suchen. Eine hervorragende Resource ist die Liste von gebräuchlichen Tests auf  \href{http://www.ats.ucla.edu/stat/mult_pkg/whatstat/}{hier}, zusammen mit der praktischen Anwendung in R auf \href{http://www.ats.ucla.edu/stat/r/whatstat/whatstat.htm}{hier}.
+
+\vspace{1cm}
+\begin{fullwidth}
+\begin{mdframed}[backgroundcolor=black!10,rightline=false,leftline=false]
+    
+\textbf{Übungsfragen Hypothesentests:} 
+\textbf{4.4} Definieren Sie den p-Wert.
+\textbf{4.5} Wie ist in der vorherigen Definition “extremer” (also >=) definiert?
+\textbf{4.6} Stellen Sie sich vor Sie leben in Venedig, und es gibt 3 Taxibootfirmen. Sie wollen wissen ob es Unterschiede in der Beförderungsgeschwindigkeit gibt und machen deshalb 300 Fahrten mit jeder Firma und stoppen die Zeit. Was wäre eine geignete Nullhypothese H0, um auf einen Unterschied zu testen?
+\textbf{4.7} Bonusfrage: Nennen Sie eine der vielen möglichen sinnvollen Teststatistiken
+\textbf{4.8} In der Physik gibt es das sogenannte Standardmodell, dass die Eigenschaften und Interaktionen der Material beschreibt. In den letzten 20 Jahren wurde das Standardmodell immer und immer wieder getestet, so “erfolgreich” dass die Physiker schon ein bisschen deprimiert sind weil Sie nichts neues entdecken. Was ist die Nullhypothese die bei diesen Tests angewandt wird?
+\textbf{4.9} Sie lesen einen Artikel über ein medizinisches Experiment. Getestet wurde ein Medikament gegen eine Kontrolle, und der p-Wert ist 0.03. Die Studie schreibt: “Die Wahrscheinlichkeit dass das Medikament nicht wirkt ist 3\%” - stimmen Sie zu?
+\textbf{4.10} Schreiben Sie eine korrekte Interpretation des obigen Ergebnis auf.
+\textbf{4.11} Definierent Sie den Typ I Fehler (falschen positive).
+\textbf{4.12} Wie viel Typ I Fehler erwarten Sie bei einen Signifikanzlevel von 7\%?
+\textbf{4.13} Definieren Sie den Typ II Fehler (falsche negative).
+\textbf{4.14} Wie viel Typ II Fehler erwarten Sie bei einen Signifikanzlevel von 7\%?
+\textbf{4.15} Nennen Sie 2 Faktoren die Typ II Fehler beeinflussen, und die Richtung des Einflusses (negativ = Typ II nimmt ab wenn Faktor hoch geht).
+\textbf{4.16} Definieren Sie die Teststärke / Power.
+\textbf{4.17} Sie testen 100 Gene auf eine Assoziation mit Krebs. Bei 5 Genen zeigt der Test Signifikanz an. Wie bewerten Sie dieses Ergebnis?
+\textbf{4.18} Sie bekommen von einer allwissenden Macht die Zusatzinformation dass Sie in dem oben genannten Test eine Teststärke von 99\% hatte. Sind Sie nun zuversichtlicher dass Sie einen Effekt gefunden haben?
+\textbf{4.19} Definieren Sie die False Discovery Rate (FDR).
+\textbf{4.20} Wovon hängt die FDR ab?
+\textbf{4.21}  In einer Reihe von Experimenten testen Sie Medikamente auf eine Wirkung. Ihre Power ist 100\%. Sie schätzen dass jedes 20. Medikament das Sie testen eine Wirkung haben solte. Wie ist ihre FDR bei einem Signifikanzlevel von 5\%? Es reicht wenn Sie den Rechenweg aufschreiben, Sie müssen den Wert nicht ausrechnen.
+
+\end{mdframed}
+\end{fullwidth}
+
+
+
+\section{Lineare Regression}
+
+Wie zuvor schon angedeutet liegt der Regression nicht unbedingt ein anderes statistisches Modell zugrunde als den Hypothesentests. Genauer gesagt: die lineare Regression, die wir als erstes kennenlernen, macht im Prinzip die gleichen Annahmen wie t-Test und ANOVA. Der Unterschied besteht in der schließenden Methode. Während die Hypothesentests p-Werte berechnen, berechnet die Regression den Maximum-Likelihood-Schätzer für eine vom Nutzer vorgegebene potentielle Abhängigkeit zwischen der abhängigen Variable und den Prädiktoren.
+
+Das einfachste Regressionsmodell ist die einfache lineare Regression. Das Wort "einfach" bedeutet in diesem Zusammenhang: es gibt nur einen Prädiktor. Wenn es mehr als einen Prädiktor gibt, spricht man von einer "multiplen" lineare Regression. Bei der einfachen linearen Regression lautet die Annahme, dass wir eine abhängige Variable haben, die von einem Prädiktor wie folgt abhängt:
+
+\begin{equation} \label{eq: linear regression}
+y \sim a \cdot x + b + \epsilon 
+\end{equation}
+
+Hier ist y die abhängige Variable, x der Prädiktor, a, b sind die zu schätzenden Parameter die die Abhängigkeit zwischen y und x beschreiben, und  $\epsilon$ steht für eine normalverteilte Zufallsvariable. In R führt man eine solche Regression durch den folgenden Befehl aus
+
+<<>>=
+fit = lm(airquality$Temp~airquality$Ozone)
+@
+
+Die Funktion sucht den MLE, also die Parameterwerte (Achsenabschnit und Steigung für Temperatur), für die die Wahrscheinlichkeit der beobachteten Daten maximal wird. Das Ergebnis können wir uns mit der summary Funktion anschauen
+
+<<>>=
+summary(fit)
+@
+
+Diese MLEs werden unter "Estimate" ausgegeben. Dies zeigt uns, wie sehr der Prädiktor, in diesem Fall Ozon, die abhängige Variable, hier Temperatur, beeinflusst: Für jede Einheit Ozon mehr steigt die Temperatur um 0.201 Einheiten, mit einem Standardfehler (Konfidenzintervall) von 0.019. 
+
+Zusätzlich wird die Unsicherheit (Konfidenzinterval) für jeden Schätzer ausgegeben (Std. Error, 1.96*Std. Error entspricht dem 95\% Konfidenzinterval), und ein p-Wert für die Nullhypothese dass der Parameter 0 ist.  %Dieser p-Wert basiert auf einem bestimmten Typ von T-Test, wobei das vollständige Modell gegen ein Modell mit auf 0 gesetzten Parametern getestet wird. Zusätzlich gibt es noch einen weiteren p-Wert, welcher auf einer anderen Testgröße am Ende der Regressionsausgabe beruht. Dieser testet die Nullhypothese mit allen Parametern gleich 0.
+
+Die Regressionstabelle sagt uns also: 
+
+\begin{itemize}
+\item Was der "Best-Guess" für die Abhängigkeit ist (Estimate)
+\item Wie unsicher man ist (Std. Error)
+\item Ob es signifikante Evidenz gibt gegen H0: die Abhängigkeit ist 0 
+\end{itemize}
+
+Fig~\ref{fig: lineareRegression} zeigt das Ergebnis auch noch mal visuell. Bei der Interpretation dieser Zahlen ist zu beachten: Korrelation ist nicht Kausalität. Wir haben hier die Temperatur als abhängige Variable und Ozon als Prädiktor benutzt haben, aber dies bedeutet nicht, dass Ozon ursächlich die Temperatur beeinflusst. \marginnote{Korrelation ist nicht Kausalität.}Tatsächlich ist es wohl eher anders herum: wenn wir mehr Sonne haben, wird es wärmer und wir haben tendenziell mehr Ozon. Was die Regression sagt ist: wenn unsere Ozonmessungen steigen, können wir ziemlich sicher davon ausgehen können, dass es auch gleichzeitig wärmer wird. Das bedeutet aber nicht zwingend, dass Ozon Hitze erschafft. Wie wir aus diesem Dilemma kommen besprechen wir in Kapitel~\ref{ch: design of experiments}. Für den Moment halten wir fest: Korrelation ist nicht Kausalität!
+
+
+\begin{figure}[htbp]
+\begin{center}
+<< echo = F>>=
+plot(airquality$Temp ~ airquality$Ozone, ylab = "Temperature", xlab = "Ozone")
+abline(fit)
+@
+\caption{Temperatur aufgetragen gegen Ozon, zusammen mit der gefitteten Regressionsgraden. }
+\label{fig: lineareRegression}
+\end{center}
+\end{figure}
+
+
+%Dieser Code kann unabhängig davon verwendet werden, ob der Prädiktor metrisch oder kategorisch ist. Im Falle einer metrischen Variable entsteht eine Linie anhand der Daten. Im Falle einer kategorischen Variable mit n Stufen ist die erste Stufe als Referenz gesetzt (Schnittpunkt), und n-1 Faktoren entsprechen den folgenden Stufen, die den Unterschied zur Referenz beschreiben.
+
+\vspace{1cm}
+\begin{fullwidth}
+\begin{mdframed}[backgroundcolor=black!10,rightline=false,leftline=false]
+    
+\textbf{Spezifizierung von verschiedenen Modellannahmen in R:} 
+
+Die abhängige Variable y hängt linear von Variable a (metrisch oder kategorisch) ab
+
+<<eval = FALSE>>=
+fit = lm(y~a)
+summary(fit)
+@
+
+Die abhängige Variable y hängt linear von zwei Variablen a und b (metrisch oder kategorisch) ab, aber der Wert beider Variablen beeinflusst nicht den Effekt, welcher die andere Variable auf die abhängige Variable hat (keine Interaktion)
+
+<<eval = FALSE>>=
+fit = lm(y~a+b)
+summary(fit)
+@
+
+Die abhängige Variable y hängt linear von zwei Variablen a und b (metrisch oder kategorisch) ab, aber der Wert der einen Variable beeinflusst nicht den Effekt der anderen Variable auf die abhängige Variable (Interaktion)
+
+<<eval = FALSE>>=
+fit = lm(y~a*b)
+summary(fit)
+@
+
+Die abhängige Variable y ist von einer Variablen a (metrisch oder kategorisch) wie in $a + a^2$ abhängig
+
+<<eval = FALSE>>=
+fit = lm(y~a + I(a^2))
+summary(fit)
+@
+
+Bemerkung: so ein quadratische Zusammenhang wird immer noch als lineare Regression bezeichnet. Das Wort "linear" steht dafür dass die Parameter lineare in die Regressionsgleichung eingehen, und nicht für einen linearen Zusammenhang. Bemerkung 2: Die Schreibweise I() kennzeichnet eine darauf folgende mathematische Formel. 
+
+\end{mdframed}
+\end{fullwidth}
+
+
+
+\subsection{Überprüfen der Modellannahmen}
+
+Technisch kann man fast jeden Datensatz mit einer linearen Regression schätzen, ohne dass die Software zusammenbricht. Dies heißt allerdings nicht dass man das tun sollte. In der Statistik gilt immer: die Ergebnisse basieren auf den Annahmen der Methode. Wenn Sie diese Annahmen verletzten, kann alles passieren, im Zweifel sind die Ergebnisse wahrscheinlich falsch. Es ist also immer wichtig die Annahmen der Regression zu überprüfen.
+
+Also was genau waren die Annahmen einer linearen Regression? Richtig, Normalverteilung! Ein häufiger Fehler ist an diesem Punkt den Prädiktor oder die abhängige Variable auf Normalverteilung zu überprüfen. Das bring gar nichts. Schauen Sie auf die Formel ~\ref{eq: linear regression}. Wenn man die Formel umstellt, sieht man dass der folgende Ausdruck
+
+\begin{equation} \label{eq: residuals}
+res_i = y_i - (a \cdot x_i + b ) \sim \epsilon 
+\end{equation}
+
+nämlich der Unterschied zwischen beobachtetem Wert und den Modellvorhersagen, normalverteilt sein sollte. Die Werte $res_i$, also der Unterschied zwischen Modellerwartung und Daten, heißen die Residuen. Jeder Datenpunkt hat sein Residuum. 
+
+Also, wir müssen die Residuen überprüfen. Da man nur Residuen erhält wenn man auch ein Modell fittet, heißt das: wir können nicht a priori sagen ob man einen Datensatz mit der linearen Regression fitten darf. Wir probieren es erst mal aus, und dann schauen wir uns im Nachhinein an den Residuen an ob das OK war. Die einfachste Methode hierfür ist die Residuen gegen die erwarteten Werte zu plotten. 
+
+
+
+\begin{figure}[htbp]
+\begin{center}
+<< echo = F>>=
+oldpar <- par(mfrow = c(2,2))
+
+plot(rnorm(1000), ylim = c(-4,4), main = "Perfekt Normal", ylab = "Residual", xlab = "Fitted value or predictor")
+abline(h=0, col = "red", lwd = 3)
+
+plot(rnorm(1000, sd = seq(0.01,2, len = 1000)), ylim = c(-4,4), main = "Heteroscedasticity", ylab = "Residual", xlab = "Fitted value or predictor")
+abline(h=0, col = "red", lwd = 3)
+
+
+plot(rnorm(1000, mean = seq(-2,2, len = 1000)), ylim = c(-4,4), main = "Pattern in the residuals", ylab = "Residual", xlab = "Fitted value or predictor")
+abline(h=0, col = "red", lwd = 3)
+
+plot(ifelse(runif(1000) <0.5, rnorm(1000, mean = 2, sd = 0.3), rnorm(1000, mean = -2, sd = 0.3)) , ylim = c(-4,4), main = "Distribution not normal", ylab = "Residual", xlab = "Fitted value or predictor")
+abline(h=0, col = "red", lwd = 3)
+
+par(oldpar)
+@
+\caption{Eine Sammlung möglicher Muster, wenn die Residuen gegen den angepassten Wert (voreingestellt in R) oder einen Prädiktor geplottet werden.}
+\label{fig: ResidualPatterns}
+\end{center}
+\end{figure}
+
+In Fig.~\ref{fig: ResidualPatterns} sind typische Probleme dargestellt die in einen solchen Residuenplot auftreten können. Die wichtigsten sind:
+
+\begin{itemize}
+  \item Heteroskedastizität (Varianzinhomogenität): hier ändert sich die Breite der Streuung, eine Verletzung der Regressionsannahme dass die Normalverteilung eine feste Varianz hat. 
+  \item Muster in den Residuen: wenn an ein Muster in den Residuen sieht heißt dass typischerweise, dass man die falsche Funktion fittet. 
+  \item Verteilung nicht normal: tja, wenn sie nicht normalverteilt ist, dann ist das natürlich schlecht, denn das ist die Annahme der linearen Regression. 
+\end{itemize}  
+
+Es gibt weitere spezialisierte Plots, um mit der Diagnose dieser Probleme zu helfen. Diese erfolgen bei der Anwendung des Befehls plot(fit). Weitere Details zur Residuendiagnose siehe \href{http://www.statmethods.net/stats/rdiagnostics.html}{hier}.
+
+
+\section{Generalisierte lineare Regressionsmodelle (GLM)}
+
+Die Annahmen der linearen Regression waren, dass 1) die abhängige Variable metrisch ist (Wertebereich im Prinzip von - unendlich bis + unendlich), und 2) dass die Residuen normalverteilt sind. 
+
+Die Idee der GLMs ist, das allgemeine Prinzip der LMs beizubehalten, den Wertebereich und die Verteilung aber zu modifizieren. Dazu geschehen zwei Dinge
+
+\paragraph{Die Link-Funktion:} Um den Wertebereich zu modifizieren, wendet man auf die Erwartung der normalen linearen Regression eine Transformation, die sogenannte Link-Funktion, an. Wir haben gesagt, dass eine lineare Regression folgende Form annimmt
+
+\begin{equation}
+y \sim a \cdot x + b 
+\end{equation}
+
+Das heißt, je nach Werten von a, x könnte y jeden Wert einnehmen, positiv oder negativ. Ein Trick, um sicherzustellen, dass alle Vorhersagen für y positiv sind oder innerhalb eines bestimmten Bereichs liegen, ist eine Link-Funktion der Form
+
+\begin{equation}
+y \sim f^{link}(a \cdot x + b )
+\end{equation}
+
+Im Prinzip gibt es bei der Wahl kein Einschränkung, aber es gibt ein paar typische Funktione die benutzt werden, z.B. die Exponentialfunktion, die positive Ergebnisse garantiert, oder der inverse Logit, der Bereich zwischen 0 und 1 garantiert.
+
+\paragraph{Andere Verteilungen:} Nachdem wir den Wertebereich modifiziert haben können wir jetzt auch über andere Verteilungen nachdenken. Zwei typische Entscheidungen, die wir unten verwenden, sind die Binomial- (die Verteilung für das Münzwerfen) und die Poisson-Verteilung (eine diskrete Wahrscheinlichkeitsverteilung). Es stehen viele andere Möglichkeiten zur Verfügung. Vielleicht wird die Idee noch deutlicher, wenn wir uns in den nächsten Abschnitten zu den konkreten Beispielen bewegen.
+
+\subsection{0/1 Daten - logistische Regression}
+
+Die logistische Regression ist die Standardoption für binäre Daten (1/0, Anwesend / Abwesend, überlebt / tot, infiziert / nicht infiziert). Logistische Regression geht davon aus, dass die Verteilung binomial ist (Münzwurf-Modell). Um den Wertebereich der linearen Regression auf eine Skala zwischen 0 und 1 zu transformieren, verwenden wir die logistische Linkfunktion (oder inverse Logit), und danach die Binominialverteilung.
+
+\vspace{1cm}
+\begin{fullwidth}
+\begin{mdframed}[backgroundcolor=black!10,rightline=false,leftline=false]
+    
+\textbf{Anwendung in R:} 
+
+Hier ein Beispiel mit den Daten der Titanik-überlebenden. Beachte, dass die Logit-Link automatisch ausgewählt wird, wenn in R die Binomialverteilung verwendet wird. Bei Bedarf könnte man diese Wahl überschreiben.
+
+<<>>=
+library(effects)
+fmt <- glm(survived ~ age + I(age^2) + I(age^3), family=binomial, data = TitanicSurvival)
+summary(fmt)
+@
+
+
+\end{mdframed}
+\end{fullwidth} 
+
+
+\subsection{Zähldaten - Poisson-Regression}
+
+Die Poisson-Regression ist die Standardoption für Zähldaten. Zähldaten sind immer positiv. In der Poisson-Regression wird deshalb normalerweise eine Exponentialfunktion gewählt, um alle Werte positiv zu machen. Das Inverse des Exponentials ist der Log, also nennen wir das den Log-Link. R wählt diesen Link wieder automatisch aus, wenn als Verteilung "family = poisson" angibt.
+
+\vspace{1cm}
+\begin{fullwidth}
+\begin{mdframed}[backgroundcolor=black!10,rightline=false,leftline=false]
+    
+\textbf{Anwendung in R:} 
+
+Als Beispiel, hier ein Test ob Vogeleltern ihren Kindern mehr Futter geben wenn sie attraktiver sind. 
+
+
+<<>>=
+schnaepper <- read.csv("schnaepper.txt", sep="")
+fm <- glm(stuecke ~ attrakt, family=poisson, data = schnaepper)
+summary(fm)
+@
+
+\end{mdframed}
+\end{fullwidth} 
+
+
+%\subsection{Residuen-überprüfungen in allgemeinen linearen Regressionsmodellen}
+
+%Residuen in generalisierten linearen Modellen sind per Definition nicht normalverteilt, deshalb bringt es wenig die 
+
+%in allgemeinen linearen Regressionsmodellen sollten nicht normalverteilt sein, deswegen verwendet man keine Standard-Kontrollen für Normalität wie normale Quantile-Quantile-Plots, um auf die Angemessenheit der Residuen zu überprüfen. Für nicht zu komplizierte Modelle gibt es eine Möglichkeit dieses Problem zu umgehen, indem man die sogenannten Pearsons-Residuen verwendet, die die beobachteten Unterschiede zwischen Modell und Daten durch die erwartete Varianz des Modells normiert \footnote{In R kann man die Option Pearson in vielen Funktionen angeben, einschließlich der Residual()-Funktion, die man auf ein angepasstes Objekt anwenden kann}
+
+%Ein Standardproblem in Poisson oder binomialen allgemeinen linearen Regressionsmodellen ist, dass die Varianz der Poisson- und Binomialverteilung nicht eingestellt werden kann, sondern durch den Mittelwert festgelegt wird. Dies ist ein Problem, das im normalen linearen Modell nicht auftritt, da hier der zufällige Teil durch eine Normalverteilung modelliert wird, die einen Parameter für die Varianz aufweist. Ein Problem, das sehr häufig in Poisson oder binomialen allgemeinen linearen Regressionsmodellen auftritt, ist eine überdispersion, d.h. dass die Residuen mehr Varianz, als unter dem angepassten Modell erwartet, zeigen. \marginnote{Man kann auf überdispersion prüfen, indem man die angepasste Abweichung betrachtet oder einen überdispersionstest anwendet} Der einfachste Weg, um dies zu korrigieren, ist die Verwendung der Quasi-Poisson- und Quasibinomialmodelle, die in der allgemeinen linearen Regressionsmodell-Funktion verfügbar sind. Diese Modelle bringen einen zusätzlichen Parameter ein, der die Varianz des Poisson- und des binomialen allgemeinen linearen Regressionsmodells abwandelt.
+
+\vspace{1cm}
+\begin{fullwidth}
+\begin{mdframed}[backgroundcolor=black!10,rightline=false,leftline=false]
+    
+\textbf{Übungsfragen Regression:} 
+\textbf{4.22} Was sind die Annahmen der linearen Regression?
+\textbf{4.23} Wie werden die Parameter in der linearen Regression bestimmt?
+\textbf{4.24} Welche H0 steckt hinter den p-Werten der Parameter der linearen Regression?
+
+\end{mdframed}
+\end{fullwidth}
+
+
+\chapter{Prädiktive Statistik und Maschinelles Lernen}\label{ch: Prädiktive Statistik}
+
+Prädiktive Statistik (auch: maschinelles Lernen) ist ein dritter Bereich der Statistik, der in den letzten Jahren zunehmend an Bedeutung gewonnen hat. Das grundlegende Ziel dieser Methoden besteht darin, gute Vorhersagen aus einem komplexen Datensatz zu erzeugen. Dabei verwenden sie typischerweise relativ komplizierte, nicht-parametrische Verfahren, die Vorhersagen ermöglichen, aber keine Berechnung klassischer Größen der schließenden Statistik, wie z.B. der p-Wert oder MLE. 
+
+Die vielleicht bekannteste Methode des maschinellen Lernens ist der sogenannte Random Forest Algorithmus. Genau zu erklären wie dieses Algorithmus funktioniert würde hier zu weit führen, aber um eine grobe Idee zu geben: die Idee ist die Daten durch sogenannten Entscheidungsbäume zu beschreiben. Die Entscheidungsbäume sagen: Daten mit Eigenschaft A führen zu Ergebnis X, und Eigenschaft B führt zu Y. Eine Strategie für Vorhersagen wäre jetzt einen sehr detaillierten Entscheidungsbaum zu bauen. Genau das mach der Random Forest nicht. Statt dessen baut er viele einfache (= schlechte) Entscheidungsbäume und kombiniert diese dann. Erstaunlicherweise führt die Kombination von vielen schlechten Modellen oft zu einer besseren Vorhersage als die eines guten Modells. Hier ein Beispiel des Algorithmus, in dem wir die Menge an Ozon in der Luft aus verschiedenen anderen Wetterparametern voraussagen 
+
+Mit der klassischen linearen Regression können wir ungefähr 60\% der Varianz in Ozon erklären
+
+<<>>=
+ozone.lm <- lm(Ozone ~ ., data=airquality, na.action=na.omit)
+summary(ozone.lm)
+@
+
+Random Forest schafft es auf 70\%. Wir haben hier keine Vorhersagen auf neue Daten getestet, aber typischerweise fällt der Unterschied zwischen lm und rf in diesem Fall noch deutlicher aus. 
+
+<<message=F>>=
+library(randomForest)
+ozone.rf <- randomForest(Ozone ~ ., data=airquality, mtry=3,
+                         importance=TRUE, na.action=na.omit)
+print(ozone.rf)
+@
+
+Der Random Forest liefert keine p-Werte o.ä., aber man kann sich wenigsten die Wichtigkeit der verschiedenen Variablen anzeigen lassen, wobei sich hier Wichtigkeit auf die Vorhersage bezieht, eine kausale Annahme wird hier nicht gemacht. 
+
+
+\begin{figure}[htbp]
+\begin{center}
+<< echo = F>>=
+varImpPlot(ozone.rf)
+@
+\caption{Wichtigkeit der Variablen im geschätzten Random Forest Modell.}
+\label{fig: Variable Importance Random Forest}
+\end{center}
+\end{figure}
+
+
+Das Verhältnis zwischen den Anhängern der klassischen schließenden Statistik und den maschinellen Lernen ist seit langem von Spannungen geprägt. Klassische Statistiker bemängeln dass das maschinelle Lernen die Idee des "Lernens von Daten" im Sinne des Vergleichens von Hypothesen und Daten zugunsten einfacher Prognosen aufgegeben hat. Ein Anhänger des maschinellen Lernens würde darauf antworten, dass es bei vielen angewandten Problemen nicht um das Testen von kausalen Zusammenhängen, sondern nur um das Erkennen von Pattern geht. Das Ziel ist es, einen Algorithmus zu erstellen, der in der Lage ist bei einem komplexen Datensatz korrekt vorherzusagen. \footnote{Typische maschinelle Lernanwendungen beinhalten die Vorhersage der Interessen der Kunden in Web-Shops, die Korrelation komplexer Satellitendaten mit Bodensignalen oder Sprach/Gesichtserkennung.} Der Erfolg ist auf der Seite des maschinellen Lernens: Experten in diesem Feld sind derzeit bei Technologieunternehmen wie Google, Facebook, etc. heiß begehrt, und der Markt scheint immer weiter zu wachsen. Der Unterschied zwischen der schließenden und der prädiktiven Statistik sowie die Spannung zwischen diesen Bereichen ist Inhalt des äußerst empfehlenswerten Artikels "Statistical Modeling: The Two Cultures" von \citet{Breiman-StatisticalModelingTwo-2001}, dem Erfinder des Random Forest Algorithms. Hier ein Auszug aus diesem Text:
+
+\begin{quote}
+There are two cultures in the use of statistical modeling to reach conclusions from data. One assumes that the data are generated by given stochastic data model. The other uses algorithmic models and treats the data mechanism as unknown. The statistical community has been committed to the almost exclusive use of data models. This commitment has led to irrelevant theory, questionable conclusions, and has kept statisticians from working on a large range of interesting current problems. Algorithmic modeling, both in theory and practice, has developed rapidly in fields outside statistics. It can be used both on large complex data sets and as a more accurate and informative alternative to data modeling on smaller data sets. If our goal as a field is to use data to solve problems, then we need to move away from exclusive dependence on data models and adopt a more diverse set of tools.
+\end{quote}
+
+Eine abschließende Bemerkung: Aufgrund der großen und wachsenden Bedeutung der prädiktiven Methoden in der modernen Statistik habe ich dieses kurze Kapitel in diesen Einführungstext aufgenommen. Natürlich gibt es wesentlich mehr zu diesem Thema zu sagen als der Platz hier erlaubt. Um mehr über prädiktive Methoden zu lernen würde ich Ihnen die sehr lesbaren Artikel \citet{Breiman-StatisticalModelingTwo-2001, Shmueli-Toexplainor-2010} sehr ans Herz legen, außerdem das Lehrbuch von \citet{James-IntroductiontoStatistical-2013}, das ich auch am Ende dieses für die weitere Lektüre empfehle. Es ist instruktiv zu sehen wie viel Interesse diesen Methoden im Internet entgegengebracht wird, und dass viele Firmen offene Wettbewerbe in prädikativer Statistik ausschreiben um Mitarbeiter zu gewinnen (siehe, z.B. \href{kaggle.com}{https://www.kaggle.com/}). 
+
+
+\chapter{Versuchsplanung}\label{ch: design of experiments}
+
+Kommen wir zurück zum Anfangspunkt dieses Skripts: den Daten. Wenn wir selbst Daten erheben, so stellen sich eine Reihe von Fragen: machen wir ein Experiment, oder eine Beobachtungsstudie? Welche Variablen sollten gemessen werden? Wie variieren wir Variablen, über die wir Kontrolle haben? Und wie viele Replikate brauchen wir? 
+
+\section{Experimente und Beobachtungen}
+
+Eine Grundlegende Unterscheidung ist ob wir Daten durch ein Experiment oder durch Beobachtungen generieren. Man unterscheidet hierbei häufig zwei grundlegenden Typen von Datenerhebungen (Experiment und Beobachtungstudien), und zusätlich oft zwei Zwischentypen, das natürlich Experiment, und das Quasi-Experiment:\marginnote{}
+
+\begin{itemize}
+
+\item Kontrollierte / manipulative Experimente: hier können wir die experimentellen Bedingungen selbst kontrollieren. Normalerweise wird in einem Experiment nur die Zielvariable(n) gezielt verändert, während die anderen Variablen konstant gehalten oder randomisiert werden. 
+\item Natürliche Experimente: hierbei handelt es sich um zufällig entstandene Experimente. z.B. könnte man sich vorstellen, dass aufgrund eines Computerfehlers 1000 zufälligen Leuten in Deutschland eine Million Euro überwiesen wurden. 
+
+\item Quasi Experimente: hier ist es genau umgekehrt wie beim natürliche Experiment - der Eingriff ist nicht natürlich, d.h. es gibt eine Intervention, aber diese konnte nicht (komplett) randomisiert werden, z.B. aus ethischen Gründen
+
+\item Beobachtungsstudien: Wir greifen nicht in das System ein, sondern beobachten nur. Störfaktoren existieren so eigentlich immer, d.h. wir müssten diese statistisch korrigieren (kausale Analyse). 
+
+\end{itemize}
+
+
+\section{Auswahl der Variablen}
+
+In der Praxis interessieren wir uns typischerweise dafür, wie eine abhängige Variable von einer Anzahl von Prädiktoren beeinflusst wird. Wenn uns diese Beziehung interessiert, müssen wir logischerweise sowohl die abhängige Variable als auch die Prädiktoren messen.\marginnote{Korrelation ist keine Kausalität.} Eine minimale Anforderung ist weiter, dass wir Varianz in den Prädiktoren haben sollten (wenn sie die Prediktoren nicht ändern, können wir auch keinen Einfluss sehen). 
+
+Bei einem kontrollierten Experiment
+
+Normalerweise interessiert uns aber nicht nur Korrelation, sondern wir wollen auch mit einiger Sicherheit sagen können ob diese Korrelation kausal ist. Hierzu müssen wir alternative Erklärungen ausschließen. Variablen die als alternative Erklärung in Betracht kommen werden als Störfaktoren bezeichnet.
+
+\subsection{Was ist ein Störfaktor?}
+
+Stellen wir uns vor wir wollen wissen ob A von B abhängt, also $A \sim B$. Was passiert, wenn es einen zweiten Prädiktor C gibt, der auch A beeinflusst, uns aber eigentlich nicht interessiert? In Englischen nennt man C "extraneous variable", im Deutschen gibt es dafür leider keine gängige Übersetzung. \marginnote{Eine "extraneous variable" ist eine Variable, die die abhängige Variable beeinflussen kann, aber für den Experimentator nicht von Interesse ist.}. Also, es gibt auch $A \sim C$, aber diese Beziehung interessiert uns nicht. Die Korrelation $A \sim C$ ist es normalerweise kein Problem, solange C mit B unkorreliert ist. Wenn man in einem solchen Fall C missachtet, passiert normalerweise kein großer Schaden (es könnte sein, dass die unerklärte Varianz des Modells etwas höher ist, dadurch p-Werte etwas beeinflusst werden).
+
+\begin{figure}[]
+\begin{center}
+\includegraphics[width = 6cm]{Confounding}
+\caption{Visualisierung eines Störfaktors. Eine wichtige Voraussetzung für einen Störfaktor ist, dass die Variable sowohl mit der abhängige Variable korreliert als auch mit den Prädiktorvariablen, die unsere ursprüngliche Hypothese bilden. Wenn die zweite Verbindung nicht vorhanden ist, ist die Variable nicht störend und kann ignoriert werden.}
+\label{fig: Confounding}
+\end{center}
+\end{figure}
+
+Die Variable C wird zu einem Problem, wenn Sie auch mit B korreliert. 
+
+Dann nennt man C einen Störfaktor.\marginnote{Eine Störfaktor ist eine externe Variable, die sowohl mit der abhängigen Variable, als auch mit einer primär interessanten Prädiktorvariable korreliert.} Wenn wir in diesem Fall nur $A  \sim B$ messen, erscheint in der Korrelation $A \sim B$ auch die Auswirkungen von B und C auf A. In diesem Fall kann es passieren, dass eine Korrelation zwischen $A \sim B$ erscheint, obwohl A gar nicht mit B, sondern nur mit C kausal zusammenhängt.\marginnote{Eine Scheinkorrelation ist eine Korrelation, die durch einen Störfaktor verursacht wird.} Dieses Phänomen wird als Scheinkorrelation bezeichnet. Wenn der geschätze Effekt von $A \sim B$ falsch ist weil ein Störfaktor in in der Analyse bedacht wurde, so wird dies als omitted variable bias (OVB) bezeichnet. Eine extreme Version davon ist Simpson's Paradoxon. Simpson's Paradoxon beschreibt das Phänomen, dass ein Störfaktor die Richtung der Korrelation $A \sim B$ (Vorzeichen) umdrehen kann, so dass der Anschein besteht als ob der Einfluss in B umgekehrt ist als der wahre Einfluss. 
+
+
+\subsection{Was macht man mit Störfaktoren?}
+
+Im experimentellen Design gibt es drei Optionen, um den Einfluss von Störfaktoren zu minimieren:
+
+\begin{enumerate}
+\item Experimentelle Kontrolle: bei der experimentellen kontrolle nimmt man explizit Einfluss auf die Werte des Störfaktors. Eine Option wäre den Faktor einfach festzuhalten (wenn Geschlecht ein Störfaktor ist, betrachtet man eben nur Frauen). Die andere Option wäre den Faktor kontrolliert zu varriieren (wenn Geschlecht ein Störfaktor ist, dann diesen Faktor so zu varrieren dass er nicht mit dem eigentlichen Prädiktor korreliert). 
+\item Statistische Kontrolle: Wenn Störfaktoren gemessen sind kann man sie später durch die Statistik rausrechnen (multiple Regression). Ein Problem hier ist dass hierdurch oft die Teststärke (Power) deutlich abnimmt
+\item Randomisierung: Randomisierung heißt, dass der experimentelle Aufbau eine Korrelation zwischen den gewünschten erklärenden Variablen und möglichen Störfaktoren unterbindet, e.g. durch geeignete Durchmischung. Ein großer Vorteil der Randomisierung ist, dass sie auch funktioniert wenn man den Störfaktor gar nicht kennt. Beispiel: wir machen eine Laborexperiment mit Kontrolle / Behandlung. Wenn wir alle Problem für die Kontrolle an einem Tag machen, und alle Proben für die Behandlung an einem anderen Tag, dann es z.B. passieren dass sich zwischen den Tagen etwas in dem Klimasystem ändert, oder jemand auf der Bank gegenüber ein Versuch gestartet hat der das Experiment aus irgendeinen Grund beeinflusst. Also durchmischen wir die Problem so dass an jeden Tag Kontrolle und Behandlung gleichzeitig auftreten. Genauso können wir die Reihenfolge der Problem durchmischen, um zu vermeiden, dass eventuelle Effekt von Messinstrumenten die mehrere Problem auf einmal messen mit Kontrolle / Behadlung korrelieren. 
+
+\end{enumerate}
+
+Natürlich können die drei Techniken auch kombiniert werden. 
+
+
+\section{Definition und Messfehler von Variablen}
+
+Nach der Entscheidung WAS gemessen werden soll geht es jetzt um das WIE. Ein häufiger Fehler bei diesem Schritt des experimentellen Desigs ist es die Messungen für selbstverständlich zu erachten, und sich jetzt direkt mit der Anzahl an Replikaten usw. auseinanderzusetzen. Erst sollten wir uns aber fragen:\footnote{Die Betrachtung dieser beiden Fragen wird oft als Konstruktvalidität bezeichnet.}
+
+\begin{enumerate}  
+  \item Misst mein Versuchsaufbau, was ich messen möchte
+  \item Was ist der erwartete statistische (stochastische) Fehler in meinen Messungen und was ist der mögliche systematische Fehler?
+\end{enumerate}
+
+\begin{figure}[]
+\begin{center}
+\includegraphics[width = 10cm]{RandomizedBlockDesign}
+\caption{Illustration eines randomisierten Blockdesigns, der wohl am häufigsten verwendeten Anordnung bei (Beobachtungs)-Experimente zur Randomisierung der Auswirkung unbekannter und nicht gemessener verwandter Variablen. Die Idee dieses Entwurfs ist, dass die unbekannten Variablen wahrscheinlich im Raum korrelieren. Indem wir alle experimentell verändernden Variablen zu einem Block zusammenfassen, vermeiden wir, dass sie von den unbekannten räumlichen Variablen gestört werden können.}
+\label{fig: RandomizedBlockDesign}
+\end{center}
+\end{figure}
+
+Der erste Punkt mag auf den ersten Blick ein wenig seltsam erscheinen. Doch in vielen Fällen der ökologischen Statistik und darüber hinaus messen wir nicht direkt die Variable an der wir interessiert sind, sondern einen Stellvertreter (Proxy). Vielleicht wollen wir die Temperatur an einer bestimmten Stelle wissen, verwenden hierzu aber die Temperatur von einer Wetterstation in 5 km Entfernung. Oder wir wollen die funktionale Vielfalt untersuchen, aber die können wir nicht direkt messe - Zugriff haben wir auf Artendiversität - ist das ein guter Proxy?
+
+Die zweite Frage bezieht sich darauf, wie sehr sich zwei Messungen voneinander unterscheiden würden, wenn wir sie wiederholt durchführen (stochastischer Fehler) und wie viele Messungen systematisch ausfallen könnten (systematischer Fehler, oder auch Bias), z.B. weil eine Methode oder ein Instrument systematisch falsch ist oder weil der Mensch bestimmte Einflüsse zeigt.
+
+\section{Auswahl der Werte für die unabhängigen (Prädiktor-) Variablen}
+
+Inzwischen wissen, wir welche Prädiktoren wir messen wollen, und wie. Normalerweise haben wir Einfluss auf die Auswahl der Werte der Prädiktoren (z.B. weil wir Manipulationen an dem System vornehmen). Wir müssen uns also jetzt überlegen wie wir die Werte variieren. 
+
+In\marginnote{Die experimentelle Einheit ist die Einheit, die einer bestimmten Variablenkombination (z.B. Behandlung oder Kontrolle) zugewiesen werden kann. Beispiel: eine einzelne Pflanze oder ein Topf.} einer experimentellen Studie haben wir in der Regel eine Versuchseinheit (experimental unit), z.B. eine Pflanze, ein Topf oder eine Versuchsfläche, und diese Einheit wird dann manipuliert. Auch Beobachtungsstudien haben Versuchseinheiten (das was man beobachtet), aber es ist meist nicht möglich, die Prädiktoren vollständig zu kontrollieren. Allerdings hat man in der Regel die Möglichkeit bestimmte Selektionen vorzunehmen. Dies ist wichtig, denn in jedem Fall benötigt man eine ausreichende Variation der Prädiktorvariablen um eine aussagekräftige statistische Analyse zu gewährleisten.
+
+Hier sind ein paar Punkte, die bei der Planung zu beachten sind
+
+\subsection{Kollinearität der Prädiktoren}
+
+In Beobachtungsstudien kommt es oft vor dass 2 Prädiktoren korrelieren (Kollinearität). Wenn man an einer der beiden nicht interessiert ist, ist diese ein Störfaktor. Aber selbst wenn man an beiden interessiert ist, so ist die Statistik mit Kollinearität normalerweise problematischer zu rechnen. Bei der Versuchsplanung sollte man alles tun um die Kollinearität möglichst klein zu halten. 
+
+\subsection{Interaktionen}
+
+Um Interaktionen zwischen Variablen erkennen zu können, genügt es nicht, jede Variable unabhängig zu verändern, sondern es bedarf bestimmter Kombinationen. Das Schlagwort hier ist (fractional) faktorielle Designs. Google wird hier weiterhelfen.
+
+\subsection{Nichtlineare Effekte}
+
+Die Verbindung von zwei Punkten ist eine Linie. Wenn man herausfinden möchte, ob die abhängige Variable auf eine Variable nichtlinear ist, benötigt man daher mehr als zwei Werte für jede Variable (Faustregel >4). 
+
+
+\section{Wie viele Replikate?}
+
+Wie wir gelernt haben, ist der Typ I Fehler unabhängig von der Anzahl der Datenpunkte. Was sich ändert ist Teststärke (engl. power) = 1 - Typ II Fehler (falsche Negative), und FDR. \marginnote{Teststärke ist die Wahrscheinlichkeit, Signifikanz für einen Effekt zu finden, wenn es welche gibt}. Im Allgemeinen 
+
+\begin{enumerate}
+\item steigt die Teststärke wenn die Effekte stärker sind und die Daten mehr
+\item sinkt die Teststärke wenn die Variabilität zunimmt, oder wenn man $\alpha$ erhöht
+\end{enumerate}
+
+In den meisten Fällen kann man Effektstärken, Rauschen etc. aus Erfahrung abschätzen. Dann kann man in einer Poweranalyse berechnen wir, wie viele Replikate benötigt werden, um eine bestimmte Tesstärke zu erreichen. Hier ein Beispiel in R für den t-Test, dass zeigt dass wir bei einem Gruppenunterschied von 1, Varianz 1.5 ungefähr 50 Replikate benötigen um eine Tesstärke von 0.9 zu erreichen. 
+
+<<>>=
+power.t.test(power = .90, delta = 1, sd = 1.5)
+@
+
+
+
+
+
+\newpage
+\begin{fullwidth}
+\begin{mdframed}[backgroundcolor=black!10,rightline=false,leftline=false]
+    
+\textbf{Checkliste für die Versuchsplanung}
+
+\begin{description}
+
+\item[( )] Eindeutige, logische Frage? Schriftlich festhalten.
+
+\item[( )] Frage auf Validität checken, siehe hier \href{http://florianhartig.github.io/ResearchSkills/}{http://florianhartig.github.io/ResearchSkills/}
+
+\item[( )] Versuchsplan
+
+  \begin{description}
+
+  \item[( )] Festlegen der zu messenden Variablen. Entscheide, ob man an linearen Hauptauswirkungen oder auch an nichtlinearen Effekten oder Interaktionen interessiert ist.
+  
+  \item[( )] Potenzielle Störfaktoren? Entscheide, ob sie besser kontrolliert, randomisiert oder gemessen werden sollten. Sind Kandidaten sicher störend (korreliert mit abhängige Variable UND einem oder mehreren der Prädiktoren)?
+  
+  \item[( )] Definiere final die zu testende statistische Hypothese, einschließlich der Störfaktoren. Festhalten, z.B. in der Form $height  \sim age + soil * precipitation + precipitation^2$. 
+  
+  \item[( )] Wähle aus, wie die Variablen im Experiment variiert werden. Ziehe die Verwendung von Software dafür in Betracht, z.B. für faktorielle Versuchsplanungen (in Beobachtungsstudien hat man manchmal begrenzte Kontrolle, aber man kann vielleicht schätzen, welche Variablenkombinationen beobachtet werden).
+  
+  \item[( )] Blocking - versuche, verschiedene Behandlungen / verschiedenste Kombinationen zusammen zu gruppieren. Das Ziel ist, dass unbekannte / nicht gemessene Variablen nicht mit experimentellen Variablen korrelieren (siehe Pseudoreplikation).
+  
+  \item[( )] Bestimme die Anzahl der Replikate. Mache eine Vermutung für Effektgröße und Variabilität der Daten, und berechne oder errate die Anzahl der notwendigen Wiederholungen, um genügend Teststärke zu erhalten. Was genügend bedeutet, hängt vom Sachgebiet ab, aber ich würde behaupten, dass du eine hohe Chance haben möchtest, einen Effekt zu sehen, wenn einer da ist, also wäre eine Teststärke von $>80\%$ gut.
+  
+  \end{description}
+  
+\item[( )] Versuchsaufbau prüfen.
+  
+  \begin{description}
+  
+  \item[( )] Spiele den Versuchsablauf durch, entweder in Kopf, als Pilotstudie, oder am Computer. 
+  
+  \item[( )] Spiele die Datenanalyse durch! Komplette Auswertung
+
+  \end{description}
+
+
+\item[( )] überarbeite alles, wenn nötig
+
+\end{description}
+
+\end{mdframed}
+\end{fullwidth}
+
+
+\chapter{Wissenswertes und weiterführende Literatur}
+
+\section{Reproduzierbarkeit und gutes wissenschaftliches Arbeiten}
+
+Reproduzierbarkeit bedeutet, dass jeder Schritt der Analyse wiederholbar ist. Die Erfahrung zeigt, dass es nicht so trivial ist, wie man denkt, die Reproduzierbarkeit zu gewährleisten. Hier einige Hinweise, wie man Datenanalyse reproduzierbar machen kann
+
+\begin{itemize}
+
+\item{Sobald man Rohdaten produziert hat: speichern, Backup, und nie mehr ändern}
+
+\item{"Cleaning", Umbenennung etc. vor der Datenanalyse wenn möglich durch ein Skript (z. B. R, Python, perl). Wenn es absolut notwendig ist mit Hand/Maus zu arbeiten (ist es fast nie), eine Kopie des Datensatzes erstellen und jede Eingabe schriftlich dokumentieren.}
+
+\item{Verwende ein Versionskontrollsystem für den Code und notiere für jede Ausgabe die Revisionsnummer, mit der die Ausgabe erstellt wurde.}
+
+\item{Wenn die Analyse durchgeführt wird, speichere die random-seed und die Einstellungen des Computers, um die Reproduzierbarkeit sicherzustellen. In R ist der einfachste Weg dies zu tun, die random-seed auf random.seed(123) zu setzen und die Ergebnisse von sessionInfo(), welche die Versionsnummern aller verwendeten Pakete enthält, zu speichern.}
+
+\item{Denke darüber nach, den Code in einer Reporting-Umgebung wie z.B. Rmd oder sweave auszuführen.}
+
+
+%\footnote{Siehe auch die R-Task-Ansicht über \href{https://cran.r-project.org/web/views/ReproducibleResearch.html}{reproduzierbare Forschung}
+
+\end{itemize}
+
+\section{Weiterführende Literatur}\label{sec: further readings}
+
+
+\begin{itemize}
+
+
+\item Als praktisches Lehrbuch für Anfänger empfehle ich als deutsche Option  \citet{Dormann-ParametrischeStatistik-2013} oder Dormann, C. \& Kühn, I. (2011) Angewandte Statistik fuer die biologischen Wissenschaften, und \citet{Gotelli-PrimerEcologicalStatistics-2004} als englische Option. 
+
+\item Technisch etwas anspruchsvoller (aber immer noch sehr elementar) ist \citet{James-IntroductiontoStatistical-2013}. Man kann sich das PDF kostenlos herunterladen und es gibt ein MOOC mit Vorträgen und Übungen
+
+\item Weitere Hilfe und Hinweise kann man in der Statistik-Hilfe unserer Abteilung \href{http://biometry.github.io/APES/}{hier} finden; siehe insbesondere die Empfehlungen zu Lehrbüchern \href{http://biometry.github.io/APES/Stats/stats90-references.html}{hier}.
+
+\end{itemize}
+
+
+% Literaturverzeichnis aus der fertigen .bbl-Datei (gleicher Ordner)
+\input{GrundlagenDerStatistik.bbl}
+
+
+\begin{appendices}
+
+\vspace{1cm}
+\begin{fullwidth}
+%\begin{mdframed}
+
+\chapter{Lösungen der Übungsfragen}
+
+\textbf{4.1} p(D|M,x) - in Worten: die Wahrscheinlichkeits(dichte) für D, gegeben M und x.
+\textbf{4.2} Ja.
+\textbf{4.3} Nein. Der MLE gibt den Wert für den die Wahrscheinlichkeit der Daten maximual ist. Um die Aussage umzudrehen müssen wir Zusatzannahmen machen (alle Parameter gleich wahrscheinlich).
+\textbf{4.4} p(d >= D | H0), in Worten: Wahrscheinlickhkeit die beobachteten oder extremere Daten zu bekommen wenn H0 wahr ist.
+\textbf{4.5} Extremer bezieht sich auf die Teststatistik - diese ist ein Abstandsmaß dass der “Erfinder” des Testes wählt. Weil es hierfür unterschiedliche Möglichkeiten gibt gibt durchaus verschiedene Tests mit gleichen H0, aber anderen Teststatistiken.
+\textbf{4.6} H0: Die durchschnittliche Zeit aller 3 Firmen ist gleich.
+\textbf{4.7} Mögliche Antworten: Varian der 3 Mittelwerte, Unterschied größter / kleinster Mittelwert, Durchschnitt der Differenzen der Mittelwerte, … [alles womit man die Firmen vergleichen könnte .. natürlich könnten Sie auch Mittewert durch Median ersetzen].
+\textbf{4.8} H0 = das Standardmodell.
+Anmerkung: ich wollte Ihnen mit diesem Beispiel zeigen dass es 2 Möglichkeiten gibt Nullhypothesen aufzustellen: Wenn wir einen Effekt bestätigen wollen, stellen wir die umgekehrte Nullhypothese auf, also dass es keinen Effekt gibt (das ist der Normalfall in der Analyse von biologischen Daten). Der Hintergrund hier ist dass wir einen Effekt vermuten, aber nicht sicher sind oder: Wenn der Effekt / das Modell aber schon gut bekannt ist, d.h. es eine feste Theorie gibt, wäre das normale Vorgehen diesen Effekt / Theorie als H0 aufzustellen, und zu schauen ob es eine Abweichung von dem gibt was wir gerade als wahr ansehen.
+\textbf{4.9} Nein, der p-Wert gibt die Wahrscheinlichkeit der Daten gegeben H0 an, nicht die Wahrscheinlichkeit von H0.
+\textbf{4.10}“Die Wahrscheinlichkeit dass die beobachteten Effekte oder stärker unter H0 (d.h. ohne Wirkung des Medikaments) auftreten ist 3\%. Der Unterschied zwischen Kontrolle und Behandlung ist deshalb signifikant bei einen Signifikanzlevel von 5\%.”
+\textbf{4.11} Wahrscheinlichkeit dass der p-Wert signifikant wird wenn H0 wahr ist.
+\textbf{4.12} 7\%.
+\textbf{4.13} Wahrscheinlichkeit dass der p-Wert nicht signifikant wird wenn H0 nicht wahr ist.
+\textbf{4.14} Nur mit dieser Information kann man das nicht sagen, weil der Typ II von mehreren Faktoren abhängt.
+\textbf{4.15} Mögliche Antworten: Sigifikanzlevel - negativ; Varianz - positiv; Effektstärke: negativ; power / Stichprobengröße: negativ.
+\textbf{4.16} power = 1 - Typ I Fehler / in Worten: also Wahrscheinlichkeit dass der p-Wert signifikant wird wenn H0 nicht wahr ist.
+\textbf{4.17} 5 von 100 signifikante Tests sind zu erwarten wenn keines der Gene eine Wirkung hat (wir machen hier multiples Testen). Das Ergebnis zeigt keine besondere Evidenz für einen Effekt an. Bemerkung: Trotzdem würde man natürlich die 5 signifikanten mit einen weiteren Experiment noch mal nachtesten, man weiß ja nie. Aber statistisch ist so ein Ergebnis zu erwarten, auch wenn keines der Gene eine Wirkung hat.
+\textbf{4.18} Nein, denn wenn Ihre Teststärke fast 100\% ist und Sie wirklich Assoziationen in den Datensatz hätten dann müssten Sie ja trotzdem MEHR als 5\% positive sehen.
+\textbf{4.19} Die Rate an Experimenten die Signifikanz anzeigt obwohl kein Effekt da ist wenn man viele Experimente macht.
+\textbf{4.20} FDR hängt ab von Typ I und II Fehlerrate und der Wahrscheinlichkeit dass H0 wahr ist (bzw. dass die in den Experimente getesteten Effekt da sind).
+\textbf{4.21} 0.95 * 0.05 / (0.95 * 0.05 + 0.05 * 1) - Rate an Typ I / Rate an signifikante Ergebnissen.
+\textbf{4.22} Abh. Variable beschreibbar durch Polynom der unabhängigen Variable(n) + normalverteilte Streuung.
+\textbf{4.23} Man sucht den MLE für die Annnahmen der linearen Regresion.
+\textbf{4.24} H0 = Parameter ist 0.
+
+%\end{mdframed}
+\end{fullwidth}
+
+
+\chapter{Übungen mit R}
+
+\section{R und Rstudio}
+
+R selbst ist ein Kommandozeilenprogramm. Das heißt R selbst hat keine graphische Benutzeroberfläche. Man kommuniziert mit R über schriftliche Befehle, die man in die R-Konsole eingibt. Hierzu schreibt man entweder die Befehle direkt in die Konsole, oder (für ein längeres Projekt) man schreibt den R Code in einem Texteditor vor und fügt ihn dann in die R-Konsole ein.
+
+\begin{figure}[]
+\begin{center}
+\includegraphics[width = 8cm]{rgui1.png}
+\caption{Eine einfache Berechnung in der RGui, in der man die R-Konsole sieht. Über die Konsole interagiert man mit dem R Kernel, der die eingegebenen Befehle / Berechnungen ausführt.}
+\label{fig: Rgui1}
+\end{center}
+\end{figure}
+
+Für die tägliche Arbeit ist dies jedoch recht unpraktisch. Man hätte gerne ein Programm, dass einen Texteditor mit der Konsole und weiteren Optionen (z.B. die Möglichkeit graphische Ausgaben aus R anzuzeigen) kombiniert. R bietet eine einfache Version eines solchen Programms an, die RGui (ist ist zu beachaten, dass die Mac und Windows Versionen der RGui leicht unterschiedlich aussehen).  Um die RGui unter Windows zu starten, startet man einfach das Programm "R-Gui". Wenn man in der RGui 2 + 2 im Hauptfenster eintippt und "Enter" drückt, sollte Folgendes zu sehen sein:
+
+Nun schreiben wir etwas anderes: R hat einige Standarddatensätze, die automatisch geladen werden. Wir werden den "airmiles" Datensatz verwenden (standardmäßig in R verfügbar), der die Anzahl der vergebenen Meilen der amerikanischen Fluggesellschaften über die Zeit anzeigt. Um eine Abbildung dieses Datensatzes zu erstellen schreiben wir 
+
+<<eval=F>>=
+plot(airmiles, col = 4)
+@
+
+Das Ergebnis sollte wie in Fig.~\ref{fig: Rgui2} aussehen:
+
+\begin{figure}[]
+\begin{center}
+\includegraphics[width = 8cm]{rgui2.png}
+\caption{Ein Graph erstellt mit RGui}
+\label{fig: Rgui2}
+\end{center}
+\end{figure}
+
+Wie man erkennen kann, öffnet dieser Befehl anscheinend ein neues Fenster (eine Grafik-Ausgabe) und plottet die Meilen gegen die Zeit. Wir werden gleich diskutieren, warum und wie das funktioniert. Bevor uns aber zu sehr an die RGui gewöhnen wechseln wir doch erst mal zu RStudio, einem alternatives Programm, um mit R zu interagieren.
+
+\subsection{Der Rstudio Editor}
+ 
+Das Programm RStudio (siehe Abb.~\fig{fig: Rgui2}) hat grundsätzlich die gleichen Funktion wie die RGui, nämlich mit dem R Kernel zu interagieren, aber es bietet deutlich mehr Optionen. 
+
+\paragraph{Konsole:} Die Konsole, die wir bereits gesehen haben, befindet sich im linken unteren Bereich. Man kann überprüfen, dass sie sich gleich verhält, indem man die gleichen Befehle wie zuvor eingibt, d.h. 2 + 2, oder das Diagramm erneut grafisch darstellt.
+
+\paragraph{Editor:} über der Konsole (oben links) werden R Skriptdateien angezeigt und können im Editor geändert werden. Die Idee einer Skriptdatei ist, dass man alle Befehle sammelt, die man an die Konsole in einer Datei sendet, sodass man sie später erneut ausführen kann.  
+
+\begin{figure}[]
+\begin{center}
+\includegraphics[width = 9cm]{rst_interface.png}
+\caption{Der RStudio Editor, der wohl beliebteste Editor für R}
+\label{fig: Rstudio}
+\end{center}
+\end{figure}
+
+Ein typisches Skript sieht so aus:
+
+%rm(list=ls(all=TRUE))  # rm (= remove) löscht alle geladenen Variablen
+
+<<eval=F>>=
+# Die Raute leitet einen Kommentar ein
+# Skript von FH, 25.10.13
+
+# load some data
+
+# do some plots
+
+@
+
+Um einen Teil des Skripts an die Konsole zu senden, kann man den run-Button am oberen rechten Rand des Editorfensters verwenden. Für alles, was wir von nun an tun, würde ich dringend empfehlen, es in das Skript zu schreiben und es dann von dort aus an die Konsole zu senden.
+
+\section{Daten in R}\label{HandlingDataInR}
+
+\subsection{Variablen}
+
+Wer hat jemals mit einer Programmiersprache gearbeitet? In einer Programmiersprache werden die Daten in Variablen/Objekten gespeichert. So weisen wir der Variablen "?VariableX" das Wort "test" zu,
+
+<<>>=
+VariableX = "test"
+@
+
+Ich kann auf die Variable zugreifen, indem ich den Variablennamen in der Konsole eingebe. Hierdurch wird der gespeicherte Wert ausgeben.
+
+<<>>=
+VariableX
+@
+
+Die global vorhanden Variablen werden in der oberen rechten Ecke oder in RStudio angezeigt. Wie man sieht haben wir hier die Variable "?VariableX" zusammen mit ihrem Wert.
+
+
+\begin{figure}[]
+\begin{center}
+\includegraphics[width = 6cm]{rst_globenv.png}
+\caption{Die globale Umgebung wird in der oberen rechten Ecke des R Studio-Editors angezeigt.}
+\label{fig: Rstudio}
+\end{center}
+\end{figure}
+
+\subsection{Datentypen und Strukturen}
+
+Eine Variable kann verschiedene Dinge speichern: eine Zahl, ein Wort, eine Liste oder eine ganze Datenmenge.
+
+Der einfachste Fall sind Variablen, die nur einen **einzigen Wert** enthalten. Hier ist die Frage, welche Art von Werten die Variable enthält. Die verschiedenen Datentypen, die ein einzelner Wert haben kann, heißen die **atomic types** - sie entsprechen den grundlegenden Datentypen in R. Wichtige atomic types sind:
+
+  \begin{itemize}
+		\item "logical" = logisch (TRUE / FALSE)
+		\item "integer" = ganzzahlig (1, 2, 3, 5)
+		\item "numeric" = Gleitkommazahl (1.1, 2.5, 3.456)
+		\item "factor" = nominal ("rot", "grün", "blau"), kann auch ordinal gemacht werden (option ordered)
+		\item "character" = Text, z.B. ("ein Wort", "ein weiteres Wort")
+	\end{itemize}
+
+Wenn wir eine Sammlung von mehreren 'atomic types' haben, sprechen wir von einer Datenstruktur oder einem Objekt (es gibt einen Unterschied, der hier aber keine Rolle spielt). Wichtige Beispiele hierfür sind:
+
+  \begin{itemize}
+		\item **Vektor** (Eine Reihe der gleichen 'atomic types', z.B. [1,2,3,4,5] )
+		\item **Liste** (Im Grunde wie ein Vektor, kann aber verschiedene Typen enthalten, Bsp. [1, "rot", FALSE] )
+		\item **data.frame** (Eine Liste von Vektoren; dies ist das Standardformat für Daten in R. Man stellt sich dies wie eine Tabelle vor - jede Spalte ist ein Vektor und kann einen anderen Typ haben)
+	\end{itemize}
+
+Eine vollständige Liste der Datentypen findet man \href{http://www.statmethods.net/input/datatypes.html}{hier}. 
+
+
+\subsection{Laden und speichern von Daten in R}
+
+Bisher haben wir nur Daten benutzt, die schon in R verfügbar waren. Typischerweise will man natürlich seine eigenen Daten benutzen. Wir müssen also lernen, Daten in R einzulesen. 
+
+Hierzu gibt es diverse Optionen. R kann über diverse Erweiterungen fast jedes erdenkliche Datenformat von der Festplatte, aber auch direkt aus dem Internet über geeignete Protokolle (http, sql, ...) lesen. 
+
+Das rudimentärste Datenformat in R und in der Wissenschaft im allgemeinen ist das sogenanannte csv (comma separated values) format. Hierbei handelt es sich um eine einfache Textdatei, bei der die Spalten durch einen "separator" (typischerweise ein Komma, Tab oder Leerzeichen abgetrennt sind). Die Vorteile dieses Formats sind hohe Datensicherheit (typischerweise kann die Datei auch bei Beschädigung noch teilweise gelesen werden) und absolute Platformunabhängigkeit und Kompatibilität. Soweit keine anderen Gründe dagegen sprechen wird deshalb immer noch empfohlen, in csv zu speichern, und nicht in proprietären Formaten wie xls etc. 
+
+In R liest man csv Dateien mit dem read.table() Befehl ein (hier für eine Datei mit dem Nahmen airquality.txt) 
+
+<<eval=F>>=
+data = read.table("airquality.txt", header = T)
+@
+
+Beim Nutzen der Funktion ist darauf zu achen, dass die richtigen Optionen für den Separator, Header und das Zeichen für das Komma gewählt werden (siehe Hilfe). 
+
+RStudio hat außerdem eine spezielles Menu, dass den Nutzer bei dem Einlesen von Daten unterstützt (in Environment, oben rechts). Dieses Menu hat eine komfortable Vorschau und versucht automatisch das Separatorzeichen und das Kommazeichen zu erkennen. Außerdem kann der Variablentyp spaltenweise verändert werden. Ein kleiner Nachteil dieses Menus is, dass RStudio seit kurzem nicht mehr die Standardfunktionen zum einlesen benutzt, sondern neuere Funktionen aus dem readr package. Dies macht das Einlesen für große Datenmengen deutlich schneller, hat allerdings den für Anfänger manchmal verwirrenden Nebeneffekt dass die Daten als data.table zurückgegeben werden. Für Funktionen die diesen Datentyp nicht unterstützen muss man dann das eingelesene Objekt noch mal in das Standardformat data.frame umwandeln. 
+
+Ein Überblick über das Einlesen von anderen wichtigen Standardformaten, insbesondere die Anbindung von R an Datenbanken, ist auf \href{www.statmethods.net}{http://www.statmethods.net/input/importingdata.html} verfügbar.
+
+In den letzten Jahren sind außerdem vermehrt Internetschnittstellen zwischen R und wichtigen biologischen und ökologischen Datenbanken verfügbar. Hier ein Beispiel bei dem wir die Verbreitungsbeobachtungen des Pumas (Puma concolor) aus aus der GBIF (Global Biodiversity Information Facility) Datenbank auslesen.
+
+
+<<>>=
+library(rgbif)
+# search for species
+fullName <- name_backbone(name='Puma concolor')
+dat <- occ_search(taxonKey=fullName$speciesKey, return='data', limit=300)
+gbifmap(dat)
+@
+
+ 
+\subsection{Prüfung von Datentypen und Strukturen}
+
+Nach dem Einlesen der Daten ist es absolut unerlässlich, die Daten auf Richtigkeit und Typ zu prüfen. 
+
+Richtigkeit heißt dass alle Daten korrekt eingelesen sind
+
+Typ heißt dass der (atomic) type (z.B. integer, factor) der Spalten richtig erkannt wurde, und dass man als Nutzer weiß welchen Typ das in R eingelesene Objekt. Beides ist wichtig, da sich viele R funktionen je nach übergebenem Typ unterschiedlich verhalten. 
+
+Wenn man wissen will, welchen Typ oder Struktur eine Variable hat, verwendet man den str-Befehl:
+
+<<eval=F>>=
+str(object)
+@
+
+Unter anderem zeigt str den atomic type jeder Spalte an. Stelle sicher, dass es dem entspricht, was man möchte (manchmal wird numerisch als Faktor eingelesen , oder umgekehrt). Wenn eine Spalte den falschen Typ haben würde, müssen wir das manuell ändern durch. Wie das funktioniert besprechen wir weiter unten 
+
+Um eine Zusammenfassung der Struktur (z.B. Mittelwert pro Spalte; was genau zusammengefasst wird, ist abhängig von Datenstruktur und Typ) zu erhalten, verwenden man:
+
+<<eval=F>>=
+summary(object)
+@
+
+Um einen automatischen Plot zu erstellen (R wird selbst entscheiden, welcher am besten für diese Struktur/Typ geeignet ist), tippt man:
+
+<<eval=F>>=
+plot(object)
+@
+
+Aufgabe: probiere dies mit dem gerade eingelesenen Datensatz. 
+
+\subsection{Zugriff auf Spalten, Zeilen und Elemente in einem Datenframe oder einer Matrix}
+
+Wie oben schon erwähnt ist die häufigste Struktur in R der data.frame (df). Ein df ist eine Liste von Vektoren. Die Vektoren erscheinen als Spalten. Das heißt ein df ist eine Tabelle, in der jede Spalte ein anderer Datentyp sein kann.
+
+Man kann Spalten auf verschiedenste Weisen auswählen:
+
+- Nach Name:
+<<eval=F>>=
+airquality$Ozone
+@
+
+- Nach Spaltenindex: 
+
+<<eval=F>>=
+airquality[,1]
+@
+
+Zu beachten sei hier, dass die erste Spalte durch [,1] ausgedrückt wird. Die erste Reihe erhält man durch [1,].
+
+Wenn man den Datentyp einer Spalte ändern will, geht das so
+
+<<eval=F>>=
+x = as.factor(x)
+@
+
+Natürlich gibt es hier weitere Möglichkeiten, z.B. as.integer usw., siehe Hilfe, bzw. Google.\marginnote{Apropos Google: hier ein gut gehütetes Geheimnis: auch erfahren R Entwickler kennen nur einen Bruchteil der Befehle und Fehlermeldungen auswendig. D.h. die Hilfe und die Suchmaschine sind ihr ständiger Begleiter. Sie sollten sich gleich daran gewöhnen und mal herausfinden, wie die Umwandlung in den Datentyp character funktioniert.} 
+
+\subsection{Slicing}
+
+Der Zugriff per airquality[,1] den wir oben benutzt haben ist ein Beispiel für eine wesentlich allgemeinere und sehr wichtige Technik, das "Slicen". Slicing ist in den meisten wissenschaftlichen Programmiersprachen verfügbar, und bedeutet, dass man bestimmte Spalten, Zeilen Elemente eines Datensatzes "herausschneidet". Hier ein paar Beispiele mit Erläuterung:
+
+<<eval=F>>=
+airquality[,1:2]
+@
+
+wählt die ersten zwei Spalten aus,
+
+
+<<eval=F>>=
+airquality[4:6,1]]
+@
+
+selektiert die Reihen 4 bis 6 in Spalte 1, und
+
+
+<<eval=F>>=
+airquality[c(1,2,3,4,7,8),1]
+@
+
+selektiert die Reihen 1,2,3,4,7,8 in Spalte 1. So können wir eine beliebige Kombination von gewünschten Elementen sehr bequem aus dem Datenframe auswählen. 
+
+Man muss übrigens nicht immer alle Zahlen von Hand eintippen. Der : Operator, z.B., erzeugt eine Reihe von ganzzahligen Werten, also  
+
+<<eval=F>>=
+1:10
+@
+
+erzeugt, zum Beispiel, die Werte von 1 bis 10, und
+
+<<eval=F>>=
+c(1:5,7)
+@
+
+erzeugt die Werte 1 bis 5 und 7. Die c()\marginnote{c steht für das englische Wort concatenate, also zusammenfügen.} Funktion kombiniert beliebige Werte zu einem Vektor. 
+
+Wir können Spalten auch über logischen Operatoren selektieren. So erstellt, z.B.
+
+<<eval=F>>=
+airquality$Temp > 80
+@
+
+einen Vektor mit "True" auf allen Temperaturwerten, die >80 sind. Diesen Vektor kann man nun in eine Variable speichern, oder auch sofort zur Selektion verwenden. So wählt z.B.
+
+<<eval=F>>=
+airquality[airquality$Temp > 80 , ]
+@
+
+alle Zeilen mit einer Temperatur >80 aus. Äquivalent wäre 
+
+<<eval=F>>=
+sel = airquality$Temp > 80
+airquality[sel, ]
+@
+
+\section{Plot-Befehle in R}
+
+Der einfachste graphische Befehl in R ist plot. Im einfachsten Fall plottet er x gegen y Werte, so wie hier.
+
+<<fig.height = 4, fig.width=4, fig.align='center'>>=
+plot(airquality$Ozone, airquality$Temp)
+@
+
+Plot kann allerdings auch auf andere Datenstrukturen angewandt werden. In diesem Fall wird nicht der eigentlich plot Befehl ausgeführt, sondern die Funktion sucht sich automatisch den Befehl der am sinnvollsten für die gegeben Struktur erscheint. Wendet man, z.B., plot auf einen data.frame an, so wird der sogenannte pair plot ausgeführt:
+
+<<fig.height = 4, fig.width=4, fig.align='center'>>=
+plot(airquality)
+# identisch zu pairs(airquality)
+@
+
+Hier ein paar weitere wichtige Abbildungstypen, zuerst ein Histogramm,\marginnote{Hier benutze ich zum ersten Mal Farbe - ein Überblick über die Farbennamen in R ist \href{hier}{http://research.stowers-institute.org/efg/R/Color/Chart/ }}
+
+
+<<fig.height = 4, fig.width=4, fig.align='center'>>=
+hist(airquality$Ozone, breaks = 30, col = "darkred", xlab = "Ozone ")
+@
+
+ein einfaches Balkendiagramm,
+
+<<fig.height = 4, fig.width=4, fig.align='center'>>=
+counts <- table(mtcars$gear)
+barplot(counts, main="Car Distribution", 
+   xlab="Number of Gears")
+@
+
+ein gruppiertes Balkendiagramm,
+
+<<fig.height = 4, fig.width=4, fig.align='center'>>=
+counts <- table(mtcars$vs, mtcars$gear)
+barplot(counts, main="Car Distribution by Gears and VS",
+  xlab="Number of Gears", col=c("darkblue","red"),
+  legend = rownames(counts), beside=TRUE)
+@
+
+ein Boxplot, 
+
+<<fig.height = 4, fig.width=4, fig.align='center'>>=
+boxplot(mpg~cyl,data=mtcars, main="Car Milage Data", 
+   xlab="Number of Cylinders", ylab="Miles Per Gallon")
+@
+
+ein 'notch boxplot', in dem zusätzlich eine Information über die Unsicherheit des Medians aufgetragen wird,
+
+<<fig.height = 4, fig.width=4, fig.align='center'>>=
+boxplot(len~supp*dose, data=ToothGrowth, notch=TRUE, 
+  col=(c("gold","darkgreen")),
+  main="Tooth Growth", xlab="Suppliment and Dose")
+@
+
+und zuletzt eine sogenannte heatmap, die die Korrelation zwischen Variablen visalisiert. Eine praktische Eigenschaft dieser Funktion ist, dass Variablen neu angeordnet werden können, sodass stark korrelierte Variablen nahe beieinander liegen. Dies ist oft nützlich um einen Überblick über "cluster" von stark korrelierten Variablen zu bekommen.
+
+<<fig.height = 6, fig.width=6, fig.align='center'>>=
+round(Ca <- cor(attitude), 2)
+symnum(Ca) # simple graphic
+heatmap(Ca, symm = TRUE, margins = c(6,6)) # with reorder()
+@
+
+All dies sind nur Beispiele. Es gibt unendlich viele Grafikbefehle in R. Eine vollständige Auflistung ist an dieser Stelle unmöglich. Als weiterführende Literatur ist das Kapitel über R Grafiken in \citet{Ligges-ProgrammierenmitR-2008} sehr zu empfehlen. Langfristig muss man sich ein bisschen durch Beispiele klicken, z.B.
+
+\begin{itemize}
+\item \href{http://rgraphgallery.blogspot.de/search/label/3%20vartiable%20plots}{hier}
+\item Sehr hilfreich, der \href{http://shiny.stat.ubc.ca/r-graph-catalog/#}{R Abbildungenkatalog}
+\item \href{http://rgm3.lab.nig.ac.jp/RGM/R_image_list?page=2282&init=true}{R Graphik-Handbuch}
+\item \href{http://www.statmethods.net/graphs/index.html}{QuickR}
+\end{itemize}
+
+\section{Einfache Kennzahlen in R}
+
+
+
+\section{Tests in R}
+
+\subsection{t-Test}
+
+Eine einfache Option für das Testen von nur zwei Gruppen gegeneinander ist der T-Test. Er nimmt eine normale Verteilung innerhalb der Gruppen an. Wir können dies verwenden, um Post-Hoc-Tests für das obige Beispiel durchzuführen:
+
+<<>>=
+attach(PlantGrowth)
+t.test(weight[group=='ctrl'], weight[group=="trt1"])
+@
+
+Testen gegen Gruppe 2
+
+<<>>=
+t.test(weight[group=='ctrl'], weight[group=="trt2"])
+detach(PlantGrowth)
+@
+
+Aber wenn wir wirklich beide Tests ausgeführt hätten, müssten wir für multiple Tests korrigieren
+
+<<>>=
+p.adjust(c(0.2504, 0.0479), method = "holm")
+  @
+
+Wie funktioniert das? Schreibe ?p.adjust in die Konsole. Lese auch \href{das hier}{http://webdev.cas.msu.edu/cas992/weeks/week10.html}.
+
+\section{Regression in R}
+
+\subsection{Stetige abhängige Variable - lineare Regression}
+
+Die lineare Regression ist die einfachste Form der Regression. Die lineare Regression wird angewandt wenn die abhängige Variable metrisch ist. Die Annahme ist, dass die abhängige Variable von den Prädiktoren wie ein Polynom abhängt:
+
+<<eval = F>>=
+y ~ par1 * pred1 +  par2 * pred2 +  par3 * pred2^2 + ... + residual Error
+@
+
+Wobei die Parameter par1 ... par3 geschätzt werden und der Residuenfehler normalverteilt ist.
+
+Werfen wir einen Blick auf einige Beispiele, mit den Luftqualitätsdaten. Wir sehen, dass es eine Korrelation zwischen Ozon und Temperatur gibt.
+
+<<>>=
+plot(airquality$Temp~airquality$Ozone)
+@
+
+Mit dem Befehl lm() können wir R versuchen lassen, eine bestmöglich passende Gerade zwischen den beiden Variablen zu finden.
+
+<<>>=
+fit = lm(airquality$Temp~airquality$Ozone)
+@
+
+Lassen Sie uns das Ergebnis zuerst visuell betrachten
+
+<<>>=
+plot(airquality$Ozone, airquality$Temp)
+abline(fit, col = "blue")
+@
+
+Hier ist die Ausgabe im Detail
+
+<<>>=
+summary(fit)
+@
+
+In der Ausgabe sehen wir die Parameter für die Auswirkung von Ozon (genannt Regressionssteigung) und den Schnittpunkt. Wir werden später sehen, wie wir andere Funktionen spezifizieren können. 
+
+\subsection{Residuenanalyse}
+
+Mit plot(fit) erhalten wir die Residuen (die Abweichung von der Geraden). Wie bereits gesagt, geht die lineare Regression davon aus, dass diese normal verteilt sind, also sollten wir überprüfen, ob dies wirklich der Fall ist.
+
+<<>>=
+par(mfrow=c(2,2))
+plot(fit)
+@
+
+Hier sind die Residuen nicht wirklich homogen um den vorhergesagten Wert gestreut, was darauf hindeutet, dass das Modell nicht sehr gut passt. Dies hätte man schon erahnen können, weil die Korrelation nicht sehr linear aussieht. Wir können einen quadratischen Term hinzufügen durch
+
+<<>>=
+fit2 = lm(airquality$Temp~airquality$Ozone + I(airquality$Ozone^2))
+summary(fit2)
+@
+
+Die Residuen sehen jetzt besser aus
+
+<<>>=
+par(mfrow=c(2,2))
+plot(fit2)
+@
+
+Plotten der Ergebnisse
+
+<<>>=
+plot(airquality$Ozone, airquality$Temp)
+points(fit2$model[,2], predict(fit2), col = "blue")
+@
+
+\subsection{Kategoriale Prädiktoren}
+
+Wenn wir kategoriale Variablen wie in diesem Datensatz haben
+
+<<>>=
+boxplot(PlantGrowth$weight~PlantGrowth$group, main = "growth of plants")
+@
+
+Funktioniert die Formel immer noch
+
+<<>>=
+fit <- lm(weight~group, data = PlantGrowth)
+summary(fit)
+@
+
+Was aber auf den ersten Blick verwirrend ist, ist dass wir jetzt zwei Parameter-Schätzungen für den Prediktor group haben. Der Grund dafür ist, dass es 3 levels innerhalb von group gibt. Die erste Gruppe wird in diesem Fall automatisch als Referenz gesetzt, und für die anderen Gruppen werden Prädiktoren geschätzt. Die p-Werte für diese Prädiktoren sind also gegen die Referenz (wenn ich Prädiktor trt1 herausnehme, erhält er den Wert von ctrl). Daher hängen diese p-Werte für kategoriale Variablen von der Reihenfolge der Variablen ab (man kann die Reihenfolge von trt1 als Referenz ändern.)
+
+
+\subsection{ANOVA}
+
+Bei kategorialen Variablen (blau, grün, rot) testet die Regression also gegen die erste Möglichkeit (blau). Oft fragt man sich aber: Gibt es überhaupt Unterschiede zwischen den Gruppen? Diese Frage wird von der ANOVA beantwortet. Der ANOVA liegt das gleiche Modell wie der Regression zugrunde, nur dass sie einen anderen Test macht: getestet wird ob das Modell mit der Variable signifikant besser ist als ohne. 
+
+<<>>=
+aovresult <- aov(fit)
+summary(aovresult)
+@
+
+Beachte, dass wir jetzt Signifikanz für einen allgemeinen Unterschied erhalten, obwohl wir keine Signifikanz in der Regression zuvor hatten. Wir könnten nun noch sogenannte Post-Hoc-Tests verwenden, um herauszufinden, welche Unterschiede signifikant sind.
+
+Man kann eine ANOVA auch für metrische Variable machen, aber es macht wenig Sinn, da kommt das das gleiche raus wie bei der normalen Regression. 
+
+Weitere Beispiele mit weiteren Faktoren findt man \href{http://www.statmethods.net/stats/anova.html}{hier}.
+
+\subsection{Das Framework der generalisierten lineare Modelle}
+
+Das GML ist eine Verallgemeinerung von linearen Modellen (lm), mit dem vor allem auch Antwortvariablen mit nicht-metrischen Skalenniveau (0/1) behandelt werden können. Dies wird in R über die Spezifikation von Verteilung und Link Funktion erreicht. Die folgenden Funktionen mit Link defauls sind verfügbar
+
+<<eval = F>>=
+binomial(link = "logit")
+gaussian(link = "identity")
+Gamma(link = "inverse")
+inverse.gaussian(link = "1/mu^2")
+poisson(link = "log")
+quasi(link = "identity", variance = "constant")
+quasibinomial(link = "logit")
+quasipoisson(link = "log")
+@
+
+
+Aber Schritt für Schritt ... schauen wir uns ein Beispiel für 0/1 Daten an
+
+
+\subsection{0/1 abhängige Variable - die logistische Regression}
+
+<<>>=
+library(effects) 
+data(TitanicSurvival)
+head(TitanicSurvival)
+str(TitanicSurvival)
+attach(TitanicSurvival)
+@
+
+Visualisierung mit dem Mosaikplot. Möglicherweise muss man zuvor das dazu benötigte Paket installieren: install.packages ("vcd"). Informationen zur Visualisierung von Assoziationen findet man unter \href{http://www.statmethods.net/advgraphs/mosaic.html}{diesem Link}.
+
+<<>>=
+library(vcd)
+mosaic(~ sex + passengerClass + survived, shade=TRUE, legend=TRUE) 
+surv <- as.numeric(survived)-1 # glm requires 0 / 1 not true false
+@
+
+
+Wir werden zuerst testen, ob das überleben mit dem Alter korreliert
+
+<<>>=
+fmt <- glm(surv ~ age, family=binomial)
+summary(fmt)
+@
+
+Die 0/1 Response wird hier durch  family=binomial spezifiziert. Das Ergebnis sieht so aus
+
+<<>>=
+plot(surv ~ age, main="only age term")
+newage <- seq(min(age, na.rm=T), max(age, na.rm=T), len=100)
+preds <- predict(fmt, newdata=data.frame("age"=newage), se.fit=T)
+lines(newage, plogis(preds$fit), col="purple", lwd=3)
+lines(newage, plogis(preds$fit-2*preds$se.fit), col="purple", lwd=3, lty=2)
+lines(newage, plogis(preds$fit+2*preds$se.fit), col="purple", lwd=3, lty=2)
+@
+
+Nun setzen wir alle relevanten Variablen ein in:
+
+<<>>=
+surv <- as.numeric(survived)-1 # glm requires 0 / 1 not true false
+fmt <- glm(surv ~ age  + sex + passengerClass, family=binomial)
+summary(fmt)
+@
+
+\paragraph{ANOVA für GLM:} Wenn eine ANOVA erwünscht ist
+
+<<>>=
+library(car)
+Anova(fmt)
+
+detach(TitanicSurvival)
+@
+
+\paragraph{Residuen checken}
+
+Residuen in nicht-normalen GLMs sind logischerweise nicht normalverteilt (es ist ja ein GLM). Deshalb gelten die normalen Regeln für die Residuenplots im Hauptteil des Skripts nicht. Es gibt allerdings einen Trick, und der ist in dem DHARMa package implementiert. Eine genauere Beschreibung findet man in der Hilfe, aber grob gesagt: die Idee ist dass man sich neue Daten aus dem gefitteten Modell simuliert, und so schaut ob die Residuen innerhalb dessen ist was man erwartet. Das funktioniert so
+
+
+<<>>=
+library(DHARMa)
+res = simulateResiduals(fmt)
+plot(res)
+@
+
+Der resultierende Plot kann praktisch wie für das lineare Regressionsmodell interpretiert werden, d.h. es sollte kein Pattern auftauchen usw. 
+
+
+
+\subsection{Zähldaten - Poisson's Regression}
+
+Für Zähldaten verwenden wir den GLM mit der Poissonverteilung. Hier sind einige Beobachtungen der Verteilung von Futterstücke an junge Vögel und ihre wahrgenommene Attraktivität.
+
+<<>>=
+cfc <- data.frame(
+  stuecke = c(3,6,8,4,2,7,6,8,10,3,5,7,6,7,5,6,7,11,8,11,13,11,7,7,6),
+  attrakt = c(1,1,1,1,1,2,2,2,2,2,3,3,3,3,3,4,4,4,4,4,5,5,5,5,5) 
+)
+attach(cfc)
+plot(stuecke ~ attrakt)
+@
+
+
+So wird der Poisson angegeben
+
+<<>>=
+fm <- glm(stuecke ~ attrakt, family=poisson)
+summary(fm)
+@
+
+Vorhersagen
+
+<<>>=
+newattrakt <- c(1,1.5,2,2.5,3,3.5,4,4.5,5)
+preds <- predict(fm, newdata=data.frame("attrakt"=newattrakt))
+plot(stuecke ~ attrakt)
+lines(newattrakt, exp(preds), lwd=2, col="green")
+@
+
+Das gleiche mit 95\% Konfidenzinterval:
+
+<<>>=
+preds <- predict(fm, newdata=data.frame("attrakt"=newattrakt), se.fit=T)
+str(preds)
+plot(stuecke ~ attrakt)
+lines(newattrakt, exp(preds$fit), lwd=2, col="green")
+lines(newattrakt, exp(preds$fit+2*preds$se.fit), lwd=2, col="green", lty=2)
+lines(newattrakt, exp(preds$fit-2*preds$se.fit), lwd=2, col="green", lty=2)
+
+detach(cfc)
+@
+
+Auch hier könnte man natürlich wieder ANOVA and den Residuencheck mit DHARMa anwenden, s.o. 
+
+
+\end{appendices}
+
+
+ 
+\end{document}

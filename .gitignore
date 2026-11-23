@@ -24,3 +24,20 @@ klausurvorbereitung/*_files/
 # lokale Werkzeug-Ordner
 .claude/
 __pycache__/
+*.toc
+*.log
+/skript/figure
+/skript/cache
+skript/GrundlagenDerStatistik-concordance.tex
+*.bbl
+*.bbl
+*.blg
+*.bbl
+*.gz
+
+# Skript: beim Kompilieren erzeugte Dateien
+/skript/Sweavel.sty
+/skript/GrundlagenDerStatistik.tex
+/skript/GrundlagenDerStatistik.aux
+/skript/GrundlagenDerStatistik.synctex.gz
+skript/GrundlagenDerStatistik.pdf

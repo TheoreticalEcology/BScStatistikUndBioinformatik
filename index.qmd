@@ -14,6 +14,8 @@ language:
 
 Begleitmaterial zur Statistikvorlesung (5. Semester BSc Biologie, 7 Wochen). Folien, Übungen, Forum und Skript finden Sie im [GRIPS-Kurs der Vorlesung](https://elearning.uni-regensburg.de/course/view.php?id=491).
 
+**Skript:** [Grundlagen der Statistik (PDF öffnen)](https://www.dropbox.com/scl/fi/ryl0drhywm89ybixc9jfs/GrundlagenDerStatistik.pdf?rlkey=wa7z90bzyojwym5hd0l2ywnpe&raw=1)
+
 ## Vorlesungsthemen {#vorlesungsthemen}
 
 Jede Woche hat zwei Vorlesungen: x.1 am Dienstag (Theorie), x.2 am Donnerstag (Praxis). Diese Kürzel (z.B. IV.1 = Woche 4, Dienstag) verwendet auch die [Klausurvorbereitung](klausurvorbereitung/Klausurvorbereitung.qmd) beim Hinweis zum Nachlesen.

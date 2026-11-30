@@ -40,7 +40,7 @@ Die Antworten sind eingeklappt: erst selbst überlegen, dann aufklappen. Am Ende
 
 ## Deskriptive Statistik und Daten
 
-**Frage 1.** Was ist der Unterschied zwischen deskriptiver und schließender Statistik?
+**Frage 1.** Wodurch unterscheiden sich deskriptive und schließende Statistik, und welche der beiden benötigt Wahrscheinlichkeitsaussagen?
 
 ::: {.callout-note collapse="true" title="Antwort"}
 Deskriptive Statistik ist eine reine Zusammenfassung der Daten. Schließende Statistik benutzt Wahrscheinlichkeitsaussagen (wie wahrscheinlich wäre es, diese Daten zu sehen, wenn kein Effekt da ist) um Schlüsse aus den Daten zu ziehen.
@@ -206,7 +206,7 @@ Als Nullhypothese setzt man eine Annahme, von der man zeigen will, dass sie nich
 Nachlesen können Sie das in der Vorlesung III.1.
 :::
 
-**Frage 21.** Wann darf man einen einseitigen Test verwenden?
+**Frage 21.** Eine Kollegin wechselt nach Ansicht der Daten von einem zweiseitigen auf einen einseitigen Test, weil p dann unter 0,05 liegt. Ist das zulässig?
 
 ::: {.callout-note collapse="true" title="Antwort"}
 Nur wenn die Richtung des Effekts vor der Datenerhebung festgelegt wurde. Erst nach dem Blick auf die Daten auf einseitig zu wechseln, ist p-Hacking.
@@ -214,7 +214,7 @@ Nur wenn die Richtung des Effekts vor der Datenerhebung festgelegt wurde. Erst n
 Nachlesen können Sie das in den Vorlesungen III.2 und VII.1.
 :::
 
-**Frage 22.** Was ist der Unterschied zwischen gepaartem und ungepaartem t-Test? Nennen Sie ein Beispiel.
+**Frage 22.** Wann verwenden Sie einen gepaarten statt eines ungepaarten t-Tests? Nennen Sie ein Beispiel.
 
 ::: {.callout-note collapse="true" title="Antwort"}
 Beim gepaarten Test gehören die Messungen paarweise zusammen, z.B. Blutdruck derselben Person vor und nach der Behandlung. Getestet wird, ob die Differenzen im Mittel 0 sind.
@@ -489,7 +489,7 @@ Nachlesen können Sie das in der Vorlesung VI.2.
 **Frage 54.** Erklären Sie die 3 grundlegenden kausalen Beziehungen, die im Zusammenspiel mit einer primären Korrelation (y \~ x) und einer zusätzlichen Variable z entstehen können.
 
 ::: {.callout-note collapse="true" title="Antwort"}
-Confounder (Störfaktoren), Mediator, Collider. Details siehe Vorlesung
+Confounder (Störfaktoren), Mediator, Collider.
 
 Nachlesen können Sie das in der Vorlesung V.1.
 :::
@@ -552,7 +552,7 @@ Im Blockdesign fasst man ähnliche Versuchseinheiten zu Blöcken zusammen (z.B. 
 Nachlesen können Sie das in der Vorlesung VII.1.
 :::
 
-**Frage 62.** Sie messen je 10 Blätter einer gedüngten und einer ungedüngten Pflanze. Wie viele echte Replikate haben Sie pro Behandlung?
+**Frage 62.** Sie vergleichen eine gedüngte mit einer ungedüngten Pflanze und messen an jeder 10 Blätter. Wie viele echte Replikate liegen pro Behandlung vor, und wie heißt das Problem?
 
 ::: {.callout-note collapse="true" title="Antwort"}
 Eines. Die Versuchseinheit ist die Pflanze; die 10 Blätter sind Pseudoreplikate, weil sie nicht unabhängig sind.

@@ -6,6 +6,7 @@ Begleitmaterial zur Statistikvorlesung (7 Wochen). Die Website wird mit Quarto a
 |---|---|
 | `vorlesung/` | `R-Code-Vorlesung.qmd`: der in der Vorlesung live vorgeführte R-Code (Woche 1 bis 7) mit Erklärungen |
 | `klausurvorbereitung/` | `Klausurvorbereitung.qmd`: Übungsfragen mit Antworten |
+| `skript/` | Quelltext des Skripts „Grundlagen der Statistik“ (knitr/LaTeX) mit Abbildungen und Literaturdatenbank |
 | `tutorat/` | Material aus dem Tutorat (derzeit nur Ablage, nicht Teil der Website) |
 | `archiv/vorlesungscode/` | R-Skripte der Vorlesung aus früheren Jahren (2018 bis 2025), nach Jahr sortiert |
 | `daten/` | Hilfsskripte |

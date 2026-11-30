@@ -41,3 +41,4 @@ skript/GrundlagenDerStatistik-concordance.tex
 /skript/GrundlagenDerStatistik.aux
 /skript/GrundlagenDerStatistik.synctex.gz
 skript/GrundlagenDerStatistik.pdf
+*.synctex(busy)

@@ -27,6 +27,26 @@ Die Ausgaben hier sind Beispiele. Zufallszahlen (Woche 1 und die Stichprobe in W
 
 # Woche 1 - Univariate deskriptive Statistik {#woche-1}
 
+## R und RStudio
+
+R ist die Programmiersprache, in der wir rechnen. RStudio ist ein Editor, der die Arbeit mit R bequemer macht. Beide sind kostenlos und werden getrennt installiert: zuerst R (<https://cran.r-project.org>), dann RStudio Desktop (<https://posit.co/download/rstudio-desktop/>).
+
+RStudio ist in vier Bereiche geteilt:
+
+- **Editor** (oben links): Hier schreiben Sie Ihr Skript, also die Folge von Befehlen Ihrer Analyse. Eine Zeile oder einen markierten Bereich schicken Sie mit Strg+Enter (Mac: Cmd+Enter) an die Konsole.
+- **Konsole** (unten links): Hier führt R die Befehle aus und zeigt die Ergebnisse.
+- **Environment** (oben rechts): Hier sehen Sie die Variablen und Datensätze, die gerade im Speicher sind. Über „Import Dataset“ kann man hier auch Daten einlesen.
+- **Plots, Hilfe, Dateien** (unten rechts): Hier erscheinen Abbildungen und die Hilfeseiten.
+
+Arbeiten Sie immer mit einem Skript, statt Befehle direkt in die Konsole zu tippen. So ist jeder Schritt der Analyse dokumentiert und kann jederzeit wiederholt werden. Speichern Sie Skript und Daten für jedes Projekt in einem eigenen Ordner, am besten als RStudio-Projekt (File > New Project). Dann findet R die Dateien ohne lange Pfadangaben.
+
+Damit eine Analyse reproduzierbar ist, sollte das Skript die Rohdaten einlesen und alle Schritte selbst ausführen (Rohdaten nie von Hand ändern). Arbeiten Sie mit Zufallszahlen, legen Sie den Startwert fest, und notieren Sie die verwendeten Paketversionen. Noch besser sind Quarto- oder R-Markdown-Dokumente, in denen Text und Code zusammen stehen und die Ergebnisse bei jedem Erstellen neu berechnet werden (so ist auch dieses Dokument entstanden).
+
+```{r w1-reproduzierbar, eval = FALSE}
+set.seed(123)    # Startwert des Zufallsgenerators festlegen
+sessionInfo()    # R-Version und Paketversionen anzeigen
+```
+
 ## Einführung R
 
 R funktioniert zunächst wie ein wissenschaftlicher Taschenrechner. Funktionen wie `sqrt()` haben immer die Struktur `funktion(argument)`.
@@ -64,6 +84,48 @@ dat$var1
 # Hilfe von Funktionen über ?name oder Maus auf Funktion und F1 drücken
 # Mehr Hilfe im Internet oder KI
 ```
+
+## Daten einlesen und prüfen
+
+In der Vorlesung verwenden wir meist Datensätze, die in R-Paketen enthalten sind. Eigene Daten liegen dagegen meist als Tabelle vor. Das robusteste Format dafür ist eine CSV-Datei, eine einfache Textdatei, in der die Spalten durch ein Trennzeichen getrennt sind. Aus Excel speichert man sie mit „Speichern unter > CSV“. Die erste Zeile sollte die Spaltennamen enthalten, jede weitere Zeile eine Beobachtung.
+
+```{r w1-einlesen, eval = FALSE}
+daten <- read.csv("meinedaten.csv")    # Trennzeichen Komma, Dezimalpunkt
+daten <- read.csv2("meinedaten.csv")   # Trennzeichen Semikolon, Dezimalkomma (deutsches Excel)
+```
+
+Alternativ geht das Einlesen über „Import Dataset“ im Environment-Fenster von RStudio. Das Menü zeigt eine Vorschau und erkennt Trennzeichen und Dezimalzeichen meist selbst. Es verwendet allerdings das Paket `readr` und liefert ein `tibble` statt eines `data.frame`; für die meisten Funktionen macht das keinen Unterschied, sonst hilft `as.data.frame()`.
+
+**Nach dem Einlesen immer prüfen**, ob alle Werte und vor allem die Datentypen richtig erkannt wurden. Der wichtigste Befehl dafür ist `str()`. Er zeigt für jede Spalte den Typ: `num` bzw. `int` (Zahlen), `chr` (Text), `Factor` (kategoriale Variable) und `logi` (TRUE/FALSE). Fehlende Werte heißen in R `NA`.
+
+```{r w1-pruefen}
+str(airquality)
+summary(airquality)
+head(airquality)
+```
+
+Ein häufiges Problem: Steht in einer Zahlenspalte versehentlich ein Buchstabe oder ein Dezimalkomma statt eines Punkts, liest R die ganze Spalte als Text ein. Dann muss man die Rohdaten korrigieren oder den Typ umwandeln:
+
+```{r w1-typen}
+x <- c("1.2", "3,4", "5")   # versehentlich Text mit einem Dezimalkomma
+str(x)
+as.numeric(x)                # das Dezimalkomma wird zu NA
+farbe <- c("rot", "blau", "rot")
+farbe <- as.factor(farbe)    # Text in kategoriale Variable umwandeln
+str(farbe)
+```
+
+Auf einzelne Spalten greift man mit `$` zu, auf Zeilen und Spalten mit `[Zeile, Spalte]`. Lässt man eine Angabe leer, nimmt man alle Zeilen bzw. Spalten. Mit logischen Bedingungen kann man Teile der Daten auswählen:
+
+```{r w1-zugriff}
+airquality$Temp[1:5]                    # die ersten 5 Werte der Spalte Temp
+airquality[1:3, ]                       # die ersten 3 Zeilen, alle Spalten
+airquality[airquality$Temp > 90, ]      # alle Tage mit mehr als 90 °F
+mean(airquality$Ozone)                  # NA, weil Werte fehlen
+mean(airquality$Ozone, na.rm = TRUE)    # fehlende Werte ignorieren
+```
+
+Zu Abbildungen in R gibt es viele gute Anleitungen, zum Beispiel diese [Übungen zum grafischen Gestalten mit R](https://github.com/florianhartig/ResearchSkills/tree/master/Labs/Statistics/Practicals/GraphicsInR).
 
 ## Beispiel deskriptive Statistik mit realen Daten
 
@@ -217,6 +279,14 @@ cor(iris$Sepal.Length, log(iris$Petal.Length), method = "spearman")
 
 cor.test(iris$Sepal.Length, iris$Petal.Length, method = "pearson")
 
+```
+
+Hat man viele numerische Variablen, verschafft eine Korrelationsmatrix einen Überblick. Übersichtlicher als die Zahlentabelle ist eine **Heatmap**: Sie stellt die Korrelationen als Farben dar und sortiert die Variablen so um, dass stark korrelierte nebeneinander liegen (die Bäume am Rand sind ein Clustering der Variablen, vgl. Clustering unten). So erkennt man Gruppen von Variablen, die zusammen variieren.
+
+```{r w2-heatmap, fig.width = 6, fig.height = 6}
+aq <- na.omit(airquality[, 1:4])          # Ozon, Strahlung, Wind, Temperatur
+round(cor(aq), 2)
+heatmap(cor(aq), symm = TRUE, margins = c(8, 8))
 ```
 
 ## PCA (Hauptkomponentenanalyse)
@@ -441,6 +511,20 @@ Anova. Die ANOVA testet die Variable Wuchsform als Ganzes (H0: kein Effekt), das
 anova(fit)
 ```
 
+## Formeln in R
+
+Regressionsmodelle beschreibt man in R mit einer Formel: links vom `~` steht die abhängige Variable, rechts die erklärenden Variablen. Die wichtigsten Schreibweisen (hier für eine abhängige Variable `y` und erklärende Variablen `a` und `b`):
+
+```{r w4-formeln, eval = FALSE}
+lm(y ~ a)               # y hängt von a ab (a numerisch oder kategorial)
+lm(y ~ a + b)           # Effekte von a und b, ohne Interaktion
+lm(y ~ a * b)           # mit Interaktion: der Effekt von a hängt von b ab (= a + b + a:b)
+lm(y ~ a + I(a^2))      # quadratischer Zusammenhang
+lm(y ~ 1)               # nur Achsenabschnitt (Mittelwert)
+```
+
+`I()` sorgt dafür, dass `a^2` als Rechnung verstanden wird. Ohne `I()` hat `^` in Formeln eine andere Bedeutung. Ein quadratischer Zusammenhang ist übrigens immer noch eine *lineare* Regression, weil die Parameter linear in die Gleichung eingehen.
+
 ## Residuenanalyse
 
 Die Regression nimmt normalverteilte Residuen mit konstanter Varianz und unabhängige Datenpunkte an; stimmt das nicht, ist das Ergebnis nicht verlässlich. Deshalb prüfen wir die Annahmen, hier exemplarisch nur für das erste Modell: zuerst der Effektplot mit partiellen Residuen (passt die Gerade?), dann die vier Standardplots (`par(mfrow = c(2,2))` ordnet sie in einem 2x2 Raster an, mit `par(mfrow = c(1,1))` setzen Sie das zurück):
@@ -603,6 +687,18 @@ curve(plogis, -4,4)
 plogis(-0.136531) # 0 Jahre alte Person
 plogis(-0.136531 + 20*-0.007899) # 20 Jahre alt
 
+```
+
+Vorhersage mit Konfidenzband: Mit `predict(..., se.fit = TRUE)` erhält man die Vorhersage und ihren Standardfehler auf der logit-Skala. Das Konfidenzband berechnet man ebenfalls auf dieser Skala (± 1.96 Standardfehler) und rechnet es erst danach mit `plogis()` in Wahrscheinlichkeiten um. So bleibt es immer zwischen 0 und 1 und ist, wie die Kurve selbst, nicht symmetrisch.
+
+```{r w6-titanic-konfidenzband}
+newage <- seq(min(titanic$age, na.rm = TRUE), max(titanic$age, na.rm = TRUE), length.out = 100)
+pred <- predict(fit, newdata = data.frame(age = newage), se.fit = TRUE)
+plot(as.numeric(survived == "survived") ~ age, data = titanic,
+     xlab = "Alter", ylab = "überlebt (1) / gestorben (0)")
+lines(newage, plogis(pred$fit), col = "purple", lwd = 2)
+lines(newage, plogis(pred$fit - 1.96 * pred$se.fit), col = "purple", lty = 2)
+lines(newage, plogis(pred$fit + 1.96 * pred$se.fit), col = "purple", lty = 2)
 ```
 
 ## Poisson Regression

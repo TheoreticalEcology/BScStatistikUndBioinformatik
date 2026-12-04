@@ -146,6 +146,7 @@ local({
 # geschützte Leerzeichen (z.\,B., d.\,h., Zahl~Einheit), deutsche Anführungszeichen
 knit_hooks$set(document = function(x) {
   x <- paste(x, collapse = "\n")
+  x <- gsub("\\\\label\\{([^}]*)\\}\\}\\\\label\\{fig:[^}]*\\}", "}\\\\label{\\1}", x)
   pat <- paste0("(?s)\\\\begin\\{(Sinput|Soutput|Scode|tikzpicture|lstlisting|verbatim)\\}.*?\\\\end\\{\\1\\}",
                 "|\\\\(texttt|href|url|label|ref|cite|citep|citet)\\{[^}]*\\}")
   m <- gregexpr(pat, x, perl = TRUE)

@@ -325,14 +325,14 @@ Dieses Skript zeigt immer wieder kurze Beispiele in R, wenn sie helfen, eine Ide
 
 \textbf{1.1} Was ist der Unterschied zwischen deskriptiver und schließender Statistik?
 
-\textbf{1.2} Ordnen Sie zu, ob es sich um deskriptive, schließende oder prädiktive Statistik oder um Versuchsplanung handelt: a) Sie berechnen die mittlere Körpergröße der Studierenden in Ihrem Kurs. b) Sie prüfen, ob ein Dünger das Wachstum von Weizen erhöht. c) Sie lassen ein Programm auf Kamerafallenbildern automatisch Arten erkennen. d) Sie überlegen, wie viele Versuchsflächen Sie für ein Experiment brauchen.
+\textbf{1.2} Ordnen Sie zu, ob es sich um deskriptive, schließende oder prädiktive Statistik oder um Versuchsplanung handelt: a) Sie lassen ein Programm auf Kamerafallenbildern automatisch Arten erkennen.  b) Sie überlegen, wie viele Versuchsflächen Sie für ein Experiment brauchen. c) Sie berechnen die mittlere Körpergröße der Studierenden in Ihrem Kurs. d) Sie prüfen, ob ein Dünger das Wachstum von Weizen erhöht.
 
 \textbf{1.3} Warum ist es ein Vorteil, eine Auswertung als Skript aufzuschreiben, statt sie durch Klicken in einem Programm zu erledigen?
 \end{mdframed}
 
 \Loesungen{1}{1.1--1.3}{\textbf{1.1} Die deskriptive Statistik beschreibt die vorliegenden Daten (Kennzahlen, Abbildungen). Die schließende Statistik zieht aus den Daten Schlüsse über den datengenerierenden Prozess bzw. die Population, z.B. ob ein beobachteter Unterschied systematisch oder zufällig ist.
 
-\textbf{1.2} a) deskriptiv, b) schließend, c) prädiktiv (maschinelles Lernen), d) Versuchsplanung.
+\textbf{1.2} a) prädiktiv (maschinelles Lernen), b) Versuchsplanung, c) deskriptiv, d) schließend.
 
 \textbf{1.3} Jeder Schritt ist dokumentiert. Die Analyse kann jederzeit wiederholt, überprüft und nach einer Korrektur der Daten neu gerechnet werden (Reproduzierbarkeit).}
 

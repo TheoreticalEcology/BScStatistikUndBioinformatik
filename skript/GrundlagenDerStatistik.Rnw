@@ -94,7 +94,13 @@ literate={*}{{\char42}}1
   {\end{center}\medskip}
 \makeatother
 
-
+% correction for image numbers with newer Latex ver
+\makeatletter
+\AddToHook{env/figure/begin}{\let\ltx@label\@tufte@label}
+\AddToHook{env/figure*/begin}{\let\ltx@label\@tufte@label}
+\AddToHook{env/table/begin}{\let\ltx@label\@tufte@label}
+\AddToHook{env/table*/begin}{\let\ltx@label\@tufte@label}
+\makeatother
 
 <<setup, cache=FALSE, include=FALSE>>=
 library(knitr)

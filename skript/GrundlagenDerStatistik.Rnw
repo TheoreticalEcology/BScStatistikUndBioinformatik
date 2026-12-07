@@ -412,7 +412,7 @@ for (i in 1:4) {
 Kennzahlen sind sehr nützlich, können aber auch in die Irre führen. Ein bekanntes Beispiel ist das Anscombe-Quartett \citep{Anscombe-Graphsinstatistical-1973}: vier erfundene Datensätze, die in Mittelwert, Varianz, Korrelation und Regressionsgerade fast identisch sind, aber ganz unterschiedlich aussehen (Abb.~\ref{fig: Anscombes Quartet}). Kennzahlen ersetzen also nicht den Blick auf die Daten.
 
 
-Im Folgenden gehen wir wie in der Vorlesung vor: zuerst eine einzelne Variable, dann zwei Variablen, schließlich viele Variablen. Für jeden Fall gibt es passende Kennzahlen und passende Abbildungen, und beide sollte man zusammen verwenden.
+Im Folgenden gehen wir wie in der Vorlesung vor: zuerst behandeln wir die deskriptive Statistik für eine einzelne Variable, dann zwei Variablen, schließlich viele Variablen. Für jeden Fall gibt es passende Kennzahlen und passende Abbildungen, und beide sollte man zusammen verwenden.
 
 \section{Eine Variable}\label{sec: kennzahlen}
 

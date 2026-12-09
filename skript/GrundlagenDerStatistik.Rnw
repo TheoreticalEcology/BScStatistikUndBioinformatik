@@ -510,7 +510,7 @@ Meist interessiert uns nicht eine Variable allein, sondern wie zwei Variablen zu
 Zwei metrische Variablen, die paarweise gemessen wurden, stellt man in einem \textbf{Streudiagramm} dar (Abb.~\ref{fig: streu-linie}a).\marginnote{Datensatz \texttt{airquality}: tägliche Luftqualitätsmessungen in New York von Mai bis September 1973 (153 Tage): Ozon (ppb), Sonneneinstrahlung, Wind (mph), Temperatur (°F). In R enthalten.} Ist eine der beiden Variablen die Zeit oder eine andere Größe, deren Reihenfolge eine Bedeutung hat, verbindet man die Punkte zu einem \textbf{Liniendiagramm} (Abb.~\ref{fig: streu-linie}b). Die Linie zeigt dann den zeitlichen Verlauf. Bei voneinander unabhängigen Beobachtungen, wie verschiedenen Tagen in einem Streudiagramm, würde eine Linie dagegen eine Verbindung vortäuschen, die es nicht gibt.
 
 <<streu-linie, echo=FALSE, fig.width=7, fig.height=3, fig.cap="Abbildungen für zwei metrische Variablen. a) Streudiagramm: Ozon gegen Temperatur an Sommertagen in New York (Datensatz airquality). Jeder Punkt ist ein Tag. b) Liniendiagramm: monatliche CO$_2$-Konzentration am Mauna Loa (Datensatz co2). Die Punkte sind verbunden, weil ihre zeitliche Reihenfolge eine Bedeutung hat.\\label{fig: streu-linie}">>=
-par(mfrow = c(1, 2), mar = c(4, 4, 2, 1), las = 1, font.main = 1, cex.main = 1)
+par(mfrow = c(1, 2), mar = c(4, 4.2, 2, 1), las = 1, font.main = 1, cex.main = 1)
 plot(airquality$Temp, airquality$Ozone, xlab = "Temperatur (°F)", pch = 16,
      col = adjustcolor("steelblue", 0.7), ylab = "Ozon (ppb)", main = "a) Streudiagramm")
 plot(co2, ylab = expression("CO"[2]*" (ppm)"), xlab = "Jahr", col = "steelblue",

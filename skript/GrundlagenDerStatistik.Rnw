@@ -94,12 +94,11 @@ literate={*}{{\char42}}1
   {\end{center}\medskip}
 \makeatother
 
-% correction for image numbers with newer Latex ver
+% fixes #2: Neuere amsmath-Versionen setzen \label in jeder minipage auf das
+% LaTeX-\label zurück. tufte-book muss \label in Abbildungen und Tabellen aber bis
+% nach der Bildunterschrift zurückhalten (sonst falsche Nummern bzw. Kompilierfehler).
 \makeatletter
-\AddToHook{env/figure/begin}{\let\ltx@label\@tufte@label}
-\AddToHook{env/figure*/begin}{\let\ltx@label\@tufte@label}
-\AddToHook{env/table/begin}{\let\ltx@label\@tufte@label}
-\AddToHook{env/table*/begin}{\let\ltx@label\@tufte@label}
+\AddToHook{env/@tufte@float/begin}{\let\ltx@label\@tufte@label}
 \makeatother
 
 <<setup, cache=FALSE, include=FALSE>>=

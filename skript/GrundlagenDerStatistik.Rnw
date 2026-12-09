@@ -308,7 +308,7 @@ Woche & Thema der Vorlesung & Im Skript \\
 	
 	\section{Statistik am Computer}
 
-Statistische Analysen macht man heute praktisch ausschließlich am Computer. In der Biologie und Ökologie hat sich dafür die Programmiersprache R durchgesetzt. Sie ist kostenlos, es gibt für fast jede statistische Methode ein Erweiterungspaket, und sie ist in der Ökologie inzwischen das meistgenutzte Werkzeug: In einer Auswertung ökologischer Fachzeitschriften stieg der Anteil der Studien, die R als wichtigstes Analysewerkzeug angeben, von 11.4\% im Jahr 2008 auf 58\% im Jahr 2017 \citep{Lai-EvaluatingpopularityR-2019}. R arbeitet mit Skripten.\marginnote{R ist eine sogenannte Skriptsprache: man schreibt Analysen als Folge von Befehlen.} Statt sich durch Menüs zu klicken, schreibt man die Analyse als Folge von Befehlen auf. Das ist am Anfang ungewohnt, hat aber einen großen Vorteil, auf den wir in Kapitel~\ref{ch: kausal} (Kasten „Reproduzierbarkeit“) zurückkommen: Jeder Schritt der Analyse ist dokumentiert und kann jederzeit wiederholt und überprüft werden.
+Statistische Analysen macht man heute praktisch ausschließlich am Computer. In der Biologie und Ökologie hat sich dafür die Programmiersprache R durchgesetzt. Sie ist kostenlos, es gibt für fast jede statistische Methode ein Erweiterungspaket, und sie ist in der Ökologie inzwischen das meistgenutzte Werkzeug: In einer Auswertung ökologischer Fachzeitschriften stieg der Anteil der Studien, die R als wichtigstes Analysewerkzeug angeben, von 11.4\% im Jahr 2008 auf 58\% im Jahr 2017 \citep{Lai-EvaluatingpopularityR-2019}. R arbeitet mit Skripten.\marginnote{R-Skript: Datei mit den Befehlen einer Analyse, die R der Reihe nach ausführt.} Statt sich durch Menüs zu klicken, schreibt man die Analyse als Folge von Befehlen auf. Das ist am Anfang ungewohnt, hat aber einen großen Vorteil, auf den wir in Kapitel~\ref{ch: kausal} (Kasten „Reproduzierbarkeit“) zurückkommen: Jeder Schritt der Analyse ist dokumentiert und kann jederzeit wiederholt und überprüft werden.
 
 Dieses Skript zeigt immer wieder kurze Beispiele in R, wenn sie helfen, eine Idee zu verstehen. Es ist aber keine Anleitung für die praktische Arbeit mit R; diese steht in der Vorlesung und in den Vorlesungsunterlagen im Vordergrund.
 
@@ -325,7 +325,7 @@ Dieses Skript zeigt immer wieder kurze Beispiele in R, wenn sie helfen, eine Ide
 
 \textbf{1.1} Was ist der Unterschied zwischen deskriptiver und schließender Statistik?
 
-\textbf{1.2} Ordnen Sie zu, ob es sich um deskriptive, schließende oder prädiktive Statistik oder um Versuchsplanung handelt: a) Sie lassen ein Programm auf Kamerafallenbildern automatisch Arten erkennen.  b) Sie überlegen, wie viele Versuchsflächen Sie für ein Experiment brauchen. c) Sie berechnen die mittlere Körpergröße der Studierenden in Ihrem Kurs. d) Sie prüfen, ob ein Dünger das Wachstum von Weizen erhöht.
+\textbf{1.2} Ordnen Sie zu, ob es sich um deskriptive, schließende oder prädiktive Statistik oder um Versuchsplanung handelt: a) Sie lassen ein Programm auf Kamerafallenbildern automatisch Arten erkennen. b) Sie überlegen, wie viele Versuchsflächen Sie für ein Experiment brauchen. c) Sie berechnen die mittlere Körpergröße der Studierenden in Ihrem Kurs. d) Sie prüfen, ob ein Dünger das Wachstum von Weizen erhöht.
 
 \textbf{1.3} Warum ist es ein Vorteil, eine Auswertung als Skript aufzuschreiben, statt sie durch Klicken in einem Programm zu erledigen?
 \end{mdframed}

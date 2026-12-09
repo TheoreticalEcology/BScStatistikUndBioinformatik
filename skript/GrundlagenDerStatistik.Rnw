@@ -521,7 +521,7 @@ Der Begriff \emph{Assoziation} bezeichnet allgemein jeden statistischen Zusammen
 
 \paragraph{Kovarianz.} Der Ausgangspunkt ist die \emph{Kovarianz}\marginnote{Kovarianz: (annähernd) mittleres Produkt der Abweichungen zweier Variablen von ihren Mittelwerten.}
 \begin{equation}
-cov(x, y) = \frac{1}{n-1}\sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})
+cov(x, y) = \frac{1}{n-1}\sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y}) \quad.
 \end{equation}
 Liegt ein Punkt bei beiden Variablen über (oder bei beiden unter) dem Mittelwert, ist das Produkt positiv; liegt er bei einer darüber und bei der anderen darunter, ist es negativ. Steigen die Variablen gemeinsam, ist die Kovarianz also positiv; verhalten sie sich gegenläufig, ist sie negativ. Die Varianz ist der Spezialfall $cov(x, x)$. Der Nachteil der Kovarianz ist, dass ihr Wert von den Einheiten abhängt. Teilt man sie durch die beiden Standardabweichungen, erhält man den Korrelationskoeffizienten $r = cov(x, y) / (s_x s_y)$, der keine Einheit hat.
 

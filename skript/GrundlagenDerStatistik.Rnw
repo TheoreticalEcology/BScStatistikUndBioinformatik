@@ -94,7 +94,12 @@ literate={*}{{\char42}}1
   {\end{center}\medskip}
 \makeatother
 
-
+% fixes #2: Neuere amsmath-Versionen setzen \label in jeder minipage auf das
+% LaTeX-\label zurück. tufte-book muss \label in Abbildungen und Tabellen aber bis
+% nach der Bildunterschrift zurückhalten (sonst falsche Nummern bzw. Kompilierfehler).
+\makeatletter
+\AddToHook{env/@tufte@float/begin}{\let\ltx@label\@tufte@label}
+\makeatother
 
 <<setup, cache=FALSE, include=FALSE>>=
 library(knitr)

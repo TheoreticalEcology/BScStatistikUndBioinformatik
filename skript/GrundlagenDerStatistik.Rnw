@@ -1166,7 +1166,7 @@ Die drei Verfahren beantworten unterschiedliche Fragen. Für den Keimungsversuch
 \item Die Eigenschaften der Daten kennen wir, die des datengenerierenden Prozesses müssen wir schätzen. Das ist die Aufgabe der schließenden Statistik.
 \item Die schließende Statistik beruht auf einem statistischen Modell des datengenerierenden Prozesses, meist mit Wahrscheinlichkeitsverteilungen für den zufälligen Anteil.
 \item Welche Verteilung passt, hängt von der Art der Daten ab: Binomial für „$k$ von $n$“, Poisson oder negative Binomial für Zählungen, Normal für unbeschränkte Messwerte, Lognormal oder Gamma für positive, schiefe Messwerte, Beta für Anteile. Bei Binomial und Poisson ist die Varianz durch den Mittelwert festgelegt.
-\item Parametrische Modelle beschreiben den Prozess mit einer festgelegten Verteilungsfamilie und wenigen Parametern, deren Zahl vorab feststeht. Nicht-parametrische Modelle legen die Verteilungsform nicht fest und kommen so mit weniger Annahmen aus, haben aber, wenn die parametrischen Annahmen stimmen, meist etwas weniger Teststärke.
+\item Parametrische Modelle beschreiben den Prozess mit einer festgelegten Verteilungsfamilie und einer vorab festgelegten Zahl von Parametern. Nicht-parametrische Modelle legen die Verteilungsform nicht fest und kommen so mit weniger Annahmen aus, haben aber, wenn die parametrischen Annahmen stimmen, meist etwas weniger Teststärke.
 \item Nach dem zentralen Grenzwertsatz sind Mittelwerte vieler Beobachtungen annähernd normalverteilt. Ihre Unsicherheit beschreibt der Standardfehler $s/\sqrt{n}$.
 \item Es gibt drei Wege, aus einem Modell Schlüsse zu ziehen: den Hypothesentest (p-Wert), die Maximum-Likelihood-Schätzung (mit Konfidenzintervall) und die Bayes'sche Statistik (Posterior).
 \end{itemize}

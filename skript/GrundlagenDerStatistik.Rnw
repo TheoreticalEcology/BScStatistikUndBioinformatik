@@ -24,6 +24,10 @@
 \usepackage{mdwlist}
 
 \usepackage[]{hyperref}
+\makeatletter % tufte-book setzt keinen hyperref-Anker in \@caption (Links sprangen zum Abschnitt)
+\let\tufte@capt\@caption
+\long\def\@caption#1[#2]#3{\hyper@makecurrent{#1}\tufte@capt{#1}[#2]{\Hy@raisedlink{\hyper@anchor{\@currentHref}}#3}}
+\makeatother
 \definecolor{darkblue}{rgb}{0,0,.5}
 \def\doi#1{doi:~\href{https://doi.org/#1}{\nolinkurl{#1}}}
 \hypersetup{colorlinks=true, breaklinks=true, linkcolor=darkblue, menucolor=darkblue, urlcolor=darkblue, citecolor=darkblue}

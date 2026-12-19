@@ -56,7 +56,7 @@ R funktioniert zunächst wie ein wissenschaftlicher Taschenrechner. Funktionen w
 sqrt(5)
 ```
 
-Zusätzlich zu Zahlen kann R Grafiken erstellen: `curve()` zeichnet eine Funktion, `barplot()` ein Säulendiagramm.
+Zusätzlich zu Zahlen kann R Grafiken erstellen: `curve()` zeichnet eine Funktion, `barplot()` ein Balkendiagramm.
 
 ```{r w1-curve-barplot}
 curve(exp, 0, 5)
@@ -214,9 +214,9 @@ hist(y, breaks = 50)
 
 # Woche 2 - bivariate und multivariate deskriptive Statistik {#woche-2}
 
-## Kategorisch vs kategorisch
+## Kategorial vs kategorial
 
-Wir benutzen weiter den Titanic-Datensatz aus Woche 1. Die Assoziation zweier kategorialer Variablen beschreibt man durch eine Kreuztabelle: `table()` mit zwei Variablen zählt die Passagiere pro Kombination aus Geschlecht und Klasse, die Summen in Zeilen- bzw. Spaltenrichtung (Randsummen) sind wieder die einfachen Tabellen. Welche Darstellung besser ist, hängt davon ab, was Sie hervorheben wollen: das gestapelte Säulendiagramm (Standard) betont die Randsummen der Variable auf der x-Achse, das gruppierte (`beside = TRUE`) den Vergleich innerhalb der Gruppen (die Reihenfolge der Variablen in `table()` vertauscht die Rollen), der Mosaikplot zeigt Häufigkeiten als Flächen. Die Heatmap codiert sie als Farben; `heatmap()` sortiert Zeilen und Spalten standardmäßig per Clustering um, `scale = "none"` verhindert zusätzliches Skalieren.
+Wir benutzen weiter den Titanic-Datensatz aus Woche 1. Die Assoziation zweier kategorialer Variablen beschreibt man durch eine Kreuztabelle: `table()` mit zwei Variablen zählt die Passagiere pro Kombination aus Geschlecht und Klasse, die Summen in Zeilen- bzw. Spaltenrichtung (Randsummen) sind wieder die einfachen Tabellen. Welche Darstellung besser ist, hängt davon ab, was Sie hervorheben wollen: das gestapelte Balkendiagramm (Standard) betont die Randsummen der Variable auf der x-Achse, das gruppierte (`beside = TRUE`) den Vergleich innerhalb der Gruppen (die Reihenfolge der Variablen in `table()` vertauscht die Rollen), der Mosaikplot zeigt Häufigkeiten als Flächen. Die Heatmap codiert sie als Farben; `heatmap()` sortiert Zeilen und Spalten standardmäßig per Clustering um, `scale = "none"` verhindert zusätzliches Skalieren.
 
 ```{r w2-kreuztabelle}
 library(EcoData)
@@ -238,7 +238,7 @@ heatmap(as.matrix(kreuz), scale="none")
 
 Deskriptiv sehen wir: in der 1. Klasse sind relativ mehr Frauen als in der 3. Klasse. Ob so ein Unterschied größer ist, als man durch Zufall erwarten würde, kann die deskriptive Statistik nicht beantworten (Woche 3).
 
-## Kategorisch vs numerisch
+## Kategorial vs numerisch
 
 Erinnerung Boxplot, auf der X-Achse die kategoriale Variable. `age ~ pclass` ist eine Formel: "age in Abhängigkeit von pclass" (links die abhängige, rechts die erklärende Variable). Sie begegnet uns bei den Regressionen wieder.
 
@@ -264,7 +264,7 @@ Notch: die Einkerbung zeigt die Unsicherheit des Medians; nicht überlappende No
 
 ## Numerisch vs numerisch
 
-Für zwei numerische Variablen: Scatterplot (`plot(y ~ x)`) und Korrelation. `cor()` rechnet standardmäßig Pearson (linearer Zusammenhang), mit `method = "spearman"` die Rangkorrelation. Logarithmiert man `Petal.Length`, ändert sich die Pearson-Korrelation, die Spearman-Korrelation bleibt exakt gleich: sie beruht nur auf den Rängen, die eine monotone Transformation nicht verändert. `cor.test()` testet zusätzlich H0 "wahre Korrelation = 0" (Woche 3). `p-value < 2.2e-16` heißt: kleiner als der kleinste von R angezeigte Wert, nicht exakt 0.
+Für zwei numerische Variablen: Streudiagramm (Scatterplot, `plot(y ~ x)`) und Korrelation. `cor()` rechnet standardmäßig Pearson (linearer Zusammenhang), mit `method = "spearman"` die Rangkorrelation. Logarithmiert man `Petal.Length`, ändert sich die Pearson-Korrelation, die Spearman-Korrelation bleibt exakt gleich: sie beruht nur auf den Rängen, die eine monotone Transformation nicht verändert. `cor.test()` testet zusätzlich H0 "wahre Korrelation = 0" (Woche 3). `p-value < 2.2e-16` heißt: kleiner als der kleinste von R angezeigte Wert, nicht exakt 0.
 
 ```{r w2-iris-korrelation}
 
@@ -297,7 +297,7 @@ Bei mehr als zwei numerischen Variablen reicht die Paarkorrelation nicht mehr, u
 pca = prcomp(iris[,1:4], scale = TRUE)
 ```
 
-Die Rotationsmatrix (die "Loadings": wie sich die neuen Achsen aus den Variablen zusammensetzen) sehen Sie mit:
+Die Rotationsmatrix (die Ladungen, engl. loadings: wie sich die neuen Achsen aus den Variablen zusammensetzen) sehen Sie mit:
 
 ```{r w2-pca-rotation, eval = F}
 pca$rotation
@@ -329,7 +329,7 @@ biplot(pca)
 
 # Woche 3 - Hypothesentests {#woche-3}
 
-Für jeden Assoziationstyp aus Woche 2 wenden wir einen passenden Hypothesentest an: H0 (typischerweise: kein Effekt), Teststatistik, p-Wert; signifikant ist das Ergebnis, wenn p kleiner als das Signifikanzniveau (meist 0.05) ist. Der Output sieht immer ähnlich aus: Name des Tests, Teststatistik, Freiheitsgrade, p-Wert und Alternativhypothese (!H0).
+Für jeden Assoziationstyp aus Woche 2 wenden wir einen passenden Hypothesentest an: H0 (typischerweise: kein Effekt), Teststatistik, p-Wert; signifikant ist das Ergebnis, wenn p kleiner als das Signifikanzniveau (meist 0.05) ist. Der Output sieht immer ähnlich aus: Name des Tests, Teststatistik, Freiheitsgrade, p-Wert und Alternativhypothese (H1).
 
 Daten vorbereiten (Installation von EcoData: siehe Woche 1). Die kategorialen Variablen werden in `factor` mit lesbaren Namen umgewandelt; die Reihenfolge der `labels` muss zur Reihenfolge der Werte passen (0 = died, 1 = survived).
 
@@ -418,7 +418,7 @@ t.test(titanic$age[titanic$sex == "female"],
             titanic$age[titanic$sex == "male"])
 ```
 
-Poweranalyse für den t-Test: die wahren Mittelwerte unterscheiden sich um `delta = 1`, die Standardabweichung ist `sd = 10`, 20 Beobachtungen pro Gruppe. Die Power liegt bei ca. 5 %, also praktisch beim Signifikanzniveau: der Effekt ist im Vergleich zum Rauschen so klein, dass der Test kaum zwischen H0 und !H0 unterscheidet. (Knapp unter 5 %, weil `power.t.test` ohne `strict = TRUE` nur eine Richtung zählt.) Für 80 % Power bräuchte man ca. 1571 Beobachtungen pro Gruppe: `power.t.test(power = 0.8, delta = 1, sd = 10)`, wobei auf ganze Beobachtungen aufgerundet wird.
+Poweranalyse für den t-Test: die wahren Mittelwerte unterscheiden sich um `delta = 1`, die Standardabweichung ist `sd = 10`, 20 Beobachtungen pro Gruppe. Die Power liegt bei ca. 5 %, also praktisch beim Signifikanzniveau: der Effekt ist im Vergleich zum Rauschen so klein, dass der Test kaum zwischen H0 und H1 unterscheidet. (Knapp unter 5 %, weil `power.t.test` ohne `strict = TRUE` nur eine Richtung zählt.) Für 80 % Power bräuchte man ca. 1571 Beobachtungen pro Gruppe: `power.t.test(power = 0.8, delta = 1, sd = 10)`, wobei auf ganze Beobachtungen aufgerundet wird.
 
 ```{r w3-power-t}
 power.t.test(n = 20, delta = 1, sd = 10)
@@ -447,7 +447,7 @@ cor.test(plantHeight$loght, plantHeight$temp, method = "spearman")
 
 # Woche 4 - MLE und Regression {#woche-4}
 
-Statt nur zu fragen "gibt es einen Effekt?" (Hypothesentest) schätzen wir jetzt die Stärke des Effekts (Maximum Likelihood Schätzer, MLE) mit ihrer Unsicherheit (Standardfehler, Konfidenzintervall). Die wichtigste Modellklasse dafür ist die Regression.
+Statt nur zu fragen "gibt es einen Effekt?" (Hypothesentest) schätzen wir jetzt die Stärke des Effekts (Maximum-Likelihood-Schätzer, MLE) mit ihrer Unsicherheit (Standardfehler, Konfidenzintervall). Die wichtigste Modellklasse dafür ist die Regression.
 
 Daten laden (EcoData: siehe Woche 1). Die Wuchsform `growthform` wird zum `factor`, und `Tree` wird mit `relevel` zur Referenzkategorie (warum das wichtig ist, sehen wir unten).
 
@@ -630,7 +630,7 @@ Die ANOVA (Typ I) nimmt die Variablen der Reihe nach ins Modell auf. `Sum Sq` is
 summary(aov(fit))
 ```
 
-Vorsicht! Die Reihenfolge macht einen Unterschied: jetzt ist `temp` (nach `NPP`) signifikant, weil `lat` noch nicht im Modell ist, und `lat` steht als Letztes (schwacher p-Wert wie in der Regressionstabelle). Welche Reihenfolge sinnvoll ist, hängt von Ihrer Hypothese ab.
+Vorsicht! Die Reihenfolge macht einen Unterschied: jetzt ist `temp` (nach `NPP`) signifikant, weil `lat` noch nicht im Modell ist, und `lat` steht als Letztes (schwacher p-Wert wie in der Regressionstabelle). Welche Reihenfolge sinnvoll ist, hängt von Ihrer Hypothese ab. Gibt es keine inhaltlich begründete Reihenfolge, testet man jede Variable adjustiert für die anderen (Typ-II-ANOVA, z.B. `drop1(fit, test = "F")`; siehe Skript).
 
 ```{r w5-anova-reihenfolge}
 fit <- lm(loght ~ NPP + temp + lat, data = plantHeight)
@@ -650,7 +650,7 @@ AIC(m2)
 
 # Woche 6 - GLM und maschinelles Lernen {#woche-6}
 
-Bei 0/1-Daten (überlebt ja/nein) oder Zähldaten können die Residuen nicht normalverteilt sein. Ein GLM besteht aus einem linearen Prädiktor, einer Verteilung (Binomial, Poisson) und einer Link-Funktion, die den Prädiktor in den zulässigen Wertebereich der Verteilung übersetzt. In R: `glm()` statt `lm()`, zusätzlich mit `family`; der Link wird passend zur Familie gewählt.
+Bei 0/1-Daten (überlebt ja/nein) oder Zähldaten können die Residuen nicht normalverteilt sein. Ein GLM besteht aus einem linearen Prädiktor, einer Verteilung (Binomial, Poisson) und einer Link-Funktion, die den Erwartungswert mit dem linearen Prädiktor verbindet; ihre Umkehrfunktion übersetzt den Prädiktor in den zulässigen Wertebereich der Verteilung. In R: `glm()` statt `lm()`, zusätzlich mit `family`; der Link wird passend zur Familie gewählt.
 
 ## Logistische Regression
 
@@ -709,7 +709,7 @@ Für Zähldaten (0, 1, 2, ...): Poisson-Verteilung mit log-Link. Beispiel: Zahl 
 plot(feeding ~ attractiveness, data = birdfeeding)
 ```
 
-Vorhergesagt wird `exp(Intercept + Steigung · attractiveness)`, die Vorhersage ist also immer positiv. Der Intercept ist ca. 1.47, d.h. `exp(1.47) ≈ 4.4` Fütterungen bei Attraktivität 0. Die Steigung steht auf der log-Skala: `exp(0.148) ≈ 1.16`, d.h. pro Attraktivitätspunkt steigt die erwartete Zahl um den Faktor 1.16 (ca. 16 %; p ≈ 0.007). Effekte sind hier multiplikativ, nicht additiv. Auch hier ist die Dispersion fest (Varianz = Mittelwert), was bei echten Daten oft nicht stimmt (Varianzüberschuss, siehe Vorlesung).
+Vorhergesagt wird `exp(Intercept + Steigung · attractiveness)`, die Vorhersage ist also immer positiv. Der Intercept ist ca. 1.47, d.h. `exp(1.47) ≈ 4.4` Fütterungen bei Attraktivität 0. Die Steigung steht auf der log-Skala: `exp(0.148) ≈ 1.16`, d.h. pro Attraktivitätspunkt steigt die erwartete Zahl um den Faktor 1.16 (ca. 16 %; p ≈ 0.007). Effekte sind hier multiplikativ, nicht additiv. Auch hier ist die Dispersion fest (Varianz = Mittelwert), was bei echten Daten oft nicht stimmt (Überdispersion, siehe Vorlesung).
 
 ```{r w6-glm-poisson}
 fit <- glm(feeding ~ attractiveness, data = birdfeeding, family = poisson)
@@ -764,7 +764,7 @@ summary(fit2)
 
 ### Modellvergleich
 
-Vergleich mit AIC oder ANOVA. Das AIC von `fit2` ist um mehr als 400 niedriger. `anova(..., test = "Chisq")` ist ein Likelihood-Ratio-Test (Woche 5) für genestete Modelle, d.h. das größere enthält das kleinere (hier `fit` in `fit2`, weil `fit2` nur Terme dazunimmt): die Deviance nimmt um ca. 429 ab, für 3 zusätzliche Parameter (1 für `sex` + 2 für `pclass`). Mit nur einem Modell testet `anova(fit2, test = "Chisq")` Variable für Variable der Reihe nach (wie die Typ I ANOVA, die Reihenfolge ist wichtig): deshalb ist das Alter dort als erste Variable nicht signifikant (p ≈ 0.07), in der Regressionstabelle von `fit2` aber schon (dort nach Korrektur für Geschlecht und Klasse).
+Vergleich mit AIC oder ANOVA. Das AIC von `fit2` ist um mehr als 400 niedriger. `anova(..., test = "Chisq")` ist ein Likelihood-Ratio-Test (Woche 5) für genestete Modelle, d.h. das größere enthält das kleinere (hier `fit` in `fit2`, weil `fit2` nur Terme dazunimmt): die Deviance nimmt um ca. 429 ab, für 3 zusätzliche Parameter (1 für `sex` + 2 für `pclass`). Mit nur einem Modell testet `anova(fit2, test = "Chisq")` Variable für Variable der Reihe nach (wie die Typ-I-ANOVA, die Reihenfolge ist wichtig): deshalb ist das Alter dort als erste Variable nicht signifikant (p ≈ 0.07), in der Regressionstabelle von `fit2` aber schon (dort nach Korrektur für Geschlecht und Klasse).
 
 ```{r w6-modellvergleich}
 AIC(fit)

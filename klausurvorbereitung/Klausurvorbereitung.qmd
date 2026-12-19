@@ -48,20 +48,20 @@ Deskriptive Statistik ist eine reine Zusammenfassung der Daten. Schließende Sta
 Nachlesen können Sie das in der Vorlesung I.1.
 :::
 
-**Frage 2.** Berechnen Sie Mittelwert, korrigierte Standardabweichung (mit N−1), Standardfehler und Schiefe für die folgenden Daten: -1, 0, 1
+**Frage 2.** Berechnen Sie Mittelwert, korrigierte Standardabweichung (mit n−1), Standardfehler und Schiefe für die folgenden Daten: -1, 0, 1
 
 ::: {.callout-note collapse="true" title="Antwort"}
 Mittelwert: 1/3 \* (-1 + 0 + 1) = 0, s = sqrt(1/2 \* ((-1)\^2 + 0\^2 + 1\^2)) = 1, SE = s / sqrt(3) = 1 / sqrt(3) ≈ 0.58, Schiefe = 1/3 \* ((-1)\^3 + 0\^3 + 1\^3) / s\^3 = 0
 
-Bemerkung: Die korrigierte Standardabweichung teilt durch N−1 (hier 2/2 = 1); `sd()` in R rechnet so, und für den Standardfehler nimmt man immer diese Version, weil er die Unsicherheit für die Population schätzen soll. Die empirische Standardabweichung (mit 1/N) wäre sqrt(2/3) ≈ 0.82 und würde den Standardfehler unterschätzen (sqrt(2/9) ≈ 0.47). In der Klausur steht in der Aufgabe, welche Version gefragt ist.
+Bemerkung: Die korrigierte Standardabweichung teilt durch n−1 (hier 2/2 = 1); `sd()` in R rechnet so, und für den Standardfehler nimmt man immer diese Version, weil er die Unsicherheit für die Population schätzen soll. Die empirische Standardabweichung (mit 1/n) wäre sqrt(2/3) ≈ 0.82 und würde den Standardfehler unterschätzen (sqrt(2/9) ≈ 0.47). In der Klausur steht in der Aufgabe, welche Version gefragt ist.
 
 Nachlesen können Sie das in den Vorlesungen I.1 und IV.1.
 :::
 
-**Frage 3.** Was ist der Unterschied zwischen der empirischen (1/N) und der korrigierten Stichprobenvarianz (1/(N−1))?
+**Frage 3.** Was ist der Unterschied zwischen der empirischen (1/n) und der korrigierten Stichprobenvarianz (1/(n−1))?
 
 ::: {.callout-note collapse="true" title="Antwort"}
-Wenn wir die Formel für die Varianz auf eine kleine Stichprobe anwenden, so ist der Wert typischerweise zu klein. Die Formel für die Varianz ist [kein guter Schätzer]{.underline} für die wahre Varianz der Verteilung. Die korrigierte Stichprobenvarianz teilt statt 1/N mit 1/(N-1) und ist für kleine N (Stichprobengröße) ein besserer Schätzer für die zu Grunde liegende wahre Varianz der Verteilung, aus der die Stichprobe gezogen wurde
+Wenn wir die Formel für die Varianz auf eine kleine Stichprobe anwenden, so ist der Wert typischerweise zu klein. Die Formel für die Varianz ist [kein guter Schätzer]{.underline} für die wahre Varianz der Verteilung. Die korrigierte Stichprobenvarianz teilt durch n−1 statt durch n und schätzt die wahre Varianz der Verteilung, aus der die Stichprobe gezogen wurde, ohne diese systematische Unterschätzung. Der Unterschied ist vor allem bei kleinen Stichproben groß.
 
 Nachlesen können Sie das in der Vorlesung I.1.
 :::
@@ -77,7 +77,7 @@ Nachlesen können Sie das in den Vorlesungen I.2 und IV.1.
 **Frage 5.** Wenn der Mittelwert wesentlich größer ist als der Median, was lässt sich dann über die Schiefe der Verteilung vermuten?
 
 ::: {.callout-note collapse="true" title="Antwort"}
-Schiefe \> 0 = rechtsschief. Tipp: lesen Sie noch mal die Artikel über Schiefe, Mittelwert usw. auf Wikipedia, siehe, z.B. https://de.wikipedia.org/wiki/Schiefe\_(Statistik)
+Die Verteilung ist vermutlich rechtsschief (Schiefe \> 0): Wenige sehr große Werte ziehen den Mittelwert nach oben, den Median kaum.
 
 Nachlesen können Sie das in der Vorlesung I.1.
 :::
@@ -87,7 +87,7 @@ Nachlesen können Sie das in der Vorlesung I.1.
 ![](bilder/image1.png){width=60%}
 
 ::: {.callout-note collapse="true" title="Antwort"}
-Null
+Ungefähr null
 
 Nachlesen können Sie das in der Vorlesung II.1.
 :::
@@ -95,7 +95,7 @@ Nachlesen können Sie das in der Vorlesung II.1.
 **Frage 7.** Würde sich bei Anwendung eines Rangkorrelationskoeffizienten (z.B. Spearman) eine andere Antwort ergeben?
 
 ::: {.callout-note collapse="true" title="Antwort"}
-Nein, der wäre auch Null weil die Beziehung symmetrisch ist. Schauen Sie sich in der Vorlesung noch mal die Erklärung über die 4 Quadranten an (auch im Skript, Abschnitt zur Kovarianz).
+Nein, der wäre auch ungefähr null, weil die Beziehung symmetrisch ist. Schauen Sie sich in der Vorlesung noch mal die Erklärung über die 4 Quadranten an (auch im Skript, Abschnitt zur Kovarianz).
 
 Nachlesen können Sie das in der Vorlesung II.1.
 :::
@@ -127,7 +127,7 @@ Nachlesen können Sie das in der Vorlesung I.1.
 **Frage 11.** Geben Sie ein Beispiel für eine ordinale Variable
 
 ::: {.callout-note collapse="true" title="Antwort"}
-Eine Variable mit den Werten: winzig, mittel, groß
+Eine Variable mit geordneten Kategorien ohne sinnvolle Abstände, z.B. eine Schadstufe gering, mittel, stark
 
 Nachlesen können Sie das in der Vorlesung I.1.
 :::
@@ -135,7 +135,7 @@ Nachlesen können Sie das in der Vorlesung I.1.
 **Frage 12.** Beschriften Sie alle Elemente eines Boxplots mit den dazugehörigen statistischen Maßzahlen
 
 ::: {.callout-note collapse="true" title="Antwort"}
-Siehe Vorlesung -- wichtig ist, dass Sie [alle]{.underline} Elemente des Boxplots verstehen und erklären können
+Die Box reicht vom ersten bis zum dritten Quartil (mittlere Hälfte der Daten), der Strich in der Box ist der Median. Die Whisker reichen bis zum extremsten Wert, der höchstens das 1.5-Fache des Quartilsabstands von der Box entfernt liegt; Werte darüber hinaus werden als einzelne Punkte (Ausreißer) gezeigt.
 
 Nachlesen können Sie das in den Vorlesungen I.1 und II.1.
 :::
@@ -143,15 +143,15 @@ Nachlesen können Sie das in den Vorlesungen I.1 und II.1.
 **Frage 13.** Warum wird beim Boxplot die Mitte der Verteilung durch den Median und nicht dem Mittelwert angegeben? Durch welche Eigenschaften unterscheiden sich diese beiden Größen?
 
 ::: {.callout-note collapse="true" title="Antwort"}
-Weil der Median bei schiefen Verteilungen weniger stark durch extreme Werte beeinflusst wird, und so typischerweise ein besseres Maß für den „mittleren" Wert ist.
+Weil der Median bei schiefen Verteilungen weniger stark durch extreme Werte beeinflusst wird, und so typischerweise ein besseres Maß für den „mittleren" Wert ist. Der Mittelwert ist die Summe der Werte geteilt durch ihre Anzahl und reagiert auf jeden einzelnen Wert; der Median teilt die Daten in eine untere und eine obere Hälfte (0.5-Quantil). Außerdem passt der Median zu den übrigen Elementen des Boxplots, die alle Quantile sind.
 
 Nachlesen können Sie das in der Vorlesung I.1.
 :::
 
-**Frage 14.** Kann man aus der Höhe der Box auf die Unsicherheit des Mittelwertes schließen? Ist der Mittelwert oder Median einer größeren (weiteren) Box wahrscheinlich unsicherer als der Mittelwert einer kleineren Box? Begründen Sie die Antwort über die Definition des Standardfehlers.
+**Frage 14.** Kann man aus der Höhe der Box auf die Unsicherheit des Mittelwertes schließen? Ist der Mittelwert einer Gruppe mit höherer Box wahrscheinlich unsicherer geschätzt als der einer Gruppe mit niedrigerer Box? Begründen Sie die Antwort über die Definition des Standardfehlers.
 
 ::: {.callout-note collapse="true" title="Antwort"}
-Der Standardfehler ist $sd/\sqrt{n}$ . Die Box zeigt den Interquartilsabstand, der sicher mit der Standardabweichung zusammenhängt, aber was fehlt ist die Information über die Stichprobengröße n. Man würde der Aussage also nur zustimmen, wenn man weiß, dass beiden Boxen das gleiche n zu Grunde liegt.
+Der Standardfehler ist $sd/\sqrt{n}$ . Die Box zeigt den Quartilsabstand, der sicher mit der Standardabweichung zusammenhängt, aber was fehlt ist die Information über die Stichprobengröße n. Man würde der Aussage also nur zustimmen, wenn man weiß, dass beiden Boxen das gleiche n zu Grunde liegt.
 
 Nachlesen können Sie das in den Vorlesungen I.1 und IV.1.
 :::
@@ -159,7 +159,7 @@ Nachlesen können Sie das in den Vorlesungen I.1 und IV.1.
 **Frage 15.** Erklären Sie die Idee hinter der PCA
 
 ::: {.callout-note collapse="true" title="Antwort"}
-Siehe Vorlesung
+Die PCA dreht das Koordinatensystem der (meist standardisierten) Variablen so, dass die erste neue Achse (Hauptkomponente) möglichst viel Varianz erfasst, die zweite, senkrecht dazu, möglichst viel der verbleibenden Varianz usw. Sind die Variablen korreliert, beschreiben wenige Hauptkomponenten den Großteil der Variation, und man kann die Daten in zwei Dimensionen darstellen (Biplot).
 
 Nachlesen können Sie das in der Vorlesung II.2.
 :::
@@ -175,7 +175,7 @@ Nachlesen können Sie das in der Vorlesung II.2.
 **Frage 17.** Was versteht man unter einer Scheinkorrelation?
 
 ::: {.callout-note collapse="true" title="Antwort"}
-Eine Korrelation, der kein kausaler Zusammenhang zu Grunde liegt.
+Eine Korrelation, die durch einen Störfaktor (oder durch Selektion auf einen Collider) entsteht, ohne dass ein kausaler Effekt der einen Variable auf die andere vorliegt.
 
 Nachlesen können Sie das in den Vorlesungen II.1 und V.1.
 :::
@@ -185,7 +185,7 @@ Nachlesen können Sie das in den Vorlesungen II.1 und V.1.
 **Frage 18.** Erklären Sie die Funktionsweise eines Nullhypothesentests.
 
 ::: {.callout-note collapse="true" title="Antwort"}
-Siehe Vorlesung. Sie sollten sich diesen Punkt genau anschauen!
+1. Nullhypothese H0 festlegen (meist: kein Effekt). 2. Eine Teststatistik wählen, die die Daten zusammenfasst (z.B. Differenz der Mittelwerte). 3. Die Verteilung der Teststatistik unter H0 bestimmen (aus der Theorie oder durch Simulation, z.B. Permutation). 4. Der p-Wert ist die Wahrscheinlichkeit, unter H0 eine mindestens so extreme Teststatistik wie die beobachtete zu erhalten. 5. Ist p ≤ α (meist 0.05), wird H0 abgelehnt, das Ergebnis heißt signifikant. Sie sollten sich diesen Punkt genau anschauen!
 
 Nachlesen können Sie das in der Vorlesung III.1.
 :::
@@ -193,7 +193,7 @@ Nachlesen können Sie das in der Vorlesung III.1.
 **Frage 19.** Was ist die Idee hinter der „Teststatistik" und deren Verteilung in einem Hypothesentest?
 
 ::: {.callout-note collapse="true" title="Antwort"}
-Die Teststatistik ist eine deskriptive Statistik, die die beobachteten Daten beschreibt. Der Wert der Teststatistik wird in einem Hypothesentest mit den erwarteten Werten der Teststatistik unter der Nullhypothese verglichen, woraus sich dann der p-Wert ergibt. Details siehe Vorlesung
+Die Teststatistik ist eine deskriptive Statistik, die die beobachteten Daten beschreibt. Der Wert der Teststatistik wird in einem Hypothesentest mit der Verteilung der Teststatistik unter der Nullhypothese verglichen, woraus sich dann der p-Wert ergibt. Details siehe Vorlesung
 
 Nachlesen können Sie das in der Vorlesung III.1.
 :::
@@ -206,7 +206,7 @@ Als Nullhypothese setzt man eine Annahme, von der man zeigen will, dass sie nich
 Nachlesen können Sie das in der Vorlesung III.1.
 :::
 
-**Frage 21.** Eine Kollegin wechselt nach Ansicht der Daten von einem zweiseitigen auf einen einseitigen Test, weil p dann unter 0,05 liegt. Ist das zulässig?
+**Frage 21.** Eine Kollegin wechselt nach Ansicht der Daten von einem zweiseitigen auf einen einseitigen Test, weil p dann unter 0.05 liegt. Ist das zulässig?
 
 ::: {.callout-note collapse="true" title="Antwort"}
 Nur wenn die Richtung des Effekts vor der Datenerhebung festgelegt wurde. Erst nach dem Blick auf die Daten auf einseitig zu wechseln, ist p-Hacking.
@@ -225,7 +225,7 @@ Nachlesen können Sie das in der Vorlesung III.2.
 **Frage 23.** Wann nehmen Sie statt des t-Tests den Mann-Whitney-U-Test, und warum nicht immer?
 
 ::: {.callout-note collapse="true" title="Antwort"}
-Wenn die Normalverteilungsannahme nicht plausibel ist. Nicht immer, weil der nichtparametrische Test bei normalverteilten Daten etwas weniger Power hat.
+Wenn die Normalverteilungsannahme nicht plausibel ist, vor allem bei kleinen Stichproben mit deutlichen Ausreißern oder bei ordinalen Daten. Bei großen Stichproben ist der t-Test wegen des zentralen Grenzwertsatzes recht robust. Nicht immer, weil der Rangtest bei normalverteilten Daten etwas weniger Teststärke hat und eine etwas andere Frage prüft (eine Verschiebung der Verteilungen, nicht die Mittelwerte).
 
 Nachlesen können Sie das in der Vorlesung III.2.
 :::
@@ -238,7 +238,7 @@ Pearsons Chi-Quadrat-Test (chisq.test). H0: Die Variablen sind nicht assoziiert 
 Nachlesen können Sie das in der Vorlesung III.2.
 :::
 
-**Frage 25.** Warum erhält man bei Signifikanztests (basierend auf dem p-Wert) mit einem Signifikanzniveau von 0.05 höchstens 5 % falsche Positive?
+**Frage 25.** Warum werden bei einem Signifikanzniveau von 0.05 höchstens 5 % der Tests signifikant, bei denen H0 wahr ist (Typ-I-Fehlerrate)?
 
 ::: {.callout-note collapse="true" title="Antwort"}
 Der p-Wert ist die Wahrscheinlichkeit, einen gegebenen Wert (definiert durch die Teststatistik) oder extremer zu erhalten, wenn H0 wahr ist - diese Definition impliziert, dass die Wahrscheinlichkeit, einen p-Wert unter 5% zu bekommen, höchstens 5% ist, wenn H0 wahr ist (bei stetiger Teststatistik genau 5%, bei diskreten Tests etwas weniger) (wenn Ihnen das nicht einleuchtet, schauen sie nochmal auf die visuelle Erklärung des p-Wertes aus der Vorlesung).
@@ -249,7 +249,7 @@ Nachlesen können Sie das in der Vorlesung III.1.
 **Frage 26.** Was ist der Unterschied zwischen Typ-I-Fehler und der \"False Discovery Rate\"?
 
 ::: {.callout-note collapse="true" title="Antwort"}
-Typ-I-Fehlerrate = wie häufig treten falsche positiv signifikante Ergebnisse auf, wenn H0 wahr ist. FDR = wie groß ist der Anteil falscher positiver unter allen signifikanten Ergebnissen. Während die Typ-I-Fehlerrate fix ist (höchstens so groß wie das Signifikanzniveau), hängt die FDR sowohl von der Power als auch von der a priori Wahrscheinlichkeit der Nullhypothese ab.
+Typ-I-Fehlerrate = wie häufig treten falsche positiv signifikante Ergebnisse auf, wenn H0 wahr ist. FDR = wie groß ist der Anteil falscher positiver unter allen signifikanten Ergebnissen. Während die Typ-I-Fehlerrate fix ist (höchstens so groß wie das Signifikanzniveau), hängt die FDR außer von α auch von der Teststärke (Power, 1−β) und von der a priori Wahrscheinlichkeit der Nullhypothese ab.
 
 Nachlesen können Sie das in der Vorlesung III.2.
 :::
@@ -257,7 +257,7 @@ Nachlesen können Sie das in der Vorlesung III.2.
 **Frage 27.** Berechnen Sie die "False Discovery Rate" für: Signifikanzniveau = 0.05, Power = 0.4, p(H0) = 0.5
 
 ::: {.callout-note collapse="true" title="Antwort"}
-0.05 \* 0.5 / (0.05 \* 0.5 + 0.4 \* 0.5) = 0.025 / 0.225 ≈ 0.11 -\> Typ-I-Rate / (Typ-I-Rate + Rate echter Positiver), d.h. etwa 11 % der signifikanten Ergebnisse sind falsch positiv.
+FDR = p(H0) · α / (p(H0) · α + (1 − p(H0)) · (1 − β)) = 0.05 \* 0.5 / (0.05 \* 0.5 + 0.4 \* 0.5) = 0.025 / 0.225 ≈ 0.11, d.h. etwa 11 % der signifikanten Ergebnisse sind falsch positiv.
 
 Nachlesen können Sie das in der Vorlesung III.2.
 :::
@@ -265,7 +265,7 @@ Nachlesen können Sie das in der Vorlesung III.2.
 **Frage 28.** Der p-Wert eines Experiments ist 0.04 - ist die folgende Aussage richtig? "Die Wahrscheinlichkeit, dass H0 wahr ist, ist 4%." Begründen Sie Ihre Antwort.
 
 ::: {.callout-note collapse="true" title="Antwort"}
-Nein. Begründung: Der p-Wert gibt die Wahrscheinlichkeit der Daten gegeben H0 an - wie wahrscheinlich es ist, dass H0 oder nicht H0 zutrifft, kann man daraus nicht sehen. Wenn überhaupt, müsste man für eine solche Aussage die FDR berechnen, und dafür braucht man zusätzlich eine Annahme über p(H0), also darüber, wie wahrscheinlich H0 vor dem Experiment war (ein Prior wie in der Bayes'schen Statistik).
+Nein. Begründung: Der p-Wert gibt die Wahrscheinlichkeit der beobachteten (oder extremerer) Daten gegeben H0 an - wie wahrscheinlich es ist, dass H0 oder nicht H0 zutrifft, kann man daraus nicht sehen. Dafür bräuchte man den Satz von Bayes und zusätzlich eine Annahme über p(H0), also darüber, wie wahrscheinlich H0 vor dem Experiment war (ein Prior wie in der Bayes'schen Statistik). Die FDR-Rechnung (Frage 27) zeigt das Prinzip.
 
 Nachlesen können Sie das in den Vorlesungen III.2 und IV.1.
 :::
@@ -283,7 +283,7 @@ Nachlesen können Sie das in der Vorlesung IV.1.
 ![](bilder/image2.png){width=60%}
 
 ::: {.callout-note collapse="true" title="Antwort"}
-i\) H0: Die Mittelwerte aller Gruppen sind gleich ii) ja iii) ja iv) Die Mittelwerte der Gruppen unterscheiden sich signifikant (ANOVA, p \< 0.05)
+i\) H0: Die Mittelwerte aller Gruppen sind gleich ii) ja iii) ja iv) Das Pflanzengewicht unterschied sich signifikant zwischen den Gruppen (ANOVA, F(2, 27) = 4.85, p = 0.016). Welche Gruppen sich unterscheiden, sagt die ANOVA allein nicht; dafür braucht man Post-hoc-Tests.
 
 Nachlesen können Sie das in der Vorlesung IV.2.
 :::
@@ -321,7 +321,7 @@ Nachlesen können Sie das in den Vorlesungen IV.1 und IV.2.
 **Frage 34.** Der p-Wert für den Achsenabschnitt (Intercept) ist nicht signifikant. Was testet eigentlich dieser Wert, d.h. was ist die Nullhypothese und wie würde man das Ergebnis interpretieren?
 
 ::: {.callout-note collapse="true" title="Antwort"}
-H0: Der Wert des Achsenabschnitts (Intercept) ist 0. Die Interpretation des Achsenabschnitts ist der erwartete Wert der abhängigen Variable wenn alle erklärenden Variablen einen Wert von Null annehmen. In der Praxis ist dieser Wert meist weniger von Interesse als die Koeffizienten der erklärenden Variablen (ihre geschätzten Effekte).
+H0: Der Wert des Achsenabschnitts (Intercept) ist 0. Die Interpretation des Achsenabschnitts ist der erwartete Wert der abhängigen Variable wenn alle erklärenden Variablen einen Wert von Null annehmen. Nicht signifikant heißt: Die Daten sind mit einem Achsenabschnitt von 0 vereinbar; bewiesen ist damit nicht, dass er 0 ist. Hier liegt leaves = 0 vermutlich außerhalb der Daten, der Achsenabschnitt ist also eine Extrapolation und biologisch kaum interpretierbar. In der Praxis ist dieser Wert meist weniger von Interesse als die Koeffizienten der erklärenden Variablen (ihre geschätzten Effekte).
 
 Nachlesen können Sie das in der Vorlesung IV.2.
 :::
@@ -337,7 +337,7 @@ Nachlesen können Sie das in der Vorlesung IV.2.
 **Frage 36.** Was sind denn eigentlich diese \"Residuen\", d.h. wie werden die Residuen berechnet?
 
 ::: {.callout-note collapse="true" title="Antwort"}
-Residuen = Differenzen (mit Vorzeichen) zwischen den Daten und der Modellvorhersage (Polynom, siehe Frage oben), d.h. es gibt ein Residuum pro Datenpunkt.
+Residuen = beobachteter Wert minus Modellvorhersage (Polynom, siehe Frage oben), d.h. es gibt ein Residuum pro Datenpunkt.
 
 Nachlesen können Sie das in der Vorlesung IV.1.
 :::
@@ -347,7 +347,7 @@ Nachlesen können Sie das in der Vorlesung IV.1.
 ![](bilder/image4.png){width=60%}
 
 ::: {.callout-note collapse="true" title="Antwort"}
-Sie sollten normalverteilt sein. Die Verteilung sieht grob wie eine Normalverteilung aus (kleine Linksschiefe, aber ein paar Schwankungen sind natürlich immer da)
+Sie sollten normalverteilt sein, mit konstanter Varianz und unabhängig voneinander; prüfen kann man das am besten mit Diagnoseplots wie dem Q-Q-Plot. Die Verteilung sieht grob wie eine Normalverteilung aus (kleine Linksschiefe, aber ein paar Schwankungen sind natürlich immer da)
 
 Nachlesen können Sie das in der Vorlesung IV.2.
 :::
@@ -363,7 +363,7 @@ Nachlesen können Sie das in der Vorlesung V.1.
 **Frage 39.** Was ist der Unterschied in der Interpretation eines Koeffizienten in einer multiplen Regression, im Vergleich zur einfachen Regression?
 
 ::: {.callout-note collapse="true" title="Antwort"}
-Eine multiple Regression schätzt die Effekte der erklärenden Variablen [korrigiert]{.underline} für den Effekt der jeweils anderen Variablen. Die Koeffizienten sind deshalb im Allgemeinen unterschiedlich zur einfachen Regression. Die Unterschiede sind stärker je stärker die Korrelation der erklärenden Variable untereinander ist (= Kollinearität). Ob die Schätzer aus der einfachen oder der multiplen Regression wissenschaftlich sinnvoller sind, ergibt sich aus einer Analyse der kausalen Beziehungen zwischen den Variablen (siehe Vorlesung zur Kausalität).
+Eine multiple Regression schätzt die Effekte der erklärenden Variablen [korrigiert]{.underline} für den Effekt der jeweils anderen Variablen. Die Koeffizienten sind deshalb im Allgemeinen unterschiedlich zur einfachen Regression. Die Unterschiede sind umso größer, je stärker eine weitere Variable mit dem Prädiktor korreliert ist und je stärker sie selbst die abhängige Variable beeinflusst. Starke Korrelation der Prädiktoren untereinander (Kollinearität) macht die Schätzer außerdem unsicher. Ob die Schätzer aus der einfachen oder der multiplen Regression wissenschaftlich sinnvoller sind, ergibt sich aus einer Analyse der kausalen Beziehungen zwischen den Variablen (siehe Vorlesung zur Kausalität).
 
 Nachlesen können Sie das in der Vorlesung V.1.
 :::
@@ -389,7 +389,7 @@ Nachlesen können Sie das in den Vorlesungen I.2 und VI.1.
 **Frage 42.** Was ist der Sinn der Link-Funktion in einem GLM?
 
 ::: {.callout-note collapse="true" title="Antwort"}
-Die Vorhersagen auf einen bestimmten Wertebereich (z.B. positiv) zu begrenzen
+Sie verbindet den linearen Prädiktor mit dem Erwartungswert und begrenzt so die Vorhersagen auf den erlaubten Wertebereich, z.B. log bei Poisson (positiv) und logit bei Binomial (zwischen 0 und 1).
 
 Nachlesen können Sie das in der Vorlesung VI.1.
 :::
@@ -397,7 +397,7 @@ Nachlesen können Sie das in der Vorlesung VI.1.
 **Frage 43.** Warum gibt es bei GLMs Überdispersion (engl. overdispersion), bei LMs aber nicht?
 
 ::: {.callout-note collapse="true" title="Antwort"}
-Weil die Normalverteilung einen Parameter für die Varianz hat, aber viele GLM-Verteilungen (z.B. Poisson, Binomial) nicht
+Weil die Normalverteilung einen eigenen Parameter für die Varianz hat, viele GLM-Verteilungen (z.B. Poisson, Binomial mit k von n) aber nicht: Dort ist die Varianz durch den Mittelwert festgelegt. Rein binäre Daten (0/1) können keine Überdispersion haben.
 
 Nachlesen können Sie das in der Vorlesung VI.1.
 :::
@@ -405,7 +405,7 @@ Nachlesen können Sie das in der Vorlesung VI.1.
 **Frage 44.** Nennen Sie zwei Methoden, um Modelle zu vergleichen.
 
 ::: {.callout-note collapse="true" title="Antwort"}
-AIC und Likelihood-Ratio-Tests
+Zum Beispiel AIC und Likelihood-Ratio-Tests (außerdem Kreuzvalidierung)
 
 Nachlesen können Sie das in der Vorlesung V.2.
 :::
@@ -413,7 +413,7 @@ Nachlesen können Sie das in der Vorlesung V.2.
 **Frage 45.** Was sagt R² aus, und warum darf man es nicht zur Modellselektion benutzen?
 
 ::: {.callout-note collapse="true" title="Antwort"}
-R² ist der Anteil der Varianz, den das Modell erklärt. Es steigt mit jeder zusätzlichen Variable, auch wenn sie nur Rauschen ist. Für die Modellselektion nimmt man deshalb z.B. den AIC.
+R² ist der Anteil der Varianz, den das Modell erklärt. Es nimmt mit jeder zusätzlichen Variable zu oder bleibt gleich, auch wenn sie nur Rauschen ist (das korrigierte R² berücksichtigt das teilweise). Für die Modellselektion nimmt man deshalb z.B. den AIC.
 
 Nachlesen können Sie das in den Vorlesungen IV.2 und V.2.
 :::
@@ -423,7 +423,7 @@ Nachlesen können Sie das in den Vorlesungen IV.2 und V.2.
 **Frage 46.** Wodurch unterscheiden sich statistische Modelle und Algorithmen des maschinellen Lernens?
 
 ::: {.callout-note collapse="true" title="Antwort"}
-ML-Algorithmen haben typischerweise keine Annahmen eines datengenerierenden Modells und deshalb auch keine Likelihood, p-Werte etc. Ihre Parameter werden nach allgemeinen Zielfunktionen, welche die erreichte Vorhersagegüte quantifizieren optimiert.
+ML-Algorithmen haben meist kein explizites Modell des datengenerierenden Prozesses und liefern deshalb meist keine p-Werte oder Konfidenzintervalle. Ihre Parameter werden über eine Verlustfunktion (z.B. mittlere quadratische Abweichung, Kreuzentropie) auf gute Vorhersage optimiert.
 
 Nachlesen können Sie das in der Vorlesung VI.2.
 :::
@@ -431,7 +431,7 @@ Nachlesen können Sie das in der Vorlesung VI.2.
 **Frage 47.** Erklären Sie die wesentlichen Elemente eines neuronalen Netzwerkes
 
 ::: {.callout-note collapse="true" title="Antwort"}
-Siehe Vorlesung -- ein neuronales Netzwerk besteht aus Neuronen, die durch gewichtete Links verbunden sind. Die Eingangsneuronen eines neuronalen Netzwerkes sind unsere erklärenden Variablen. Die inneren Neuronen summieren die eingehenden gewichteten Werte der vorherigen Neuronen auf, mit denen sie verbunden sind und werden dann ab einem bestimmten Wert (Aktivierungsfunktion!) selbst aktiviert. Die Verbindungen (Gewichte) zwischen den Neuronen werden solange geändert (trainiert) bis das Netzwerk die gewünschte Input-Output Beziehung darstellt.
+Siehe Vorlesung -- ein neuronales Netzwerk besteht aus Neuronen, die durch gewichtete Links verbunden sind. Die Eingangsneuronen eines neuronalen Netzwerkes sind unsere erklärenden Variablen. Die Neuronen in den versteckten Schichten bilden eine gewichtete Summe der Werte der vorherigen Schicht plus eine Konstante und geben sie durch eine nichtlineare Aktivierungsfunktion (z.B. Sigmoid, ReLU) weiter; die Ausgabeschicht liefert die Vorhersage. Die Gewichte werden trainiert, indem man eine Verlustfunktion (Vorhersagefehler) mit Gradientenabstieg minimiert.
 
 Nachlesen können Sie das in der Vorlesung VI.2.
 :::
@@ -489,7 +489,7 @@ Nachlesen können Sie das in der Vorlesung VI.2.
 **Frage 54.** Erklären Sie die 3 grundlegenden kausalen Beziehungen, die im Zusammenspiel mit einer primären Korrelation (y \~ x) und einer zusätzlichen Variable z entstehen können.
 
 ::: {.callout-note collapse="true" title="Antwort"}
-Störfaktor (engl. confounder), Mediator, Collider.
+Störfaktor (engl. confounder): z beeinflusst x und y; ohne z im Modell ist der Effekt von x verzerrt, z muss also ins Modell. Mediator: z liegt auf dem Weg x → z → y; man nimmt ihn nur auf, wenn man den direkten Effekt von x will. Collider: z wird von x und y beeinflusst; er darf nicht ins Modell (auch nicht über die Auswahl der Daten), weil er sonst eine Scheinkorrelation erzeugt.
 
 Nachlesen können Sie das in der Vorlesung V.1.
 :::
@@ -502,7 +502,7 @@ Weil offensichtliche Störfaktoren nicht bedacht wurden (welche klären wir mit 
 Nachlesen können Sie das in der Vorlesung V.1.
 :::
 
-**Frage 56.** Nennen Sie mindestens 2 offensichtliche Störfaktoren, um einen Zusammenhang zwischen Goldschmuck und Lebenserwartung in einer zufällig ausgewählten Stichprobe von Personen nachzuweisen. Geben Sie jeweils eine Erklärung, warum diese Faktoren Störfaktoren sind (Korrelation mit erkl. und abh. Variable).
+**Frage 56.** Nennen Sie mindestens 2 offensichtliche Störfaktoren, die in einer zufällig ausgewählten Stichprobe von Personen einen Zusammenhang zwischen Goldschmuck und Lebenserwartung vortäuschen könnten. Geben Sie jeweils eine Erklärung, warum diese Faktoren Störfaktoren sind (Korrelation mit erkl. und abh. Variable).
 
 ::: {.callout-note collapse="true" title="Antwort"}
 Geschlecht (Frauen leben länger und Frauen tragen mehr Schmuck), Vermögen (vermögende Personen haben mehr Goldschmuck, und typischerweise auch bessere Gesundheit)
@@ -521,7 +521,7 @@ Nachlesen können Sie das in der Vorlesung VII.1.
 **Frage 58.** Erklären Sie am Beispiel der oben genannten Studie das Konzept der externen Validität.
 
 ::: {.callout-note collapse="true" title="Antwort"}
-externe Validität = kann man die Studienergebnisse verallgemeinern? Externe Validität würde, z.B., die Frage bezeichnen, ob man die Ergebnisse der gegebenen Stichprobe auf die deutsche Bevölkerung oder Menschen im Allgemeinen (ganze Welt) verallgemeinern kann.
+externe Validität = kann man die Studienergebnisse verallgemeinern? Weil die Stichprobe zufällig aus der deutschen Bevölkerung gezogen wurde, ist die Übertragung auf Deutschland durch die Stichprobenziehung gedeckt. Externe Validität betrifft z.B. die Frage, ob sich die Ergebnisse auf andere Länder, Kulturen oder Zeiten übertragen lassen, in denen Goldschmuck eine andere soziale Bedeutung hat.
 
 Nachlesen können Sie das in der Vorlesung VII.1.
 :::
@@ -547,7 +547,7 @@ Nachlesen können Sie das in der Vorlesung VII.1.
 **Frage 61.** Was unterscheidet ein vollständig randomisiertes Design von einem randomisierten Blockdesign? Nennen Sie ein biologisches Beispiel.
 
 ::: {.callout-note collapse="true" title="Antwort"}
-Im Blockdesign fasst man ähnliche Versuchseinheiten zu Blöcken zusammen (z.B. Parzellen mit gleichem Boden). Innerhalb jedes Blocks wird jede Behandlung zufällig zugewiesen. Unterschiede zwischen den Blöcken stören dann den Vergleich nicht. Ausgewertet wird mit Block als Faktor. Beispiel: Düngerversuch auf einem Feld mit Bodengradient.
+Im vollständig randomisierten Design werden die Behandlungen ohne Einschränkung zufällig auf alle Versuchseinheiten verteilt. Im Blockdesign fasst man ähnliche Versuchseinheiten zu Blöcken zusammen (z.B. Parzellen mit gleichem Boden). In jedem Block kommt jede Behandlung einmal vor und wird zufällig auf die Einheiten verteilt. Unterschiede zwischen den Blöcken stören dann den Vergleich nicht. Ausgewertet wird mit Block als Faktor. Beispiel: Düngerversuch auf einem Feld mit Bodengradient.
 
 Nachlesen können Sie das in der Vorlesung VII.1.
 :::
@@ -571,7 +571,7 @@ Nachlesen können Sie das in der Vorlesung VII.1.
 **Frage 64.** Sie wollen prüfen, ob die Wirkung eines Pestizids von der Temperatur abhängt. Welche Behandlungen brauchen Sie?
 
 ::: {.callout-note collapse="true" title="Antwort"}
-Ein faktorielles Design: beide Faktoren auf hoch und tief, in allen Kombinationen, also 2 × 2 = 4 Behandlungen. Auswertung mit Interaktion: y \~ Pestizid \* Temperatur.
+Ein faktorielles Design: Pestizid mit und ohne, Temperatur hoch und tief, in allen Kombinationen, also 2 × 2 = 4 Behandlungen, jede mit mehreren Replikaten. Auswertung mit Interaktion: y \~ Pestizid \* Temperatur.
 
 Nachlesen können Sie das in der Vorlesung VII.1.
 :::

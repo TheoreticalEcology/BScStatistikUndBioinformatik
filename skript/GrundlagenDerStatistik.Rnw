@@ -423,33 +423,27 @@ Kennzahlen sind sehr nützlich, können aber auch in die Irre führen. Ein bekan
 
 Im Folgenden gehen wir wie in der Vorlesung vor: zuerst behandeln wir eine einzelne Variable, dann zwei Variablen, schließlich viele Variablen. Für jeden Fall gibt es passende Kennzahlen und passende Abbildungen, und beide sollte man zusammen verwenden.
 
+Als durchgehendes Beispiel für eine und zwei Variablen verwenden wir die Luftqualitätsdaten \texttt{airquality} aus New York.\marginnote{Datensatz \texttt{airquality}: tägliche Luftqualitätsmessungen in New York von Mai bis September 1973 (153 Tage): Ozon in ppb (parts per billion, Teile pro Milliarde), Sonneneinstrahlung in Langley, Wind in mph (Meilen pro Stunde; 10\,mph $\approx$ 16\,km/h), Temperatur in °F (Grad Fahrenheit; 68\,°F = 20\,°C). An 37 Tagen fehlt der Ozonwert (\texttt{NA}). In R enthalten.} Sie begleiten uns durch das ganze Skript bis zum maschinellen Lernen (Kapitel~\ref{ch: Prädiktive Statistik}). Für einige Beispiele, etwa für zwei kategoriale Variablen und für viele Variablen auf einmal, nehmen wir andere Datensätze.
+
 \section{Eine Variable}\label{sec: kennzahlen}
 
 \subsection{Metrische Variablen: Verteilung, Lage und Streuung}
 
-Die wichtigste Anwendung von Kennzahlen ist die Beschreibung der \emph{Verteilung} einer metrischen Variable, also der Frage, wie häufig welche Werte vorkommen. Als Beispiel stellen wir uns vor, wir hätten den jährlichen Durchmesserzuwachs von 2000 Bäumen gemessen (Abb.~\ref{fig: data distribution}). Die übliche Darstellung dafür ist das \textbf{Histogramm}\marginnote{Histogramm: Balken zählen die Beobachtungen in aufeinanderfolgenden Wertebereichen (Klassen).}: Man teilt den Wertebereich in gleich breite Klassen und zeichnet für jede Klasse einen Balken, dessen Höhe angibt, wie viele Beobachtungen hineinfallen. Oft skaliert man die Höhe so, dass die Fläche aller Balken zusammen 1 ergibt. Die Fläche eines Balkens ist dann der Anteil der Beobachtungen in dieser Klasse, und die y-Achse heißt \emph{Dichte}. Denkt man sich immer mehr Daten und immer schmalere Klassen, geht das Histogramm in eine glatte Kurve über, die \textbf{Dichte} $f(x)$\marginnote{Dichte $f(x)$: Grenzfall des Histogramms für sehr viele Daten. Flächen unter der Kurve sind Anteile.} der Verteilung (rot gestrichelte Linie in Abb.~\ref{fig: data distribution}). Die Fläche unter dieser Kurve zwischen zwei Werten ist der Anteil der Werte in diesem Bereich, die Gesamtfläche ist 1. In Kapitel~\ref{ch: inductive statistics} beschreiben wir mit solchen Dichten Wahrscheinlichkeitsverteilungen.
+Die wichtigste Anwendung von Kennzahlen ist die Beschreibung der \emph{Verteilung} einer metrischen Variable, also der Frage, wie häufig welche Werte vorkommen. Abb.~\ref{fig: data distribution} zeigt als Beispiel die Ozonwerte der \Sexpr{sum(!is.na(airquality$Ozone))} Tage, an denen Ozon gemessen wurde. Die übliche Darstellung dafür ist das \textbf{Histogramm}\marginnote{Histogramm: Balken zählen die Beobachtungen in aufeinanderfolgenden Wertebereichen (Klassen).}: Man teilt den Wertebereich in gleich breite Klassen und zeichnet für jede Klasse einen Balken, dessen Höhe angibt, wie viele Beobachtungen hineinfallen. Oft skaliert man die Höhe so, dass die Fläche aller Balken zusammen 1 ergibt. Die Fläche eines Balkens ist dann der Anteil der Beobachtungen in dieser Klasse, und die y-Achse heißt \emph{Dichte}. Denkt man sich immer mehr Daten und immer schmalere Klassen, geht das Histogramm in eine glatte Kurve über, die \textbf{Dichte} $f(x)$\marginnote{Dichte $f(x)$: Grenzfall des Histogramms für sehr viele Daten. Flächen unter der Kurve sind Anteile.} der Verteilung. Aus den Daten kann man sie nur schätzen, etwa mit einer geglätteten Version des Histogramms (rot gestrichelte Linie in Abb.~\ref{fig: data distribution}; in R \texttt{density()}). Die Fläche unter dieser Kurve zwischen zwei Werten ist der Anteil der Werte in diesem Bereich, die Gesamtfläche ist 1. In Kapitel~\ref{ch: inductive statistics} beschreiben wir mit solchen Dichten Wahrscheinlichkeitsverteilungen.
 
 \begin{figure}[htbp]
 \begin{center}
-<<echo=FALSE, fig.width=5, fig.height=3.5>>=
-set.seed(123)
-parameter = seq(0,9,len=500)
-
-mix <- rbinom(2000,1,0.5)
-samples = mix * rnorm(2000, mean = 4.5) + (1-mix)*rnorm(2000, mean = 1.5, sd=0.5)
-
-distr = (dnorm(parameter, mean = 4.5) + dnorm(parameter, mean = 1.5, sd=0.5)) /2
-
+<<ozon-hist, echo=FALSE, fig.width=5, fig.height=3.3>>=
+oz <- na.omit(airquality$Ozone)
 par(mar = c(4, 4, 1, 1), las = 1)
-plot(parameter,distr, type = "l", ylab = "Dichte", xlab = "Durchmesserzuwachs (mm/Jahr)", col = "tomato", lwd = 2, ylim = c(0,0.5), lty = 2)
-hist(samples, breaks = 40, add = T,freq = F, col = adjustcolor("steelblue", 0.5), border = "white")
-# polygon(parameter, distr, border=NA, col="darksalmon")
-
-MLEEstimate <- parameter[which.max(distr)]
-# abline(v=MLEEstimate, col = "red")
-#text(3.1,0.4, "Mode", col = "red", cex = 1.5)
+hist(oz, breaks = seq(0, 170, by = 10), freq = FALSE, col = adjustcolor("steelblue", 0.5),
+     border = "white", main = "", xlab = "Ozon (ppb)", ylab = "Dichte")
+lines(density(oz, from = 0), col = "tomato", lwd = 2, lty = 2)
+abline(v = median(oz), lwd = 2)
+abline(v = mean(oz), lwd = 2, lty = 3)
+legend("topright", c("Median", "Mittelwert"), lwd = 2, lty = c(1, 3), bty = "n", cex = 0.85)
 @
-\caption{Verteilung der beobachteten Durchmesserzuwächse von 2000 Bäumen (Histogramm, blaue Balken). Wir nehmen an (in diesem Fall wissen wir es), dass diese Werte aus einer wahren Verteilung stammen (mehr dazu im nächsten Kapitel), deren Dichte hier als rot gestrichelte Linie eingezeichnet ist. Mit mehr Daten würden sich die Balken dieser wahren Verteilung immer mehr annähern.}
+\caption{Verteilung der Ozonwerte an den \Sexpr{length(oz)} Tagen mit Messung (Datensatz airquality; Histogramm, blaue Balken). Die rot gestrichelte Linie ist eine geglättete Schätzung der Dichte. Die wahre Verteilung, aus der die Werte stammen, kennen wir nicht (mehr dazu im nächsten Kapitel); mit mehr Daten würden sich Histogramm und Schätzung ihr immer mehr annähern.}
 \label{fig: data distribution}
 \end{center}
 \end{figure}
@@ -458,21 +452,21 @@ MLEEstimate <- parameter[which.max(distr)]
 \begin{equation}
 \bar{x} = \frac{1}{n}\sum_{i=1}^n x_i
 \end{equation}
-Das Summenzeichen $\sum$ ist dabei nur eine Kurzschreibweise für „addiere alle Werte von $x_1$ bis $x_n$“. Andere Lagemaße sind der \emph{Median}, der Wert, der die Daten in eine untere und eine obere Hälfte teilt, und der \emph{Modalwert}, der häufigste Wert (das Maximum der Verteilung). Der Median ist robuster als der Mittelwert: Ein einzelner extrem großer Wert verschiebt den Mittelwert stark, den Median kaum.
+Das Summenzeichen $\sum$ ist dabei nur eine Kurzschreibweise für „addiere alle Werte von $x_1$ bis $x_n$“. Andere Lagemaße sind der \emph{Median}, der Wert, der die Daten in eine untere und eine obere Hälfte teilt, und der \emph{Modalwert}, der häufigste Wert (das Maximum der Verteilung). Der Median ist robuster als der Mittelwert: Ein einzelner extrem großer Wert verschiebt den Mittelwert stark, den Median kaum. Weil an einigen Tagen sehr hohe Ozonwerte auftreten, liegt der Mittelwert mit \Sexpr{round(mean(oz))}\,ppb deutlich über dem Median von \Sexpr{median(oz)}\,ppb (Abb.~\ref{fig: data distribution}).
 
 \paragraph{Streuung.} Ebenso wichtig ist, wie stark die Werte um ihre Mitte streuen. Das übliche Maß dafür ist die \emph{Varianz}\marginnote{Varianz: mittlere quadrierte Abweichung vom Mittelwert. Standardabweichung: Wurzel daraus.}, die mittlere quadrierte Abweichung der Werte vom Mittelwert. Aus einer Stichprobe berechnet man sie meist als
 \begin{equation}
 s^2 = \frac{1}{n-1}\sum_{i=1}^n (x_i - \bar{x})^2
 \end{equation}
-In Worten: Man berechnet für jeden Wert, wie weit er vom Mittelwert entfernt ist, quadriert diese Abstände (damit sich positive und negative Abweichungen nicht aufheben) und mittelt sie. Diese Größe heißt \emph{korrigierte Stichprobenvarianz}. Teilt man stattdessen durch $n$, erhält man die \emph{empirische Varianz}, also tatsächlich den Mittelwert der quadrierten Abweichungen. Dass man meist durch $n-1$ teilt, ist eine Korrektur: Weil der Mittelwert aus derselben Stichprobe berechnet wird, liegen die Daten im Schnitt etwas näher an diesem Stichprobenmittelwert als am wahren Mittelwert der Population (aller möglichen Beobachtungen, Abschnitt~\ref{sec: dgp}), und die Formel mit $1/n$ würde die Varianz deshalb systematisch um den Faktor $(n-1)/n$ unterschätzen. Bei großen Stichproben spielt der Unterschied kaum eine Rolle; die meisten Programme, auch \texttt{var()} in R, verwenden die korrigierte Formel. Weil die Varianz quadrierte Einheiten hat (z.B. mm$^2$), gibt man meist ihre Wurzel an, die \emph{Standardabweichung} $s = \sqrt{s^2}$ (genauer: die korrigierte Standardabweichung; in R \texttt{sd()}). Will man nur die vorliegenden Daten beschreiben, sind beide Formeln vertretbar; will man aus der Stichprobe auf die Population schließen, etwa beim Standardfehler (Abschnitt~\ref{sec: zgs}), nimmt man die korrigierte. Für die Varianz und Standardabweichung der Population (bzw.\ einer Wahrscheinlichkeitsverteilung) schreibt man griechisch $\sigma^2$ und $\sigma$; $s$ ist der Schätzwert für $\sigma$ aus der Stichprobe. Die Standardabweichung hat dieselbe Einheit wie die Daten und lässt sich als typischer Abstand der Werte vom Mittelwert lesen.
+In Worten: Man berechnet für jeden Wert, wie weit er vom Mittelwert entfernt ist, quadriert diese Abstände (damit sich positive und negative Abweichungen nicht aufheben) und mittelt sie. Diese Größe heißt \emph{korrigierte Stichprobenvarianz}. Teilt man stattdessen durch $n$, erhält man die \emph{empirische Varianz}, also tatsächlich den Mittelwert der quadrierten Abweichungen. Dass man meist durch $n-1$ teilt, ist eine Korrektur: Weil der Mittelwert aus derselben Stichprobe berechnet wird, liegen die Daten im Schnitt etwas näher an diesem Stichprobenmittelwert als am wahren Mittelwert der Population (aller möglichen Beobachtungen, Abschnitt~\ref{sec: dgp}), und die Formel mit $1/n$ würde die Varianz deshalb systematisch um den Faktor $(n-1)/n$ unterschätzen. Bei großen Stichproben spielt der Unterschied kaum eine Rolle; die meisten Programme, auch \texttt{var()} in R, verwenden die korrigierte Formel. Weil die Varianz quadrierte Einheiten hat (z.B. ppb$^2$), gibt man meist ihre Wurzel an, die \emph{Standardabweichung} $s = \sqrt{s^2}$ (genauer: die korrigierte Standardabweichung; in R \texttt{sd()}). Will man nur die vorliegenden Daten beschreiben, sind beide Formeln vertretbar; will man aus der Stichprobe auf die Population schließen, etwa beim Standardfehler (Abschnitt~\ref{sec: zgs}), nimmt man die korrigierte. Für die Varianz und Standardabweichung der Population (bzw.\ einer Wahrscheinlichkeitsverteilung) schreibt man griechisch $\sigma^2$ und $\sigma$; $s$ ist der Schätzwert für $\sigma$ aus der Stichprobe. Die Standardabweichung hat dieselbe Einheit wie die Daten und lässt sich als typischer Abstand der Werte vom Mittelwert lesen.
 
-\paragraph{Form der Verteilung.} Neben Lage und Streuung beschreibt man manchmal auch die Form einer Verteilung. Die \emph{Schiefe}\marginnote{Schiefe: Mittelwert der dritten Potenzen der Abweichungen vom Mittelwert, geteilt durch die dritte Potenz der Standardabweichung.} misst, wie unsymmetrisch sie ist. Man berechnet sie ähnlich wie die Varianz, nur mit der dritten statt der zweiten Potenz der Abweichungen vom Mittelwert, und teilt durch die dritte Potenz der Standardabweichung, damit das Ergebnis keine Einheit hat. Bei einer symmetrischen Verteilung heben sich positive und negative Abweichungen dabei auf, die Schiefe ist null. Eine Verteilung ist rechtsschief (positive Schiefe), wenn sie nach rechts weiter ausläuft als nach links, wie viele Größen, die nicht negativ werden können (Körpergewichte, Konzentrationen). Mit der vierten Potenz erhält man die \emph{Wölbung} oder Kurtosis; sie misst vor allem, wie häufig extreme Werte in den Enden der Verteilung vorkommen. Kennzahlen dieser Bauart heißen allgemein \emph{Momente}; Mittelwert und Varianz sind die ersten beiden.
+\paragraph{Form der Verteilung.} Neben Lage und Streuung beschreibt man manchmal auch die Form einer Verteilung. Die \emph{Schiefe}\marginnote{Schiefe: Mittelwert der dritten Potenzen der Abweichungen vom Mittelwert, geteilt durch die dritte Potenz der Standardabweichung.} misst, wie unsymmetrisch sie ist. Man berechnet sie ähnlich wie die Varianz, nur mit der dritten statt der zweiten Potenz der Abweichungen vom Mittelwert, und teilt durch die dritte Potenz der Standardabweichung, damit das Ergebnis keine Einheit hat. Bei einer symmetrischen Verteilung heben sich positive und negative Abweichungen dabei auf, die Schiefe ist null. Eine Verteilung ist rechtsschief (positive Schiefe), wenn sie nach rechts weiter ausläuft als nach links, wie viele Größen, die nicht negativ werden können (Körpergewichte, Konzentrationen wie die Ozonwerte in Abb.~\ref{fig: data distribution}). Mit der vierten Potenz erhält man die \emph{Wölbung} oder Kurtosis; sie misst vor allem, wie häufig extreme Werte in den Enden der Verteilung vorkommen. Kennzahlen dieser Bauart heißen allgemein \emph{Momente}; Mittelwert und Varianz sind die ersten beiden.
 
 \paragraph{Quantile.} Eine zweite wichtige Klasse von Kennzahlen sind die Quantile.\marginnote{$q$-Quantil: Wert, unter dem der Anteil $q$ der Daten liegt. Median = 0.5-Quantil.} Das $q$-Quantil ist der Wert, unter dem der Anteil $q$ der Daten liegt. Der Median ist also das 0.5-Quantil, und das 0.25- und das 0.75-Quantil heißen auch erstes und drittes Quartil. Zwischen den beiden Quartilen liegt die mittlere Hälfte der Daten. Eng verwandt mit den Quantilen ist die \emph{kumulative Verteilungsfunktion} $F(x)$. Sie gibt an, welcher Anteil der Verteilung (bzw. der Daten) unterhalb von $x$ liegt. Das $q$-Quantil ist also der Wert $x_q$, für den $F(x_q) = q$ ist, der Median zum Beispiel der Wert, für den $F(x) = 0.5$ ist.
 
 Eine kompakte Darstellung derselben Kennzahlen ist der \textbf{Boxplot} (Abb.~\ref{fig: boxplot}).\marginnote{Boxplot: Median, Quartile und Ausreißer auf einen Blick.} Die Box umfasst die mittlere Hälfte der Daten (vom ersten bis zum dritten Quartil\footnote{R verwendet hier die Hinges (Funktion \texttt{fivenum()}), die bei kleinen Stichproben leicht von den Quartilen aus \texttt{quantile()} abweichen können.}), der Strich in der Box ist der Median. Die Linien (\emph{Whisker}) reichen in der Voreinstellung von R bis zur am weitesten entfernten Beobachtung, die höchstens das 1.5-Fache des Abstands zwischen den Quartilen (Quartilsabstand) von der Box entfernt liegt. Beobachtungen jenseits davon werden als einzelne Punkte gezeichnet. Andere Programme verwenden teils andere Regeln, deshalb sollte man in der Bildunterschrift angeben, was die Whisker zeigen.
 
-<<boxplot-erklaert, echo=FALSE, fig.width=5.5, fig.height=2.8, fig.cap="Aufbau eines Boxplots am Beispiel der täglichen Ozonwerte in New York (Datensatz airquality). Die Box reicht vom ersten bis zum dritten Quartil und enthält die mittlere Hälfte der Daten, der Strich darin ist der Median. Die Whisker reichen bis zum extremsten Wert, der höchstens 1.5 Quartilsabstände von der Box entfernt liegt; Werte darüber hinaus werden als einzelne Punkte (Ausreißer) gezeigt.\\label{fig: boxplot}">>=
+<<boxplot-erklaert, echo=FALSE, fig.width=5.5, fig.height=2.8, fig.cap="Aufbau eines Boxplots am Beispiel der Ozonwerte aus Abb.~\\ref{fig: data distribution}. Die Box reicht vom ersten bis zum dritten Quartil und enthält die mittlere Hälfte der Daten, der Strich darin ist der Median. Die Whisker reichen bis zum extremsten Wert, der höchstens 1.5 Quartilsabstände von der Box entfernt liegt; Werte darüber hinaus werden als einzelne Punkte (Ausreißer) gezeigt.\\label{fig: boxplot}">>=
 oz <- na.omit(airquality$Ozone)
 b <- boxplot.stats(oz)$stats
 par(mar = c(4, 1, 0.5, 1))
@@ -485,16 +479,17 @@ segments(b, c(1.3, 1.22, 1.3, 1.22, 1.3), b, 1.08, col = "grey50")
 text(max(boxplot.stats(oz)$out), 0.8, "Ausreißer", cex = 0.85, col = "tomato")
 @
 
-Wie man in Abb.~\ref{fig: data distribution} sieht, kann ein Boxplot allerdings Wichtiges verbergen: Die Durchmesserzuwächse haben zwei Gipfel, im Boxplot sähe man davon nichts. Bei unbekannten Daten sollte man deshalb auch ein Histogramm anschauen.
+Abb.~\ref{fig: boxplot} zeigt dieselben Ozonwerte wie das Histogramm in Abb.~\ref{fig: data distribution}. Die Schiefe sieht man auch hier: Der Median liegt nahe am ersten Quartil, und nach rechts reichen Whisker und Ausreißer viel weiter als nach links. Weil ein Boxplot die Daten aber auf fünf Zahlen verdichtet, kann er Wichtiges verbergen; hätte eine Verteilung zum Beispiel zwei Gipfel, sähe man davon im Boxplot nichts. Bei unbekannten Daten sollte man deshalb auch ein Histogramm anschauen.
 
 \subsection{Kategoriale Variablen: Häufigkeiten}
 
-Für nominale und ordinale Variablen sind Mittelwert und Standardabweichung nicht sinnvoll. Ihre Verteilung beschreibt man mit einer \emph{Häufigkeitstabelle}, die einfach zählt, wie oft jede Kategorie vorkommt, zum Beispiel wie viele Pflanzen rot, gelb oder blau blühen. Die passende Abbildung ist das \textbf{Balkendiagramm} (Abb.~\ref{fig: balken}), in dem die Höhe jedes Balkens die Häufigkeit einer Kategorie zeigt. Balkendiagramme sollten immer bei 0 beginnen, denn die Fläche der Balken wird als Menge gelesen.
+Für nominale und ordinale Variablen sind Mittelwert und Standardabweichung nicht sinnvoll. Ihre Verteilung beschreibt man mit einer \emph{Häufigkeitstabelle}, die einfach zählt, wie oft jede Kategorie vorkommt, zum Beispiel wie viele Pflanzen rot, gelb oder blau blühen. Die passende Abbildung ist das \textbf{Balkendiagramm}, in dem die Höhe jedes Balkens die Häufigkeit einer Kategorie zeigt. In Abb.~\ref{fig: balken} ist die Kategorie der Monat, und gezählt wird, in welchem Monat die Tage mit hohen Ozonwerten lagen. Balkendiagramme sollten immer bei 0 beginnen, denn die Fläche der Balken wird als Menge gelesen.
 
-<<balken, echo=FALSE, fig.width=4.2, fig.height=3, out.width='0.65\\linewidth', fig.align='center', fig.cap="Balkendiagramm der Häufigkeiten einer kategorialen Variable: Blütenfarben von 124 Pflanzen einer Wiese (erfundene Zahlen).\\label{fig: balken}">>=
-farben <- c(weiß = 34, gelb = 51, rot = 12, blau = 19, violett = 8)   # erfundene Zahlen
+<<balken, echo=FALSE, fig.width=4.2, fig.height=3, out.width='0.65\\linewidth', fig.align='center', fig.cap="Balkendiagramm der Häufigkeiten einer kategorialen Variable: Monat der 31 Tage mit Ozonwerten über 60\\,ppb (Datensatz airquality). Hohe Werte gab es vor allem im Juli und August. Im Juni wurde Ozon allerdings nur an 9 Tagen gemessen.\\label{fig: balken}">>=
+hoch <- table(factor(airquality$Month[which(airquality$Ozone > 60)], levels = 5:9,
+                     labels = c("Mai", "Jun", "Jul", "Aug", "Sep")))
 par(mar = c(3, 4, 0.5, 0.5))
-barplot(farben, col = "steelblue", border = NA, las = 1, ylab = "Anzahl Pflanzen", cex.names = 0.85)
+barplot(hoch, col = "steelblue", border = NA, las = 1, ylab = "Tage über 60 ppb", cex.names = 0.85)
 @
 
 \section{Zwei Variablen}\label{sec: bivariat}
@@ -504,7 +499,7 @@ Meist interessiert uns nicht eine Variable allein, sondern wie zwei Variablen zu
 
 \subsection{Zwei metrische Variablen: Streudiagramm und Korrelation}
 
-Zwei metrische Variablen, die paarweise gemessen wurden, stellt man in einem \textbf{Streudiagramm} dar (Abb.~\ref{fig: streu-linie}a).\marginnote{Datensatz \texttt{airquality}: tägliche Luftqualitätsmessungen in New York von Mai bis September 1973 (153 Tage): Ozon in ppb (parts per billion, Teile pro Milliarde), Sonneneinstrahlung in Langley, Wind in mph (Meilen pro Stunde; 10\,mph $\approx$ 16\,km/h), Temperatur in °F (Grad Fahrenheit; 68\,°F = 20\,°C). In R enthalten.} Ist eine der beiden Variablen die Zeit oder eine andere Größe, deren Reihenfolge eine Bedeutung hat, verbindet man die Punkte zu einem \textbf{Liniendiagramm} (Abb.~\ref{fig: streu-linie}b). Die Linie zeigt dann den zeitlichen Verlauf. Bei voneinander unabhängigen Beobachtungen, wie verschiedenen Tagen in einem Streudiagramm, würde eine Linie dagegen eine Verbindung vortäuschen, die es nicht gibt.
+Zwei metrische Variablen, die paarweise gemessen wurden, stellt man in einem \textbf{Streudiagramm} dar (Abb.~\ref{fig: streu-linie}a). Ist eine der beiden Variablen die Zeit oder eine andere Größe, deren Reihenfolge eine Bedeutung hat, verbindet man die Punkte zu einem \textbf{Liniendiagramm} (Abb.~\ref{fig: streu-linie}b). Die Linie zeigt dann den zeitlichen Verlauf. Bei voneinander unabhängigen Beobachtungen, wie verschiedenen Tagen in einem Streudiagramm, würde eine Linie dagegen eine Verbindung vortäuschen, die es nicht gibt.
 
 <<streu-linie, echo=FALSE, fig.width=7, fig.height=3, fig.cap="Abbildungen für zwei metrische Variablen. a) Streudiagramm: Ozon gegen Temperatur an Sommertagen in New York (Datensatz airquality). Jeder Punkt ist ein Tag. b) Liniendiagramm: monatliche CO$_2$-Konzentration am Mauna Loa (Datensatz co2). Die Punkte sind verbunden, weil ihre zeitliche Reihenfolge eine Bedeutung hat.\\label{fig: streu-linie}">>=
 par(mfrow = c(1, 2), mar = c(4, 4.2, 2, 1), las = 1, font.main = 1, cex.main = 1)
@@ -631,25 +626,29 @@ x <- seq(-1, 1, length.out = n); zeichne(x, x^2 + rnorm(n, 0, 0.08), "d) U-förm
 
 \subsection{Eine metrische und eine kategoriale Variable}
 
-Hängt eine metrische Variable von einer kategorialen ab, etwa das Trockengewicht von Pflanzen von der Behandlung, vergleicht man die Verteilung der metrischen Variable zwischen den Gruppen. Als Kennzahlen dienen die Mittelwerte oder Mediane und die Streuung je Gruppe, als Abbildung Boxplots nebeneinander (Abb.~\ref{fig: box-gruppen}).\marginnote{Datensatz \texttt{PlantGrowth}: Trockengewicht von je 10 Pflanzen unter einer Kontrolle (\texttt{ctrl}) und zwei Behandlungen (\texttt{trt1}, \texttt{trt2}), aus \citet{Dobson-IntroductionStatisticalModelling-1983}. In R enthalten.\par\smallskip Notch: Kerbe um den Median; überlappen die Kerben zweier Gruppen nicht, ist das ein deutlicher Hinweis auf verschiedene Mediane.} Dafür gibt es einige nützliche Varianten. Ein \emph{Notch-Boxplot} zeigt um den Median eine Kerbe, die ungefähr seiner Unsicherheit entspricht: Überlappen sich die Kerben zweier Gruppen nicht, ist das ein deutlicher Hinweis darauf, dass sich die Mediane unterscheiden. Ein Boxplot verrät nicht, wie viele Werte hinter einer Box stecken; fünf Werte ergeben dasselbe Bild wie fünftausend. Man sollte deshalb immer die Zahl der Beobachtungen ($n$) dazuschreiben, zum Beispiel über jede Box (Abb.~\ref{fig: box-gruppen}a, b). Bei wenigen Daten sollte man außerdem die Einzelwerte zeigen, etwa als Punkte über dem Boxplot, denn bei zehn Werten pro Gruppe sind Quartile und Whisker selbst recht unsicher.
+Hängt eine metrische Variable von einer kategorialen ab, etwa die Ozonwerte vom Monat, vergleicht man die Verteilung der metrischen Variable zwischen den Gruppen. Als Kennzahlen dienen die Mittelwerte oder Mediane und die Streuung je Gruppe, als Abbildung Boxplots nebeneinander (Abb.~\ref{fig: box-gruppen}).\marginnote{Notch: Kerbe um den Median; überlappen die Kerben zweier Gruppen nicht, ist das ein deutlicher Hinweis auf verschiedene Mediane.} Dafür gibt es einige nützliche Varianten. Ein \emph{Notch-Boxplot} zeigt um den Median eine Kerbe, die ungefähr seiner Unsicherheit entspricht: Überlappen sich die Kerben zweier Gruppen nicht, ist das ein deutlicher Hinweis darauf, dass sich die Mediane unterscheiden. Ein Boxplot verrät nicht, wie viele Werte hinter einer Box stecken; fünf Werte ergeben dasselbe Bild wie fünftausend. Man sollte deshalb immer die Zahl der Beobachtungen ($n$) dazuschreiben, zum Beispiel über jede Box (Abb.~\ref{fig: box-gruppen}a, b). Bei wenigen Daten sollte man außerdem die Einzelwerte zeigen, etwa als Punkte über dem Boxplot, denn bei wenigen Werten, wie den 9 Messungen im Juni, sind Quartile und Whisker selbst recht unsicher. Im Juni ist die Kerbe sogar so breit, dass sie über die Box hinausragt; R zeichnet sie dann umgeklappt und gibt eine Warnung aus.
 
-<<box-gruppen, echo=FALSE, fig.width=5.6, fig.height=2.5, fig.cap="Eine metrische und eine kategoriale Variable: Trockengewicht von je 10 Pflanzen unter einer Kontrolle und zwei Behandlungen (Datensatz PlantGrowth), dargestellt als a) Boxplots, b) Boxplots mit Kerbe (Notch) um den Median und c) Boxplots mit den Einzelwerten. Über den Boxen in a) und b) steht die Zahl der Beobachtungen.\\label{fig: box-gruppen}">>=
+<<box-gruppen, echo=FALSE, fig.width=5.6, fig.height=2.5, fig.cap="Eine metrische und eine kategoriale Variable: Ozonwerte je Monat (Datensatz airquality), dargestellt als a) Boxplots, b) Boxplots mit Kerbe (Notch) um den Median und c) Boxplots mit den Einzelwerten. Über den Boxen in a) und b) steht die Zahl der Tage mit Messung ($n$).\\label{fig: box-gruppen}">>=
 par(mfrow = c(1, 3), mar = c(3, 4, 2, 0.5), las = 1, font.main = 1, cex = 0.85)
-nm <- c("ctrl", "trt1", "trt2")
-yl <- c(3.4, 6.9)
-nn <- paste0("n=", table(PlantGrowth$group))
+aqm <- na.omit(airquality[, c("Ozone", "Month")])
+aqm$Monat <- factor(aqm$Month, levels = 5:9, labels = c("Mai", "Jun", "Jul", "Aug", "Sep"))
+yl <- c(0, 185)
+nn <- table(aqm$Monat)
 bcol <- adjustcolor("steelblue", 0.4)
-boxplot(weight ~ group, data = PlantGrowth, col = bcol, names = nm, xlab = "",
-        ylab = "Trockengewicht", main = "a) Boxplot", ylim = yl)
-text(1:3, 6.8, nn, cex = 0.9)
-suppressWarnings(boxplot(weight ~ group, data = PlantGrowth, col = bcol, names = nm,
-        xlab = "", ylab = "", notch = TRUE, main = "b) mit Notch", ylim = yl))
-text(1:3, 6.8, nn, cex = 0.9)
-boxplot(weight ~ group, data = PlantGrowth, col = bcol, names = nm, xlab = "",
-        ylab = "", outline = FALSE, main = "c) Einzelwerte", ylim = yl)
+boxplot(Ozone ~ Monat, data = aqm, col = bcol, xlab = "", xaxt = "n",
+        ylab = "Ozon (ppb)", main = "a) Boxplot", ylim = yl, cex.axis = 0.85)
+axis(1, 1:5, levels(aqm$Monat), cex.axis = 0.7, gap.axis = 0)
+text(1:5, 183, nn, cex = 0.75)
+suppressWarnings(boxplot(Ozone ~ Monat, data = aqm, col = bcol, xlab = "", ylab = "",
+        xaxt = "n", notch = TRUE, main = "b) mit Notch", ylim = yl, cex.axis = 0.85))
+axis(1, 1:5, levels(aqm$Monat), cex.axis = 0.7, gap.axis = 0)
+text(1:5, 183, nn, cex = 0.75)
+boxplot(Ozone ~ Monat, data = aqm, col = bcol, xlab = "", ylab = "", xaxt = "n",
+        outline = FALSE, main = "c) Einzelwerte", ylim = yl, cex.axis = 0.85)
+axis(1, 1:5, levels(aqm$Monat), cex.axis = 0.7, gap.axis = 0)
 set.seed(2)
-points(jitter(as.integer(PlantGrowth$group), 0.6), PlantGrowth$weight, pch = 16,
-       col = adjustcolor("grey20", 0.7), cex = 0.8)
+points(jitter(as.integer(aqm$Monat), 0.6), aqm$Ozone, pch = 16,
+       col = adjustcolor("grey20", 0.6), cex = 0.6)
 @
 
 Ob die Unterschiede zwischen den Gruppen größer sind, als man durch Zufall erwarten würde, ist dann eine Frage der schließenden Statistik (Kapitel~\ref{ch: tests} und \ref{ch: regression}).
@@ -1288,6 +1287,21 @@ Ein kleiner p-Wert zeigt also an, dass die beobachteten oder extremere Daten unt
 
 Der p-Wert wird notorisch falsch interpretiert. Er ist \emph{nicht} die Wahrscheinlichkeit, dass die Nullhypothese wahr oder die Alternativhypothese falsch ist \citep[siehe][]{Cohen-earthisround-1994}. Der p-Wert ist eine Wahrscheinlichkeit für Daten unter der Annahme, dass $H_0$ gilt, und keine Wahrscheinlichkeit für $H_0$ selbst. Aussagen über die Wahrscheinlichkeit von Hypothesen erlaubt erst die Bayes'sche Statistik (Kapitel~\ref{ch: bayes}).
 
+Was ein p-Wert ist, sieht man auch, wenn man ein ganzes Experiment (jedes Mal mit neuen Daten) im Computer viele Male wiederholt und jedes Mal den p-Wert notiert (Abb.~\ref{fig: pverteilung}). Stimmt $H_0$, sind die p-Werte bei einem Test mit stetiger Teststatistik \textbf{gleichverteilt}\marginnote{Unter $H_0$ sind p-Werte (bei stetiger Teststatistik) gleichverteilt zwischen 0 und 1, unter $H_1$ häufen sie sich bei 0.} (engl. uniform) zwischen 0 und 1: Jeder Bereich gleicher Breite ist gleich wahrscheinlich, und deshalb liegen im Mittel 5\,\% der p-Werte bei höchstens 0.05. Das folgt direkt aus der Definition des p-Werts. Gibt es dagegen einen Effekt, häufen sich die p-Werte nahe 0. Ein einzelner p-Wert ist also selbst eine Zufallsgröße, die von Wiederholung zu Wiederholung desselben Experiments stark schwankt, auch wenn es einen echten Effekt gibt.
+
+<<k4-pverteilung, echo=FALSE, fig.width=7, fig.height=3, fig.cap="Verteilung der p-Werte aus 10\\,000 simulierten Experimenten mit zwei Gruppen zu je 10 Pflanzen, ausgewertet mit einem t-Test (den wir im nächsten Abschnitt kennenlernen). Links ohne Effekt ($H_0$ wahr): Die p-Werte sind gleichverteilt, der rote Balken ($p \\leq 0.05$) enthält etwa 5\\,\\% der Experimente. Rechts mit einem Unterschied von einer Standardabweichung: Die p-Werte häufen sich bei 0, der blaue Balken enthält die signifikanten Experimente. Was die Balken für die Fehlerraten bedeuten, zeigt Abschnitt~\\ref{sec: fehlerarten}. Die y-Achsen haben unterschiedliche Skalen.\\label{fig: pverteilung}">>=
+set.seed(2)
+p_sim <- function(effekt) replicate(10000, t.test(rnorm(10, effekt), rnorm(10))$p.value)
+p0 <- p_sim(0); p1 <- p_sim(1)
+par(mfrow = c(1, 2), mar = c(4, 4.5, 2, 0.5), las = 1)
+for (k in 1:2) {
+  p <- list(p0, p1)[[k]]; farbe <- c("tomato", "steelblue")[k]
+  h <- hist(p, breaks = seq(0, 1, 0.05), plot = FALSE)
+  plot(h, col = c(farbe, rep(adjustcolor(farbe, 0.3), 19)), border = "white",
+       main = c("ohne Effekt", "mit Effekt")[k], xlab = "p-Wert", ylab = "Häufigkeit")
+}
+@
+
 \section{t-Test}\label{sec: ttest}
 
 Der t-Test ist der Klassiker unter den Tests und das parametrische Gegenstück zum Permutationstest aus dem letzten Abschnitt: Statt die Verteilung der Teststatistik unter $H_0$ durch Umsortieren zu erzeugen, kennt man sie hier aus der Theorie. Er prüft, ob sich die Mittelwerte zweier Gruppen unterscheiden, oder, im Fall einer einzigen Stichprobe, ob ihr Mittelwert von einem vorgegebenen Wert abweicht. Die Nullhypothese lautet, dass die Mittelwerte der Populationen (die Erwartungswerte) gleich sind bzw. dass der Erwartungswert gleich dem vorgegebenen Wert ist (in R standardmäßig 0). Die Annahmen sind, dass die Beobachtungen unabhängig voneinander und in den Gruppen näherungsweise normalverteilt sind (beim klassischen t-Test zusätzlich mit gleicher Varianz). Wegen des zentralen Grenzwertsatzes (Abschnitt~\ref{sec: zgs}) ist der Test bei nicht zu kleinen Stichproben aber recht robust gegen Abweichungen davon.
@@ -1349,7 +1363,7 @@ Für die Darstellung der Ergebnisse empfiehlt es sich, nicht nur den p-Wert anzu
 
 \section{Fehlerarten und Teststärke}\label{sec: fehlerarten}
 
-Warum die Regel $p \leq \alpha$ sinnvoll ist, sieht man, wenn man sich überlegt, was bei ihrer Anwendung passiert. Zuerst: Wie oft wird ein Ergebnis signifikant, wenn $H_0$ wahr ist? Ein genauer Blick auf die Definition zeigt: in einem Anteil $\alpha$ aller Fälle, denn genau so ist der p-Wert konstruiert. Ein solches falsch positives Ergebnis nennt man Typ-I-Fehler.\marginnote{Typ-I-Fehler (falsch positiv): $H_0$ stimmt, wird aber abgelehnt. Rate = $\alpha$.} \textbf{Die Typ-I-Fehlerrate ist also $\alpha$ (bei diskreten Tests höchstens $\alpha$)}. 
+Warum die Regel $p \leq \alpha$ sinnvoll ist, sieht man, wenn man sich überlegt, was bei ihrer Anwendung passiert. Zuerst: Wie oft wird ein Ergebnis signifikant, wenn $H_0$ wahr ist? Ein genauer Blick auf die Definition zeigt: in einem Anteil $\alpha$ aller Fälle, denn so ist der p-Wert definiert (Abb.~\ref{fig: pverteilung}, links). Ein solches falsch positives Ergebnis nennt man Typ-I-Fehler.\marginnote{Typ-I-Fehler (falsch positiv): $H_0$ stimmt, wird aber abgelehnt. Rate = $\alpha$.} \textbf{Die Typ-I-Fehlerrate ist also $\alpha$ (bei diskreten Tests höchstens $\alpha$)}. 
 
 Die andere Möglichkeit, einen falschen Schluss zu ziehen, ist, dass der Test nicht signifikant wird, obwohl $H_0$ falsch ist. Das nennt man ein falsch negatives Ergebnis oder Typ-II-Fehler, seine Rate bezeichnet man mit $\beta$. Die Gegenwahrscheinlichkeit $1-\beta$, also die Wahrscheinlichkeit, ein signifikantes Ergebnis zu erhalten, wenn $H_0$ nicht wahr ist, nennt man die Teststärke (engl. power).\marginnote{Typ-II-Fehler (falsch negativ): $H_0$ ist falsch, wird aber nicht abgelehnt. Teststärke = $1-\beta$.} Die Typ-II-Fehlerrate ist im Allgemeinen nicht bekannt, kann aber berechnet werden, wenn man den datengenerierenden Prozess, die Stichprobengröße und $\alpha$ kennt. Sie nimmt ab, die Teststärke steigt also, mit größerer Effektstärke, mehr Daten, größerem $\alpha$ und weniger Streuung (Rauschen). Einen Überblick über die beiden Fehler gibt Abb.~\ref{fig: Error Types}. In der Medizin, etwa bei diagnostischen Tests, heißt die Rate richtig positiver Ergebnisse $1-\beta$ auch Sensitivität (engl. sensitivity) und die Rate richtig negativer Ergebnisse $1-\alpha$ Spezifität (engl. specificity).
 
@@ -1379,22 +1393,8 @@ Die andere Möglichkeit, einen falschen Schluss zu ziehen, ist, dass der Test ni
 
 Aus dem Typ-II-Fehler folgt eine wichtige Regel für die Interpretation: Ein nicht signifikantes Ergebnis ist kein Beleg dafür, dass es keinen Effekt gibt. Es bedeutet nur, dass die Daten mit $H_0$ vereinbar sind. Bei geringer Teststärke, etwa bei kleinen Stichproben, wird auch ein vorhandener Effekt oft nicht signifikant. Korrekt formuliert man deshalb „es wurde kein signifikanter Unterschied gefunden“ und nicht „es gibt keinen Unterschied“.
 
-Beide Fehlerraten sieht man direkt, wenn man ein Experiment im Computer viele Male wiederholt und jedes Mal den p-Wert notiert (Abb.~\ref{fig: pverteilung}). Stimmt $H_0$, sind die p-Werte bei einem Test mit stetiger Teststatistik wie dem t-Test \textbf{gleichverteilt}\marginnote{Unter $H_0$ sind p-Werte (bei stetiger Teststatistik) gleichverteilt zwischen 0 und 1, unter $H_1$ häufen sie sich bei 0.} (engl. uniform) zwischen 0 und 1: Jeder Bereich gleicher Breite ist gleich wahrscheinlich, und deshalb liegen im Mittel 5\,\% der p-Werte bei höchstens 0.05. Das ist die Typ-I-Fehlerrate $\alpha$. Gibt es dagegen einen Effekt, häufen sich die p-Werte nahe 0, und der Anteil mit $p \leq 0.05$ ist die Teststärke.
+Beide Fehlerraten kann man in der Simulation aus Abschnitt~\ref{sec: nullhypothese} (10\,000 Experimente mit je 10 Pflanzen pro Gruppe) direkt ablesen (Abb.~\ref{fig: pverteilung}). Ohne Effekt ist der rote Balken die Typ-I-Fehlerrate: \Sexpr{round(100 * mean(p0 <= 0.05), 1)}\,\% der Experimente sind signifikant. Mit Effekt ist der blaue Balken die Teststärke (\Sexpr{round(100 * mean(p1 <= 0.05))}\,\%), und die hellen Balken sind die Typ-II-Fehler. Die Teststärke beträgt hier also nur gut die Hälfte: Fast jedes zweite Experiment würde den vorhandenen Effekt übersehen.
 
-<<k4-pverteilung, echo=FALSE, fig.width=7, fig.height=3, fig.cap="Verteilung der p-Werte aus 10\\,000 simulierten Experimenten mit zwei Gruppen zu je 10 Pflanzen, ausgewertet mit einem t-Test. Links ohne Effekt ($H_0$ wahr): Die p-Werte sind gleichverteilt, der rote Balken ($p \\leq 0.05$) enthält etwa 5\\,\\% der Experimente, die Typ-I-Fehler. Rechts mit einem Unterschied von einer Standardabweichung: Die p-Werte häufen sich bei 0, der blaue Balken ist die Teststärke, die hellen Balken sind die Typ-II-Fehler. Die y-Achsen haben unterschiedliche Skalen.\\label{fig: pverteilung}">>=
-set.seed(2)
-p_sim <- function(effekt) replicate(10000, t.test(rnorm(10, effekt), rnorm(10))$p.value)
-p0 <- p_sim(0); p1 <- p_sim(1)
-par(mfrow = c(1, 2), mar = c(4, 4.5, 2, 0.5), las = 1)
-for (k in 1:2) {
-  p <- list(p0, p1)[[k]]; farbe <- c("tomato", "steelblue")[k]
-  h <- hist(p, breaks = seq(0, 1, 0.05), plot = FALSE)
-  plot(h, col = c(farbe, rep(adjustcolor(farbe, 0.3), 19)), border = "white",
-       main = c("ohne Effekt", "mit Effekt")[k], xlab = "p-Wert", ylab = "Häufigkeit")
-}
-@
-
-In dieser Simulation sind ohne Effekt \Sexpr{round(100 * mean(p0 <= 0.05), 1)}\,\% der Experimente signifikant, mit Effekt \Sexpr{round(100 * mean(p1 <= 0.05))}\,\%. Die Teststärke beträgt hier also nur gut die Hälfte: Fast jedes zweite Experiment würde den vorhandenen Effekt übersehen. Auch bei einem echten Effekt schwanken p-Werte stark zwischen Wiederholungen desselben Experiments.
 
 \section{False Discovery Rate}\label{sec: fdr}
 
@@ -1507,7 +1507,7 @@ w <- wilcox.test(weight ~ group, exact = FALSE,
 w$p.value
 @
 
-Der Rangtest vergleicht hier die Kontrolle mit Behandlung 1 der PlantGrowth-Daten (Trockengewicht von Pflanzen unter einer Kontrolle und zwei Behandlungen, Abschnitt~\ref{sec: bivariat}) und findet keinen signifikanten Unterschied ($p = \Sexpr{round(w$p.value, 2)}$).
+Der Rangtest vergleicht hier die Kontrolle mit Behandlung 1 der PlantGrowth-Daten\marginnote{Datensatz \texttt{PlantGrowth}: Trockengewicht von je 10 Pflanzen unter einer Kontrolle (\texttt{ctrl}) und zwei Behandlungen (\texttt{trt1}, \texttt{trt2}), aus \citet{Dobson-IntroductionStatisticalModelling-1983}. In R enthalten.} und findet keinen signifikanten Unterschied ($p = \Sexpr{round(w$p.value, 2)}$).
 
 \section{Einseitige und zweiseitige Tests}\label{sec: einseitig}
 
@@ -2106,15 +2106,21 @@ diagplot <- function(m, welche, main = NULL) {
          main = if (is.null(main)) "Streuung gegen Vorhersage" else main)
     lines(lowess(f, y), col = "tomato", lwd = 2)
   } else {
-    cd <- cooks.distance(m)
-    plot(cd, type = "h", col = "steelblue", lwd = 1.5, xlab = "Beobachtung",
-         ylab = "Cook-Distanz", ylim = c(0, max(0.55, max(cd))), main = if (is.null(main)) "Einfluss einzelner Punkte" else main)
-    abline(h = 0.5, lty = 2, col = "tomato")
+    # wie plot(fit, which = 5): Residuen gegen Hebel, Cook-Distanz 0.5 und 1 als Linien
+    h <- hatvalues(m); k <- length(coef(m))
+    plot(h, rs, pch = 16, col = pc, xlim = c(0, max(h) * 1.1), xlab = "Hebel (Leverage)",
+         ylab = "Standardisierte Residuen", main = if (is.null(main)) "Residuen gegen Hebel" else main)
+    abline(h = 0, lty = 2, col = "grey50"); lines(lowess(h, rs), col = "tomato", lwd = 2)
+    hh <- seq(0.001, max(h) * 1.1, length.out = 200)
+    for (cd in c(0.5, 1)) {
+      rr <- sqrt(cd * k * (1 - hh) / hh)
+      lines(hh, rr, lty = 2, col = "grey30"); lines(hh, -rr, lty = 2, col = "grey30")
+    }
   }
 }
 @
 
-<<residuen-echt, echo=FALSE, fig.width=6.4, fig.height=5.6, fig.cap="Diagnoseplots für die Regression von Ozon auf Temperatur, mit denselben Inhalten wie \\texttt{plot(fit)} in R. Oben links die Residuen gegen die Vorhersage, oben rechts der Q-Q-Plot, unten links die Streuung der Residuen gegen die Vorhersage (in R: Scale-Location), unten rechts die Cook-Distanz als Maß für den Einfluss einzelner Punkte. Rote Linien: geglätteter Verlauf bzw. Bezugslinien.\\label{fig: residuen-echt}">>=
+<<residuen-echt, echo=FALSE, fig.width=6.4, fig.height=5.6, fig.cap="Diagnoseplots für die Regression von Ozon auf Temperatur, mit denselben Inhalten wie \\texttt{plot(fit)} in R. Oben links die Residuen gegen die Vorhersage, oben rechts der Q-Q-Plot, unten links die Streuung der Residuen gegen die Vorhersage (in R: Scale-Location), unten rechts die standardisierten Residuen gegen den Hebel (in R: Residuals vs Leverage). Rote Linien: geglätteter Verlauf bzw. Bezugslinien. Die gestrichelte Kurve oben rechts in diesem Feld markiert eine Cook-Distanz von 0.5 (die Kurve für 1 liegt außerhalb des Bildes). Kein Punkt erreicht sie, keiner hat also einen großen Einfluss (größte Cook-Distanz 0.12).\\label{fig: residuen-echt}">>=
 fit <- lm(Ozone ~ Temp, data = airquality)
 par(mfrow = c(2, 2), mar = c(4.2, 4.5, 2, 1), las = 1, cex.main = 1, font.main = 1, cex = 0.95)
 for (i in 1:4) diagplot(fit, i)
@@ -2125,7 +2131,7 @@ Die ersten drei Plots prüfen jeweils eine Annahme, der vierte sucht nach einzel
 \item \textbf{Residuen gegen Vorhersage} (in R \emph{Residuals vs Fitted}): Ist die Form des Zusammenhangs richtig? Die Punkte sollten eine strukturlose Wolke um die Null bilden. Ein Bogen heißt, dass man die falsche Funktion angepasst hat, etwa eine Gerade, wo der Zusammenhang gekrümmt ist.
 \item \textbf{Q-Q-Plot}\marginnote{Q-Q-Plot: sortierte Residuen gegen die Werte, die man bei einer Normalverteilung erwarten würde. Normalverteilt = Punkte auf der Geraden.}: Sind die Residuen normalverteilt? Dazu sortiert man die standardisierten Residuen (Residuen geteilt durch ihre geschätzte Standardabweichung) der Größe nach und trägt sie gegen die Werte auf, die man bei einer Normalverteilung erwarten würde, also gegen deren Quantile. Sind die Residuen normalverteilt, liegen die Punkte ungefähr auf der Geraden. Bei schiefen Residuen bilden sie einen Bogen, bei zu vielen extremen Werten biegen sie an den Enden weg.
 \item \textbf{Streuung gegen Vorhersage} (in R \emph{Scale-Location}): Ist die Varianz überall gleich? Die Punkte sollten ohne Trend um eine waagerechte Linie streuen. Steigt die Linie an, nimmt die Streuung mit der Vorhersage zu (\textbf{Heteroskedastizität}, engl. heteroscedasticity; Varianzinhomogenität).
-\item \textbf{Einfluss einzelner Punkte}: Gibt es einzelne Punkte mit großem Einfluss auf die Schätzung? Ein Maß dafür ist die \emph{Cook-Distanz}: Sie gibt an, wie stark sich die Vorhersagen ändern, wenn man den Punkt weglässt. Punkte mit Werten über etwa 0.5 oder solche, die deutlich aus der Reihe fallen, sollte man sich genauer ansehen. (R zeigt in der Voreinstellung stattdessen \emph{Residuals vs Leverage} mit der Cook-Distanz als gestrichelten Linien; die Aussage ist dieselbe. Der \emph{Hebel} (engl. leverage) misst, wie weit ein Punkt in $x$-Richtung von den übrigen entfernt liegt; großer Einfluss entsteht bei großem Hebel und großem Residuum.)
+\item \textbf{Residuen gegen Hebel} (in R \emph{Residuals vs Leverage}): Gibt es einzelne Punkte mit großem Einfluss auf die Schätzung? Der \emph{Hebel} (engl. leverage) misst, wie weit ein Punkt in $x$-Richtung von den übrigen entfernt liegt. Großen Einfluss hat ein Punkt, wenn er einen großen Hebel und zugleich ein großes Residuum hat. Das fasst die \emph{Cook-Distanz} zusammen: Sie gibt an, wie stark sich die Vorhersagen ändern, wenn man den Punkt weglässt. R zeichnet Linien gleicher Cook-Distanz (0.5 und 1) gestrichelt ein; Punkte jenseits davon oder solche, die deutlich aus der Reihe fallen, sollte man sich genauer ansehen.
 \end{itemize}
 Die Unabhängigkeit der Beobachtungen prüft keiner dieser Plots. Sie folgt vor allem aus der Art, wie die Daten erhoben wurden (Abschnitt~\ref{sec: replikation}); bei Messungen in zeitlicher oder räumlicher Folge kann man zusätzlich die Residuen gegen Zeit oder Ort auftragen.
 
@@ -3961,45 +3967,46 @@ Wie verteilt man die Behandlungen nun auf ein Feld oder ein Gewächshaus? Sie v�
 \fill[black!70] (12.65,0.15) rectangle (13.35,0.85); \node[font=\footnotesize,white] at (13,0.5) {B};
 \node[font=\small,align=center] at (10.5,-1.1) {b) vollständig\\randomisiert};
 \shade[left color=black!35,right color=black!3] (15,0) rectangle (21,4);
-\fill[black!70] (15.15,0.15) rectangle (15.85,0.85); \node[font=\footnotesize,white] at (15.5,0.5) {B};
-\fill[black!12] (15.15,1.15) rectangle (15.85,1.85); \node[font=\footnotesize] at (15.5,1.5) {K};
-\draw[very thick] (15,0) rectangle (16,2);
-\fill[black!12] (15.15,2.15) rectangle (15.85,2.85); \node[font=\footnotesize] at (15.5,2.5) {K};
-\fill[black!70] (15.15,3.15) rectangle (15.85,3.85); \node[font=\footnotesize,white] at (15.5,3.5) {B};
-\draw[very thick] (15,2) rectangle (16,4);
-\fill[black!70] (16.15,0.15) rectangle (16.85,0.85); \node[font=\footnotesize,white] at (16.5,0.5) {B};
-\fill[black!12] (16.15,1.15) rectangle (16.85,1.85); \node[font=\footnotesize] at (16.5,1.5) {K};
-\draw[very thick] (16,0) rectangle (17,2);
-\fill[black!12] (16.15,2.15) rectangle (16.85,2.85); \node[font=\footnotesize] at (16.5,2.5) {K};
-\fill[black!70] (16.15,3.15) rectangle (16.85,3.85); \node[font=\footnotesize,white] at (16.5,3.5) {B};
-\draw[very thick] (16,2) rectangle (17,4);
-\fill[black!12] (17.15,0.15) rectangle (17.85,0.85); \node[font=\footnotesize] at (17.5,0.5) {K};
-\fill[black!70] (17.15,1.15) rectangle (17.85,1.85); \node[font=\footnotesize,white] at (17.5,1.5) {B};
-\draw[very thick] (17,0) rectangle (18,2);
-\fill[black!12] (17.15,2.15) rectangle (17.85,2.85); \node[font=\footnotesize] at (17.5,2.5) {K};
-\fill[black!70] (17.15,3.15) rectangle (17.85,3.85); \node[font=\footnotesize,white] at (17.5,3.5) {B};
-\draw[very thick] (17,2) rectangle (18,4);
-\fill[black!70] (18.15,0.15) rectangle (18.85,0.85); \node[font=\footnotesize,white] at (18.5,0.5) {B};
-\fill[black!12] (18.15,1.15) rectangle (18.85,1.85); \node[font=\footnotesize] at (18.5,1.5) {K};
-\draw[very thick] (18,0) rectangle (19,2);
-\fill[black!12] (18.15,2.15) rectangle (18.85,2.85); \node[font=\footnotesize] at (18.5,2.5) {K};
-\fill[black!70] (18.15,3.15) rectangle (18.85,3.85); \node[font=\footnotesize,white] at (18.5,3.5) {B};
-\draw[very thick] (18,2) rectangle (19,4);
-\fill[black!12] (19.15,0.15) rectangle (19.85,0.85); \node[font=\footnotesize] at (19.5,0.5) {K};
-\fill[black!70] (19.15,1.15) rectangle (19.85,1.85); \node[font=\footnotesize,white] at (19.5,1.5) {B};
-\draw[very thick] (19,0) rectangle (20,2);
-\fill[black!12] (19.15,2.15) rectangle (19.85,2.85); \node[font=\footnotesize] at (19.5,2.5) {K};
-\fill[black!70] (19.15,3.15) rectangle (19.85,3.85); \node[font=\footnotesize,white] at (19.5,3.5) {B};
-\draw[very thick] (19,2) rectangle (20,4);
-\fill[black!12] (20.15,0.15) rectangle (20.85,0.85); \node[font=\footnotesize] at (20.5,0.5) {K};
-\fill[black!70] (20.15,1.15) rectangle (20.85,1.85); \node[font=\footnotesize,white] at (20.5,1.5) {B};
-\draw[very thick] (20,0) rectangle (21,2);
-\fill[black!70] (20.15,2.15) rectangle (20.85,2.85); \node[font=\footnotesize,white] at (20.5,2.5) {B};
-\fill[black!12] (20.15,3.15) rectangle (20.85,3.85); \node[font=\footnotesize] at (20.5,3.5) {K};
-\draw[very thick] (20,2) rectangle (21,4);
+% c) Blöcke: Behandlung und Kontrolle eines Blocks direkt aneinander, Blöcke mit Abstand
+\fill[black!70] (15.15,0.25) rectangle (15.85,1.05); \node[font=\footnotesize,white] at (15.5,0.65) {B};
+\fill[black!12] (15.15,1.05) rectangle (15.85,1.85); \node[font=\footnotesize] at (15.5,1.45) {K};
+\draw[very thick] (15.15,0.25) rectangle (15.85,1.85);
+\fill[black!12] (15.15,2.15) rectangle (15.85,2.95); \node[font=\footnotesize] at (15.5,2.55) {K};
+\fill[black!70] (15.15,2.95) rectangle (15.85,3.75); \node[font=\footnotesize,white] at (15.5,3.35) {B};
+\draw[very thick] (15.15,2.15) rectangle (15.85,3.75);
+\fill[black!12] (16.15,0.25) rectangle (16.85,1.05); \node[font=\footnotesize] at (16.5,0.65) {K};
+\fill[black!70] (16.15,1.05) rectangle (16.85,1.85); \node[font=\footnotesize,white] at (16.5,1.45) {B};
+\draw[very thick] (16.15,0.25) rectangle (16.85,1.85);
+\fill[black!70] (16.15,2.15) rectangle (16.85,2.95); \node[font=\footnotesize,white] at (16.5,2.55) {B};
+\fill[black!12] (16.15,2.95) rectangle (16.85,3.75); \node[font=\footnotesize] at (16.5,3.35) {K};
+\draw[very thick] (16.15,2.15) rectangle (16.85,3.75);
+\fill[black!70] (17.15,0.25) rectangle (17.85,1.05); \node[font=\footnotesize,white] at (17.5,0.65) {B};
+\fill[black!12] (17.15,1.05) rectangle (17.85,1.85); \node[font=\footnotesize] at (17.5,1.45) {K};
+\draw[very thick] (17.15,0.25) rectangle (17.85,1.85);
+\fill[black!70] (17.15,2.15) rectangle (17.85,2.95); \node[font=\footnotesize,white] at (17.5,2.55) {B};
+\fill[black!12] (17.15,2.95) rectangle (17.85,3.75); \node[font=\footnotesize] at (17.5,3.35) {K};
+\draw[very thick] (17.15,2.15) rectangle (17.85,3.75);
+\fill[black!70] (18.15,0.25) rectangle (18.85,1.05); \node[font=\footnotesize,white] at (18.5,0.65) {B};
+\fill[black!12] (18.15,1.05) rectangle (18.85,1.85); \node[font=\footnotesize] at (18.5,1.45) {K};
+\draw[very thick] (18.15,0.25) rectangle (18.85,1.85);
+\fill[black!12] (18.15,2.15) rectangle (18.85,2.95); \node[font=\footnotesize] at (18.5,2.55) {K};
+\fill[black!70] (18.15,2.95) rectangle (18.85,3.75); \node[font=\footnotesize,white] at (18.5,3.35) {B};
+\draw[very thick] (18.15,2.15) rectangle (18.85,3.75);
+\fill[black!12] (19.15,0.25) rectangle (19.85,1.05); \node[font=\footnotesize] at (19.5,0.65) {K};
+\fill[black!70] (19.15,1.05) rectangle (19.85,1.85); \node[font=\footnotesize,white] at (19.5,1.45) {B};
+\draw[very thick] (19.15,0.25) rectangle (19.85,1.85);
+\fill[black!70] (19.15,2.15) rectangle (19.85,2.95); \node[font=\footnotesize,white] at (19.5,2.55) {B};
+\fill[black!12] (19.15,2.95) rectangle (19.85,3.75); \node[font=\footnotesize] at (19.5,3.35) {K};
+\draw[very thick] (19.15,2.15) rectangle (19.85,3.75);
+\fill[black!12] (20.15,0.25) rectangle (20.85,1.05); \node[font=\footnotesize] at (20.5,0.65) {K};
+\fill[black!70] (20.15,1.05) rectangle (20.85,1.85); \node[font=\footnotesize,white] at (20.5,1.45) {B};
+\draw[very thick] (20.15,0.25) rectangle (20.85,1.85);
+\fill[black!12] (20.15,2.15) rectangle (20.85,2.95); \node[font=\footnotesize] at (20.5,2.55) {K};
+\fill[black!70] (20.15,2.95) rectangle (20.85,3.75); \node[font=\footnotesize,white] at (20.5,3.35) {B};
+\draw[very thick] (20.15,2.15) rectangle (20.85,3.75);
 \node[font=\small,align=center] at (18,-1.1) {c) randomisierte\\Blöcke};
 \end{tikzpicture}
-\caption{Drei Möglichkeiten, eine Behandlung (B, dunkel) und eine Kontrolle (K, hell) mit je zwölf Parzellen auf einem Feld anzuordnen, dessen Boden von links (fruchtbar, dunkel) nach rechts (karg, hell) schlechter wird. a) Bei systematischer Anordnung steht die Behandlung auf dem besseren Boden; ihr Effekt ist nicht vom Bodeneffekt zu trennen. b) Bei vollständiger Randomisierung ist das im Mittel ausgeschlossen; im Einzelfall können aber zufällig mehr Kontrollen auf einer Seite stehen. c) Im randomisierten Blockdesign bilden je zwei benachbarte Parzellen auf gleich gutem Boden einen Block (schwarzer Rahmen). Jeder Block enthält eine Behandlung und eine Kontrolle in zufälliger Anordnung. Der Block wird als Faktor ins Modell aufgenommen.}
+\caption{Drei Möglichkeiten, eine Behandlung (B, dunkel) und eine Kontrolle (K, hell) mit je zwölf Parzellen auf einem Feld anzuordnen, dessen Boden von links (fruchtbar, dunkel) nach rechts (karg, hell) schlechter wird. a) Bei systematischer Anordnung steht die Behandlung auf dem besseren Boden; ihr Effekt ist nicht vom Bodeneffekt zu trennen. b) Bei vollständiger Randomisierung ist das im Mittel ausgeschlossen; im Einzelfall können aber zufällig mehr Kontrollen auf einer Seite stehen. c) Im randomisierten Blockdesign bilden je zwei direkt benachbarte Parzellen auf gleich gutem Boden einen Block (schwarzer Rahmen; zur Verdeutlichung mit Abstand gezeichnet). Jeder Block enthält eine Behandlung und eine Kontrolle in zufälliger Anordnung. Der Block wird als Faktor ins Modell aufgenommen.}
 \label{fig: RandomizedBlockDesign}
 \end{center}
 \end{figure*}

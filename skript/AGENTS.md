@@ -9,7 +9,7 @@ Das Skript ist ein kurzes Lehrbuch, das die Vorlesung ideal begleitet. Es ist ke
 ## Leitlinien
 
 - **Einführung für Biologen:** Zielgruppe sind Studierende der Biologie ohne Vorkenntnisse in Statistik. Beispiele kommen möglichst aus Biologie und Ökologie und sind so gewählt, dass sie ohne Fachwissen aus anderen Gebieten verständlich sind.
-- **Verständnis vor Technik:** Im Mittelpunkt stehen die Ideen hinter den Methoden: Was ist der datengenerierende Prozess, was sagt ein p-Wert, warum braucht man Modellwahl, wann sind kausale Schlüsse möglich? Rezepte und Bedienungsanleitungen sind zweitrangig.
+- **Verständnis vor Technik:** Im Mittelpunkt stehen die Ideen hinter den Methoden: Was ist der datengenerierende Prozess, was sagt ein p-Wert, warum braucht man Modellselektion, wann sind kausale Schlüsse möglich? Rezepte und Bedienungsanleitungen sind zweitrangig.
 - **Geringe Mathematikanforderungen:** Formeln nur dort, wo sie das Verständnis unterstützen, und immer in Worten erklärt. Keine Herleitungen um ihrer selbst willen. Anschauliche Abbildungen sind oft besser als Formeln.
 - **Klarheit:** Kurze, klare Sätze, sauber definierte Begriffe, eine einheitliche Notation. Jedes Kapitel hat einen erkennbaren roten Faden und schließt an das vorherige an.
 - **Vollständigkeit:** Alle Konzepte, die in der Vorlesung behandelt und in der Klausur erwartet werden, sind im Skript erklärt. Es soll keine Lücken geben, die man nur mit den Folien schließen kann.
@@ -20,16 +20,21 @@ Das Skript ist ein kurzes Lehrbuch, das die Vorlesung ideal begleitet. Es ist ke
 ## Aufbau
 
 1. Einleitung
-2. Daten, Zufall und der datengenerierende Prozess
-3. Deskriptive Statistik und Visualisierung
-4. Statistische Modelle und schließende Statistik
-5. Hypothesentests in der Praxis
-6. Lineare Regression
-7. Multiple Regression
-8. Kausalität und Modellwahl
-9. Generalisierte lineare Modelle
-10. Maschinelles Lernen
-11. Versuchsplanung
-12. Schlussbetrachtung: statistisch denken
+2. Daten und deskriptive Statistik
+3. Datengenerierender Prozess und statistische Modelle
+4. Hypothesentests
+5. Maximum Likelihood und Konfidenzintervalle
+6. Bayes'sche Statistik
+7. Lineare Regression
+8. Multiple Regression
+9. Kausalität und Modellselektion
+10. Generalisierte lineare Modelle
+11. Maschinelles Lernen
+12. Versuchsplanung
+13. Schlussbetrachtung: statistisch denken
 
-Jedes Kapitel beginnt mit einer kurzen Einleitung, die an das vorherige Kapitel anschließt, und einem Überblick („Worum es in diesem Kapitel geht“). Es endet mit einer Zusammenfassung („Das Wichtigste in Kürze“) und Übungsfragen mit Lösungen.
+Die Reihenfolge ist bewusst gewählt: Erst werden Daten beschrieben, dann wird gefragt, woher der Zufall kommt (datengenerierender Prozess). Die Kapitel 4 bis 6 zeigen drei Wege, daraus Schlüsse zu ziehen (Tests, Maximum Likelihood, Bayes); danach folgen die Regressionsmodelle, Kausalität, maschinelles Lernen und Versuchsplanung.
+
+Jedes Kapitel beginnt mit einer kurzen Einleitung („Motivation:“), die an das vorherige Kapitel anschließt, und einem Überblickskasten („In diesem Kapitel geht es darum,“). Es endet mit einer Zusammenfassung („Das Wichtigste in Kürze“) und Übungsfragen; die Lösungen stehen in kleiner Schrift direkt unter den Fragen. Ausnahme ist die Schlussbetrachtung: Sie fasst das Skript zusammen und hat statt Überblickskasten, Zusammenfassung und Übungsfragen kapitelübergreifende Fallaufgaben.
+
+Mit ⋆ markierte Abschnitte und Übungsfragen sind Vertiefungen, die für das Übrige nicht nötig sind. Was klausurrelevant ist, legt allein die Vorlesung fest.

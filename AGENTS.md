@@ -7,7 +7,7 @@ Dieses Repository enthält das Begleitmaterial zur Statistikvorlesung im Modul �
 Die Studierenden sollen nach der Vorlesung
 
 - die Grundideen der Statistik verstehen: Daten entstehen aus einem datengenerierenden Prozess, der systematische Zusammenhänge und Zufall verbindet, und statistische Methoden sind Werkzeuge, um beides zu trennen;
-- die wichtigsten Verfahren der beschreibenden und schließenden Statistik kennen und anwenden können (Kennzahlen, Visualisierung, Hypothesentests, Regressionsmodelle, Modellwahl), dazu einen Einblick in das maschinelle Lernen erhalten;
+- die wichtigsten Verfahren der beschreibenden und schließenden Statistik kennen und anwenden können (Kennzahlen, Visualisierung, Hypothesentests, Regressionsmodelle, Modellselektion), dazu einen Einblick in das maschinelle Lernen erhalten;
 - Ergebnisse statistischer Analysen richtig interpretieren und kritisch beurteilen können (p-Werte, Konfidenzintervalle, Kausalität, multiples Testen);
 - einfache Studien und Experimente sinnvoll planen können;
 - einfache Analysen selbst in R durchführen können.

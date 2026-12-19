@@ -1324,6 +1324,23 @@ Die andere Möglichkeit, einen falschen Schluss zu ziehen, ist, dass der Test ni
 
 Aus dem Typ-II-Fehler folgt eine wichtige Regel für die Interpretation: Ein nicht signifikantes Ergebnis ist kein Beleg dafür, dass es keinen Effekt gibt. Es bedeutet nur, dass die Daten mit $H_0$ vereinbar sind. Bei geringer Teststärke, etwa bei kleinen Stichproben, wird auch ein vorhandener Effekt oft nicht signifikant. Korrekt formuliert man deshalb „es wurde kein signifikanter Unterschied gefunden“ und nicht „es gibt keinen Unterschied“.
 
+Beide Fehlerraten sieht man direkt, wenn man ein Experiment im Computer viele Male wiederholt und jedes Mal den p-Wert notiert (Abb.~\ref{fig: pverteilung}). Stimmt $H_0$, sind die p-Werte bei einem Test mit stetiger Teststatistik wie dem t-Test \textbf{gleichverteilt}\marginnote{Unter $H_0$ sind p-Werte (bei stetiger Teststatistik) gleichverteilt zwischen 0 und 1, unter $H_1$ häufen sie sich bei 0.} (engl. uniform) zwischen 0 und 1: Jeder Bereich gleicher Breite ist gleich wahrscheinlich, und deshalb liegen im Mittel 5\% der p-Werte bei höchstens 0.05. Das ist die Typ-I-Fehlerrate $\alpha$. Gibt es dagegen einen Effekt, häufen sich die p-Werte nahe 0, und der Anteil mit $p \leq 0.05$ ist die Teststärke.
+
+<<k4-pverteilung, echo=FALSE, fig.width=7, fig.height=3, fig.cap="Verteilung der p-Werte aus 10\\,000 simulierten Experimenten mit zwei Gruppen zu je 10 Pflanzen, ausgewertet mit einem t-Test. Links ohne Effekt ($H_0$ wahr): Die p-Werte sind gleichverteilt, der rote Balken ($p \\leq 0.05$) enthält etwa 5\\% der Experimente, die Typ-I-Fehler. Rechts mit einem Unterschied von einer Standardabweichung: Die p-Werte häufen sich bei 0, der blaue Balken ist die Teststärke, die hellen Balken sind die Typ-II-Fehler. Die y-Achsen haben unterschiedliche Skalen.\\label{fig: pverteilung}">>=
+set.seed(2)
+p_sim <- function(effekt) replicate(10000, t.test(rnorm(10, effekt), rnorm(10))$p.value)
+p0 <- p_sim(0); p1 <- p_sim(1)
+par(mfrow = c(1, 2), mar = c(4, 4.5, 2, 0.5), las = 1)
+for (k in 1:2) {
+  p <- list(p0, p1)[[k]]; farbe <- c("tomato", "steelblue")[k]
+  h <- hist(p, breaks = seq(0, 1, 0.05), plot = FALSE)
+  plot(h, col = c(farbe, rep(adjustcolor(farbe, 0.3), 19)), border = "white",
+       main = c("ohne Effekt", "mit Effekt")[k], xlab = "p-Wert", ylab = "Häufigkeit")
+}
+@
+
+In dieser Simulation sind ohne Effekt \Sexpr{round(100 * mean(p0 <= 0.05), 1)}\% der Experimente signifikant, mit Effekt \Sexpr{round(100 * mean(p1 <= 0.05))}\%. Die Teststärke beträgt hier also nur gut die Hälfte: Fast jedes zweite Experiment würde den vorhandenen Effekt übersehen. Auch bei einem echten Effekt schwanken p-Werte stark zwischen Wiederholungen desselben Experiments.
+
 \section{False Discovery Rate}\label{sec: fdr}
 
 Der kontrollierte Typ-I-Fehler garantiert nicht, dass ein signifikantes Ergebnis mit einer festen Wahrscheinlichkeit richtig ist. Die Typ-I-Fehlerrate beschreibt, wie oft ein Test signifikant wird, \emph{wenn} $H_0$ wahr ist. Wer ein signifikantes Ergebnis vor sich hat, möchte aber eigentlich das Umgekehrte wissen: Wie wahrscheinlich ist es, dass dieses Ergebnis falsch ist?

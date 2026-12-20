@@ -110,8 +110,8 @@ library(knitr)
 options(width = 64)
 opts_knit$set(tidy = T, fig=TRUE, fig.height = 4, fig.width=4, fig.align='center')
 render_listings()
-# Paneltitel einheitlich nicht fett
-knit_hooks$set(pars = function(before, options, envir) if (before) par(font.main = 1))
+# Paneltitel einheitlich nicht fett; Schrift Pagella (siehe unten)
+knit_hooks$set(pars = function(before, options, envir) if (before) par(font.main = 1, family = "Pagella"))
 opts_chunk$set(pars = TRUE)
 # Einheitliche Schriftgröße in R-Abbildungen: R-Punktgröße so wählen, dass die
 # Schrift nach dem Skalieren auf die Ausgabebreite etwa 9 pt groß ist
@@ -125,10 +125,16 @@ opts_hooks$set(fig.width = function(options) {
   options$dev.args$pointsize <- 9 * options$fig.width / bw
   options
 })
-# R-Abbildungen in derselben Schrift wie der Text (Palatino), falls Cairo verfügbar;
-# unter Windows heißt die Schrift "Palatino Linotype" (sonst stiller Rückfall auf Arial)
-if (capabilities("cairo")) opts_chunk$set(dev = "cairo_pdf", dev.args = list(
-  family = if (.Platform$OS.type == "windows") "Palatino Linotype" else "Palatino"))
+# R-Abbildungen in derselben Schriftfamilie wie der Text: die freie Palatino-Nachbildung
+# TeX Gyre Pagella aus der TeX-Installation, über showtext unabhängig vom Betriebssystem
+# (Systemschriften fehlen je nach Rechner, R fiel dann still auf Arial zurück)
+pagella <- vapply(c("regular", "bold", "italic", "bolditalic"), function(s)
+  suppressWarnings(system2("kpsewhich", paste0("texgyrepagella-", s, ".otf"), stdout = TRUE))[1], "")
+if (anyNA(pagella) || !all(file.exists(pagella)))
+  stop("TeX Gyre Pagella nicht gefunden (Teil von TeX Live/MiKTeX, Paket tex-gyre)")
+sysfonts::font_add("Pagella", regular = pagella[1], bold = pagella[2],
+                   italic = pagella[3], bolditalic = pagella[4])
+opts_chunk$set(dev = "pdf", fig.showtext = TRUE)
 # R-Ein-/Ausgabe ohne Abbildung nicht über einen Seitenumbruch trennen
 local({
   alt <- knit_hooks$get("chunk")

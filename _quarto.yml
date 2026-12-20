@@ -15,6 +15,8 @@ website:
         text: R-Code der Vorlesung
       - href: klausurvorbereitung/Klausurvorbereitung.qmd
         text: Klausurvorbereitung
+      - href: https://www.dropbox.com/scl/fi/ryl0drhywm89ybixc9jfs/GrundlagenDerStatistik.pdf?rlkey=wa7z90bzyojwym5hd0l2ywnpe&raw=1
+        text: Skript (PDF)
     tools:
       - icon: github
         href: https://github.com/TheoreticalEcology/BScStatistikUndBioinformatik

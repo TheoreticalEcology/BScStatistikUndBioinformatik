@@ -10,3 +10,5 @@ Begleitmaterial zur Statistikvorlesung (7 Wochen). Die Website wird mit Quarto a
 | `tutorat/` | Material aus dem Tutorat (derzeit nur Ablage, nicht Teil der Website) |
 | `archiv/vorlesungscode/` | R-Skripte der Vorlesung aus früheren Jahren (2018 bis 2025), nach Jahr sortiert |
 | `daten/` | Hilfsskripte |
+
+Lizenz: CC BY-NC-ND 4.0, siehe [LICENSE](LICENSE).

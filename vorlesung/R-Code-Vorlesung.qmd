@@ -226,8 +226,8 @@ head(titanic[, c("pclass", "sex", "age")])
 kreuz = table(titanic$sex, titanic$pclass)
 print(kreuz)
 
-barplot(kreuz)
-legend("topleft", legend = c("Male", "Female"), col = c("gray", "black"), pch = 15)
+barplot(kreuz, col = c("black", "gray"))
+legend("topleft", legend = rownames(kreuz), fill = c("black", "gray"))
 
 kreuz = table(titanic$pclass, titanic$sex)
 barplot(kreuz, beside = TRUE)
@@ -409,7 +409,7 @@ wilcox.test(titanic2$age[titanic2$sex == "female"],
             titanic2$age[titanic2$sex == "male"])
 ```
 
-Zum Vergleich der t-Test, den wir wegen des signifikanten Shapiro-Tests eigentlich nicht anwenden sollten (bei dieser Stichprobengröße ist er wegen des zentralen Grenzwertsatzes allerdings ziemlich robust, daher der ähnliche p-Wert: 0.041 vs. 0.042). R rechnet standardmäßig den Welch-Test (`var.equal = FALSE`, keine gleichen Varianzen). Die Ausgabe enthält die Gruppenmittelwerte und ein 95 %-Konfidenzintervall für die Differenz, das 0 knapp nicht einschließt (passt zum knappen p-Wert). Da `female` zuerst steht, ist die Differenz weiblich minus männlich, also negativ.
+Zum Vergleich der t-Test, den wir wegen des signifikanten Shapiro-Tests eigentlich nicht anwenden sollten (bei dieser Stichprobengröße ist er wegen des zentralen Grenzwertsatzes allerdings ziemlich robust, daher der ähnliche p-Wert: t-Test 0.041, Mann-Whitney U-Test 0.042). R rechnet standardmäßig den Welch-Test (`var.equal = FALSE`, keine gleichen Varianzen). Die Ausgabe enthält die Gruppenmittelwerte und ein 95 %-Konfidenzintervall für die Differenz, das 0 knapp nicht einschließt (passt zum knappen p-Wert). Da `female` zuerst steht, ist die Differenz weiblich minus männlich, also negativ.
 
 Textbaustein: "Der Altersunterschied zwischen Frauen und Männern war signifikant (Welch t-Test, p = 0.04; Differenz der Mittelwerte -1.9 Jahre, 95 %-CI -3.7 bis -0.08)."
 
@@ -778,7 +778,7 @@ anova(fit2, test = "Chisq")
 
 # Woche 7 - Planung von Experimenten {#woche-7}
 
-Die Vorlesung am Dienstag war konzeptionell (Validität, Versuchsdesign), dazu gibt es keinen R Code. Praktisch ist die Bestimmung der Stichprobengröße über eine Poweranalyse (wie in Woche 3), hier für das Düngerbeispiel: die Kontrolle wächst mit 4.2 t/ha, ein Düngereffekt von ca. 2 t/ha soll nachweisbar sein, die Standardabweichung zwischen Pflanzen beträgt ca. 1.5 t/ha. Wir lassen `n` weg und geben die gewünschte Power vor, R berechnet die Zahl der Replikate pro Gruppe (9.9, aufgerundet also 10).
+Die Vorlesung am Dienstag war konzeptionell (Validität, Versuchsdesign), dazu gibt es keinen R Code. Praktisch ist die Bestimmung der Stichprobengröße über eine Poweranalyse (wie in Woche 3), hier für das Düngerbeispiel: die Kontrolle wächst mit 4.2 t/ha (dieser Wert geht nicht in die Berechnung ein), ein Düngereffekt von ca. 2 t/ha soll nachweisbar sein, die Standardabweichung zwischen Pflanzen beträgt ca. 1.5 t/ha. Wir lassen `n` weg und geben die gewünschte Power vor, R berechnet die Zahl der Replikate pro Gruppe (9.9, aufgerundet also 10).
 
 ```{r w7-power-duenger}
 power.t.test(delta = 2, sd = 1.5, power = 0.8)

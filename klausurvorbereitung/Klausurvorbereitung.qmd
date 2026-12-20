@@ -84,7 +84,7 @@ Nachlesen können Sie das in der Vorlesung I.1.
 
 **Frage 6.** Ist die Pearson Korrelation der folgenden Daten negativ, positiv, oder Null?
 
-![](bilder/image1.png){width=60%}
+![](bilder/image1.png){width=60% fig-alt="Streudiagramm von etwa 500 Punkten, x-Werte von -3 bis 3, y-Werte von 0 bis 8; die Punkte bilden eine nach oben offene U-Form, symmetrisch um x = 0"}
 
 ::: {.callout-note collapse="true" title="Antwort"}
 Ungefähr null
@@ -241,7 +241,7 @@ Nachlesen können Sie das in der Vorlesung III.2.
 **Frage 25.** Warum werden bei einem Signifikanzniveau von 0.05 höchstens 5 % der Tests signifikant, bei denen H0 wahr ist (Typ-I-Fehlerrate)?
 
 ::: {.callout-note collapse="true" title="Antwort"}
-Der p-Wert ist die Wahrscheinlichkeit, einen gegebenen Wert (definiert durch die Teststatistik) oder extremer zu erhalten, wenn H0 wahr ist - diese Definition impliziert, dass die Wahrscheinlichkeit, einen p-Wert unter 5% zu bekommen, höchstens 5% ist, wenn H0 wahr ist (bei stetiger Teststatistik genau 5%, bei diskreten Tests etwas weniger) (wenn Ihnen das nicht einleuchtet, schauen sie nochmal auf die visuelle Erklärung des p-Wertes aus der Vorlesung).
+Der p-Wert ist die Wahrscheinlichkeit, einen gegebenen Wert (definiert durch die Teststatistik) oder extremer zu erhalten, wenn H0 wahr ist - diese Definition impliziert, dass die Wahrscheinlichkeit, einen p-Wert unter 5% zu bekommen, höchstens 5% ist, wenn H0 wahr ist (bei stetiger Teststatistik genau 5%, bei diskreten Tests etwas weniger) (wenn Ihnen das nicht einleuchtet, schauen Sie nochmal auf die visuelle Erklärung des p-Wertes aus der Vorlesung).
 
 Nachlesen können Sie das in der Vorlesung III.1.
 :::
@@ -280,7 +280,7 @@ Nachlesen können Sie das in der Vorlesung IV.1.
 
 **Frage 30.** Eine ANOVA liefert das nachfolgende Ergebnis. „weight" bezeichnet hierbei das Pflanzengewicht, und „group" ist die erklärende Variable (3 Gruppen). Die Frage an Sie: i) Welche Nullhypothese testet eine ANOVA ii) Ist das Ergebnis signifikant? iii) Wird die Nullhypothese abgelehnt? iv) wie würden Sie das Resultat in einer wissenschaftlichen Arbeit in einem Satz zusammenfassen?
 
-![](bilder/image2.png){width=60%}
+![](bilder/image2.png){width=60% fig-alt="R-Ausgabe von summary(aov(weight ~ group, data = PlantGrowth)): group Df 2, Sum Sq 3.766, Mean Sq 1.8832, F value 4.846, Pr(>F) 0.0159; Residuals Df 27, Sum Sq 10.492, Mean Sq 0.3886"}
 
 ::: {.callout-note collapse="true" title="Antwort"}
 i\) H0: Die Mittelwerte aller Gruppen sind gleich ii) ja iii) ja iv) Das Pflanzengewicht unterschied sich signifikant zwischen den Gruppen (ANOVA, F(2, 27) = 4.85, p = 0.016). Welche Gruppen sich unterscheiden, sagt die ANOVA allein nicht; dafür braucht man Post-hoc-Tests.
@@ -300,7 +300,7 @@ Nachlesen können Sie das in der Vorlesung IV.1.
 
 Die folgenden Fragen beziehen sich auf das nachfolgende Regressionsergebnis:
 
-![](bilder/image3.png){width=70%}
+![](bilder/image3.png){width=70% fig-alt="R-Ausgabe von summary(lm(roots ~ leaves + I(leaves^2), data = mercer.mangold.uniformity)): Schätzer (Standardfehler, p-Wert) Intercept -33.54052 (63.94141, 0.600), leaves 12.19976 (2.59622, 4.9e-06), I(leaves^2) -0.09561 (0.02623, 0.00034); Residual standard error 14.77 bei 197 Freiheitsgraden, R² 0.4793"}
 
 **Frage 32.** Welche Art von Kurve wird hier gefittet?
 
@@ -313,7 +313,7 @@ Nachlesen können Sie das in der Vorlesung IV.1.
 **Frage 33.** Was ist der beste Schätzer (MLE) für den hier gefitteten Zusammenhang? Schreiben Sie diesen als Funktionsgleichung auf.
 
 ::: {.callout-note collapse="true" title="Antwort"}
-roots = -33.54052 + 12.19976 \* leaves + -0.09561 \* leaves\^2
+$\text{roots} = -33.54052 + 12.19976 \cdot \text{leaves} - 0.09561 \cdot \text{leaves}^2$
 
 Nachlesen können Sie das in den Vorlesungen IV.1 und IV.2.
 :::
@@ -344,7 +344,7 @@ Nachlesen können Sie das in der Vorlesung IV.1.
 
 **Frage 37.** Wie sollten die Residuen bei der linearen Regression verteilt sein? Sieht die folgende Verteilung gut aus?
 
-![](bilder/image4.png){width=60%}
+![](bilder/image4.png){width=60% fig-alt="Histogramm von residuals(fit2), Werte von etwa -50 bis 40"}
 
 ::: {.callout-note collapse="true" title="Antwort"}
 Sie sollten normalverteilt sein, mit konstanter Varianz und unabhängig voneinander; prüfen kann man das am besten mit Diagnoseplots wie dem Q-Q-Plot. Die Verteilung sieht grob wie eine Normalverteilung aus (kleine Linksschiefe, aber ein paar Schwankungen sind natürlich immer da)

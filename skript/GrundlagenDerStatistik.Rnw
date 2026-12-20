@@ -249,6 +249,8 @@ Skript zur Vorlesung Statistik im Modul Statistik und Bioinformatik (BSc Biologi
 
 Fehler oder Verbesserungsvorschläge bitte über den \href{https://github.com/TheoreticalEcology/BScStatistikUndBioinformatik/issues}{Issue-Tracker} melden.
 
+\copyright\ 2014--2026 Florian Hartig
+
 Dieses Werk ist lizenziert unter einer \href{https://creativecommons.org/licenses/by-nc-nd/4.0/deed.de}{Creative Commons Namensnennung -- Nicht kommerziell -- Keine Bearbeitungen 4.0 International Lizenz}.
 \par}
 \end{fullwidth}

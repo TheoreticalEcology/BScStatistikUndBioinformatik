@@ -20,7 +20,7 @@
 %\usepackage{natbib} 
 
 \usepackage{mdframed}
-\mdfsetup{innertopmargin=8pt, innerbottommargin=8pt, innerleftmargin=10pt, innerrightmargin=10pt, skipabove=14pt, skipbelow=14pt, needspace=7\baselineskip, startinnercode={\setlength{\parindent}{0pt}\setlength{\parskip}{3pt}\emergencystretch=3em}}
+\mdfsetup{innertopmargin=8pt, innerbottommargin=8pt, innerleftmargin=10pt, innerrightmargin=10pt, skipabove=14pt, skipbelow=14pt, needspace=12\baselineskip, startinnercode={\setlength{\parindent}{0pt}\setlength{\parskip}{3pt}\emergencystretch=3em}}
 \usepackage{mdwlist}
 
 \usepackage[]{hyperref}
@@ -125,8 +125,10 @@ opts_hooks$set(fig.width = function(options) {
   options$dev.args$pointsize <- 9 * options$fig.width / bw
   options
 })
-# R-Abbildungen in derselben Schrift wie der Text (Palatino), falls Cairo verfügbar
-if (capabilities("cairo")) opts_chunk$set(dev = "cairo_pdf", dev.args = list(family = "Palatino"))
+# R-Abbildungen in derselben Schrift wie der Text (Palatino), falls Cairo verfügbar;
+# unter Windows heißt die Schrift "Palatino Linotype" (sonst stiller Rückfall auf Arial)
+if (capabilities("cairo")) opts_chunk$set(dev = "cairo_pdf", dev.args = list(
+  family = if (.Platform$OS.type == "windows") "Palatino Linotype" else "Palatino"))
 # R-Ein-/Ausgabe ohne Abbildung nicht über einen Seitenumbruch trennen
 local({
   alt <- knit_hooks$get("chunk")
@@ -187,7 +189,7 @@ set.seed(123)
 % Markierung für Vertiefungsabschnitte
 \newcommand{\vt}{\texorpdfstring{$\star$\ }{}}
 \newcommand{\Loesungen}[3]{\ifloesungeninline
-  \par\vspace{0.8em}\noindent{\scriptsize\setlength{\parindent}{0pt}\setlength{\parskip}{2pt}\textbf{Lösungen zu den Übungsfragen #2}\par\nopagebreak #3\par}\par
+  \par\vspace{0.8em}\noindent{\footnotesize\setlength{\parindent}{0pt}\setlength{\parskip}{2pt}\textbf{Lösungen zu den Übungsfragen #2}\par\nopagebreak #3\par}\par
  \else
   \g@addto@macro\alleloesungen{\paragraph{Kapitel #1}\par #3\par}%
  \fi}
@@ -195,6 +197,8 @@ set.seed(123)
 
 % Umbruch: etwas mehr Spielraum gegen überlange Zeilen, Trennhilfen
 \setlength{\emergencystretch}{2.5em}
+% keine einzelnen Zeilen am Seitenanfang oder -ende
+\widowpenalty=10000 \clubpenalty=10000
 % Seitenumbruch: Seitenende nicht strecken (vermeidet unregelmäßige Lücken zwischen Absätzen und R-Blöcken)
 \raggedbottom
 \setlength{\textfloatsep}{14pt plus 3pt minus 4pt}
@@ -287,9 +291,9 @@ Statistik, oder in einem etwas weiteren und moderneren Sinn \emph{Data Science} 
 
 \section{Aufbau dieses Skripts und Bezug zur Vorlesung}\label{sec: aufbau}
 
-Dieses Skript ist als kurzes Lehrbuch aufgebaut. Kapitel~\ref{ch: deskriptive Statistik} klärt, was Daten sind, und behandelt die deskriptive Statistik. Kapitel~\ref{ch: inductive statistics} fragt, woher der Zufall in den Daten kommt, und führt den datengenerierenden Prozess und die statistischen Modelle ein, auf denen die schließende Statistik beruht. Die folgenden drei Kapitel stellen die drei Wege vor, aus einem Modell Schlüsse zu ziehen: Hypothesentests (Kapitel~\ref{ch: tests}), Maximum Likelihood mit Konfidenzintervallen (Kapitel~\ref{ch: schaetzen}) und die Bayes'sche Statistik (Kapitel~\ref{ch: bayes}). Die Kapitel~\ref{ch: regression} bis \ref{ch: glm} widmen sich den Regressionsmodellen, dem wichtigsten Werkzeug der angewandten Statistik, einschließlich der Frage, wie man aus Daten auf Ursachen schließt und welche Variablen in ein Modell gehören. Es folgen das maschinelle Lernen (Kapitel~\ref{ch: Prädiktive Statistik}), die Versuchsplanung (Kapitel~\ref{ch: design of experiments}) und eine kurze Schlussbetrachtung. Jedes Kapitel beginnt mit einem Überblick und endet mit einer Zusammenfassung („Das Wichtigste in Kürze“) und Übungsfragen; die Schlussbetrachtung (Kapitel~\ref{ch: schluss}) enthält stattdessen kapitelübergreifende Fallaufgaben. Die Lösungen stehen in kleiner Schrift direkt unter den Fragen. Mit $\star$ markierte Abschnitte und Übungsfragen sind Vertiefungen: Sie gehen über den Kernstoff hinaus, und für das Verständnis der übrigen Abschnitte braucht man sie nicht. Was klausurrelevant ist, legt allein die Vorlesung fest, nicht diese Markierung.
+Dieses Skript ist als kurzes Lehrbuch aufgebaut. Kapitel~\ref{ch: deskriptive Statistik} klärt, was Daten sind, und behandelt die deskriptive Statistik. Kapitel~\ref{ch: inductive statistics} fragt, woher der Zufall in den Daten kommt, und führt den datengenerierenden Prozess und die statistischen Modelle ein, auf denen die schließende Statistik beruht. Die folgenden drei Kapitel stellen die drei Wege vor, aus einem Modell Schlüsse zu ziehen: Hypothesentests (Kapitel~\ref{ch: tests}), Maximum Likelihood mit Konfidenzintervallen (Kapitel~\ref{ch: schaetzen}) und die Bayes'sche Statistik (Kapitel~\ref{ch: bayes}). Die Kapitel~\ref{ch: regression} bis \ref{ch: glm} widmen sich den Regressionsmodellen, dem wichtigsten Werkzeug der angewandten Statistik, einschließlich der Frage, wie man aus Daten auf Ursachen schließt und welche Variablen in ein Modell gehören. Es folgen das maschinelle Lernen (Kapitel~\ref{ch: Prädiktive Statistik}), die Versuchsplanung (Kapitel~\ref{ch: design of experiments}) und eine kurze Schlussbetrachtung. Jedes Kapitel beginnt mit einem Überblick und endet mit einer Zusammenfassung („Das Wichtigste in Kürze“) und Übungsfragen; die Schlussbetrachtung (Kapitel~\ref{ch: schluss}) enthält stattdessen kapitelübergreifende Fallaufgaben. Die Lösungen stehen in kleiner Schrift direkt unter den Fragen; am meisten lernt man, wenn man die Fragen zuerst ohne Blick auf die Lösungen beantwortet. Mit $\star$ markierte Abschnitte und Übungsfragen sind Vertiefungen: Sie gehen über den Kernstoff hinaus, und für das Verständnis der übrigen Abschnitte braucht man sie nicht. Was klausurrelevant ist, legt allein die Vorlesung fest, nicht diese Markierung.
 
-Das Skript begleitet die Vorlesung Statistik im Modul Statistik und Bioinformatik. Es konzentriert sich auf die Ideen und Konzepte, während die praktische Arbeit mit R in der Vorlesung und in den Vorlesungsunterlagen im Vordergrund steht. Das Skript folgt der Vorlesung nicht Woche für Woche; Tabelle~\ref{tab: vorlesung} zeigt, wo man die Themen der einzelnen Vorlesungen findet. Zahlen schreiben wir wie R mit Dezimalpunkt (0.05 statt 0,05), damit Text, R-Code und R-Ausgaben übereinstimmen.
+Das Skript begleitet die Vorlesung Statistik im Modul Statistik und Bioinformatik. Es konzentriert sich auf die Ideen und Konzepte, während die praktische Arbeit mit R in der Vorlesung und in den Vorlesungsunterlagen im Vordergrund steht. Den R-Code der Vorlesung mit Erklärungen und eine Sammlung von Übungsfragen zur Klausurvorbereitung findet man auf der Website zur Vorlesung (\url{https://theoreticalecology.github.io/BScStatistikUndBioinformatik/}). Eine Übersicht der Datensätze, die im Skript verwendet werden, steht am Ende (S.~\pageref{ch: datensaetze}). Das Skript folgt der Vorlesung nicht Woche für Woche; Tabelle~\ref{tab: vorlesung} zeigt, wo man die Themen der einzelnen Vorlesungen findet. Zahlen schreiben wir wie R mit Dezimalpunkt (0.05 statt 0,05), damit Text, R-Code und R-Ausgaben übereinstimmen.
 
 \begin{table}[htbp]
 \centering\small
@@ -402,10 +406,10 @@ par(mfrow = c(2, 2), mar = c(3.5, 3.5, 1.8, 0.5), mgp = c(2.2, 0.7, 0), las = 1,
 for (i in 1:4) {
   x <- anscombe[[paste0("x", i)]]; y <- anscombe[[paste0("y", i)]]
   m <- lm(y ~ x)
-  plot(x, y, pch = 16, col = "steelblue", xlim = c(3, 19), ylim = c(3, 13),
+  plot(x, y, pch = 16, col = "steelblue", xlim = c(3, 19), ylim = c(-0.5, 13),
        xlab = "x", ylab = "y", main = paste("Datensatz", i), font.main = 1)
   abline(m, col = "tomato", lwd = 2)
-  legend("bottomright", bty = "n", cex = 0.85,
+  legend("bottomright", bty = "n", cex = 0.95,
          legend = c(sprintf("Mittelwert y = %.2f", mean(y)),
                     sprintf("r = %.2f", cor(x, y)),
                     sprintf("Steigung = %.2f", coef(m)[2])))
@@ -421,7 +425,7 @@ for (i in 1:4) {
 Kennzahlen sind sehr nützlich, können aber auch in die Irre führen. Ein bekanntes Beispiel ist das Anscombe-Quartett \citep{Anscombe-Graphsinstatistical-1973}: vier erfundene Datensätze, die in Mittelwert, Varianz, Korrelation und Regressionsgerade fast identisch sind, aber ganz unterschiedlich aussehen (Abb.~\ref{fig: Anscombes Quartet}). Kennzahlen ersetzen also nicht den Blick auf die Daten.
 
 
-Im Folgenden gehen wir wie in der Vorlesung vor: zuerst behandeln wir eine einzelne Variable, dann zwei Variablen, schließlich viele Variablen. Für jeden Fall gibt es passende Kennzahlen und passende Abbildungen, und beide sollte man zusammen verwenden.
+Im Folgenden gehen wir schrittweise vor: zuerst behandeln wir eine einzelne Variable, dann zwei Variablen, schließlich viele Variablen. Für jeden Fall gibt es passende Kennzahlen und passende Abbildungen, und beide sollte man zusammen verwenden.
 
 Als durchgehendes Beispiel für eine und zwei Variablen verwenden wir die Luftqualitätsdaten \texttt{airquality} aus New York.\label{ds: airquality}\marginnote{Datensatz \texttt{airquality}: tägliche Luftqualitätsmessungen in New York von Mai bis September 1973 (153 Tage): Ozon in ppb (parts per billion, Teile pro Milliarde), Sonneneinstrahlung in Langley, Wind in mph (Meilen pro Stunde; 10\,mph $\approx$ 16\,km/h), Temperatur in °F (Grad Fahrenheit; 68\,°F = 20\,°C). An 37 Tagen fehlt der Ozonwert (\texttt{NA}). Quelle: New York State Department of Conservation und National Weather Service \citep{Chambers-GraphicalMethodsData-1983}. In R enthalten.} Sie begleiten uns durch das ganze Skript bis zum maschinellen Lernen (Kapitel~\ref{ch: Prädiktive Statistik}). Für einige Beispiele, etwa für zwei kategoriale Variablen und für viele Variablen auf einmal, nehmen wir andere Datensätze.
 
@@ -458,7 +462,7 @@ Das Summenzeichen $\sum$ ist dabei nur eine Kurzschreibweise für „addiere all
 \begin{equation}
 s^2 = \frac{1}{n-1}\sum_{i=1}^n (x_i - \bar{x})^2
 \end{equation}
-In Worten: Man berechnet für jeden Wert, wie weit er vom Mittelwert entfernt ist, quadriert diese Abstände (damit sich positive und negative Abweichungen nicht aufheben) und mittelt sie. Diese Größe heißt \emph{korrigierte Stichprobenvarianz}. Teilt man stattdessen durch $n$, erhält man die \emph{empirische Varianz}, also tatsächlich den Mittelwert der quadrierten Abweichungen. Dass man meist durch $n-1$ teilt, ist eine Korrektur: Weil der Mittelwert aus derselben Stichprobe berechnet wird, liegen die Daten im Schnitt etwas näher an diesem Stichprobenmittelwert als am wahren Mittelwert der Population (aller möglichen Beobachtungen, Abschnitt~\ref{sec: dgp}), und die Formel mit $1/n$ würde die Varianz deshalb systematisch um den Faktor $(n-1)/n$ unterschätzen. Bei großen Stichproben spielt der Unterschied kaum eine Rolle; die meisten Programme, auch \texttt{var()} in R, verwenden die korrigierte Formel. Weil die Varianz quadrierte Einheiten hat (z.B. ppb$^2$), gibt man meist ihre Wurzel an, die \emph{Standardabweichung} $s = \sqrt{s^2}$ (genauer: die korrigierte Standardabweichung; in R \texttt{sd()}). Will man nur die vorliegenden Daten beschreiben, sind beide Formeln vertretbar; will man aus der Stichprobe auf die Population schließen, etwa beim Standardfehler (Abschnitt~\ref{sec: zgs}), nimmt man die korrigierte. Für die Varianz und Standardabweichung der Population (bzw.\ einer Wahrscheinlichkeitsverteilung) schreibt man griechisch $\sigma^2$ und $\sigma$; $s$ ist der Schätzwert für $\sigma$ aus der Stichprobe. Die Standardabweichung hat dieselbe Einheit wie die Daten und lässt sich als typischer Abstand der Werte vom Mittelwert lesen.
+In Worten: Man berechnet für jeden Wert, wie weit er vom Mittelwert entfernt ist, quadriert diese Abstände (damit sich positive und negative Abweichungen nicht aufheben) und mittelt sie. Diese Größe heißt \emph{korrigierte Stichprobenvarianz}. Teilt man stattdessen durch $n$, erhält man die \emph{empirische Varianz}, also tatsächlich den Mittelwert der quadrierten Abweichungen. Dass man meist durch $n-1$ teilt, ist eine Korrektur, die man braucht, wenn man von der Stichprobe auf alle möglichen Beobachtungen schließen will; wir begründen sie beim Standardfehler (Abschnitt~\ref{sec: zgs}). Bei großen Stichproben spielt der Unterschied kaum eine Rolle; die meisten Programme, auch \texttt{var()} in R, verwenden die korrigierte Formel. Weil die Varianz quadrierte Einheiten hat (z.B. ppb$^2$), gibt man meist ihre Wurzel an, die \emph{Standardabweichung} $s = \sqrt{s^2}$ (genauer: die korrigierte Standardabweichung; in R \texttt{sd()}). Die Standardabweichung hat dieselbe Einheit wie die Daten und lässt sich als typischer Abstand der Werte vom Mittelwert lesen.
 
 \paragraph{Form der Verteilung.} Neben Lage und Streuung beschreibt man manchmal auch die Form einer Verteilung. Die \emph{Schiefe}\marginnote{Schiefe: Mittelwert der dritten Potenzen der Abweichungen vom Mittelwert, geteilt durch die dritte Potenz der Standardabweichung.} misst, wie unsymmetrisch sie ist. Man berechnet sie ähnlich wie die Varianz, nur mit der dritten statt der zweiten Potenz der Abweichungen vom Mittelwert, und teilt durch die dritte Potenz der Standardabweichung, damit das Ergebnis keine Einheit hat. Bei einer symmetrischen Verteilung heben sich positive und negative Abweichungen dabei auf, die Schiefe ist null. Eine Verteilung ist rechtsschief (positive Schiefe), wenn sie nach rechts weiter ausläuft als nach links, wie viele Größen, die nicht negativ werden können (Körpergewichte, Konzentrationen wie die Ozonwerte in Abb.~\ref{fig: data distribution}). Mit der vierten Potenz erhält man die \emph{Wölbung} oder Kurtosis; sie misst vor allem, wie häufig extreme Werte in den Enden der Verteilung vorkommen. Kennzahlen dieser Bauart heißen allgemein \emph{Momente}; Mittelwert und Varianz sind die ersten beiden.
 
@@ -629,23 +633,23 @@ x <- seq(-1, 1, length.out = n); zeichne(x, x^2 + rnorm(n, 0, 0.08), "d) U-förm
 Hängt eine metrische Variable von einer kategorialen ab, etwa die Ozonwerte vom Monat, vergleicht man die Verteilung der metrischen Variable zwischen den Gruppen. Als Kennzahlen dienen die Mittelwerte oder Mediane und die Streuung je Gruppe, als Abbildung Boxplots nebeneinander (Abb.~\ref{fig: box-gruppen}).\marginnote{Notch: Kerbe um den Median; überlappen die Kerben zweier Gruppen nicht, ist das ein deutlicher Hinweis auf verschiedene Mediane.} Dafür gibt es einige nützliche Varianten. Ein \emph{Notch-Boxplot} zeigt um den Median eine Kerbe, die ungefähr seiner Unsicherheit entspricht: Überlappen sich die Kerben zweier Gruppen nicht, ist das ein deutlicher Hinweis darauf, dass sich die Mediane unterscheiden. Ein Boxplot verrät nicht, wie viele Werte hinter einer Box stecken; fünf Werte ergeben dasselbe Bild wie fünftausend. Man sollte deshalb immer die Zahl der Beobachtungen ($n$) dazuschreiben, zum Beispiel über jede Box (Abb.~\ref{fig: box-gruppen}a, b). Bei wenigen Daten sollte man außerdem die Einzelwerte zeigen, etwa als Punkte über dem Boxplot, denn bei wenigen Werten, wie den 9 Messungen im Juni, sind Quartile und Whisker selbst recht unsicher. Im Juni ist die Kerbe sogar so breit, dass sie über die Box hinausragt; R zeichnet sie dann umgeklappt und gibt eine Warnung aus.
 
 <<box-gruppen, echo=FALSE, fig.env="figure*", fig.width=7.2, fig.height=2.9, out.width="\\linewidth", fig.cap="Eine metrische und eine kategoriale Variable: Ozonwerte je Monat (Datensatz airquality), dargestellt als a) Boxplots, b) Boxplots mit Kerbe (Notch) um den Median und c) Boxplots mit den Einzelwerten. Über den Boxen in a) und b) steht die Zahl der Tage mit Messung.\\label{fig: box-gruppen}">>=
-par(mfrow = c(1, 3), mar = c(3, 4, 2, 0.5), las = 1, font.main = 1, cex = 0.85)
+par(mfrow = c(1, 3), mar = c(3, 4, 2, 0.5), las = 1, font.main = 1, cex = 1)
 aqm <- na.omit(airquality[, c("Ozone", "Month")])
 aqm$Monat <- factor(aqm$Month, levels = 5:9, labels = c("Mai", "Jun", "Jul", "Aug", "Sep"))
 yl <- c(0, 185)
 nn <- table(aqm$Monat)
 bcol <- adjustcolor("steelblue", 0.4)
 boxplot(Ozone ~ Monat, data = aqm, col = bcol, xlab = "", xaxt = "n",
-        ylab = "Ozon (ppb)", main = "a) Boxplot", ylim = yl, cex.axis = 0.85)
-axis(1, 1:5, levels(aqm$Monat), cex.axis = 0.85, gap.axis = 0)
-text(1:5, 183, paste0("n=", nn), cex = 0.75)
+        ylab = "Ozon (ppb)", main = "a) Boxplot", ylim = yl, cex.axis = 0.9)
+axis(1, 1:5, levels(aqm$Monat), cex.axis = 0.9, gap.axis = 0)
+text(1:5, 183, paste0("n=", nn), cex = 0.8)
 suppressWarnings(boxplot(Ozone ~ Monat, data = aqm, col = bcol, xlab = "", ylab = "",
-        xaxt = "n", notch = TRUE, main = "b) mit Notch", ylim = yl, cex.axis = 0.85))
-axis(1, 1:5, levels(aqm$Monat), cex.axis = 0.85, gap.axis = 0)
-text(1:5, 183, paste0("n=", nn), cex = 0.75)
+        xaxt = "n", notch = TRUE, main = "b) mit Notch", ylim = yl, cex.axis = 0.9))
+axis(1, 1:5, levels(aqm$Monat), cex.axis = 0.9, gap.axis = 0)
+text(1:5, 183, paste0("n=", nn), cex = 0.8)
 boxplot(Ozone ~ Monat, data = aqm, col = bcol, xlab = "", ylab = "", xaxt = "n",
-        outline = FALSE, main = "c) Einzelwerte", ylim = yl, cex.axis = 0.85)
-axis(1, 1:5, levels(aqm$Monat), cex.axis = 0.85, gap.axis = 0)
+        outline = FALSE, main = "c) Einzelwerte", ylim = yl, cex.axis = 0.9)
+axis(1, 1:5, levels(aqm$Monat), cex.axis = 0.9, gap.axis = 0)
 set.seed(2)
 points(jitter(as.integer(aqm$Monat), 0.6), aqm$Ozone, pch = 16,
        col = adjustcolor("grey20", 0.6), cex = 0.6)
@@ -724,9 +728,13 @@ arrows(0, 0, ladung[, 1], ladung[, 2], length = 0.08,
        col = "grey20", lwd = 1.5)
 namen <- c("Kelchblatt-Länge", "Kelchblatt-Breite",
            "Kronblatt-Länge", "Kronblatt-Breite")
-text(ladung[, 1] * 1.1, ladung[, 2] * 1.1 + c(-0.15, 0, 0.3, -0.3),
-     labels = namen,
-     cex = 0.8, col = "grey10", pos = c(4, 4, 4, 4))
+# Beschriftung neben dem Pfeilende, auf weißem Grund
+lx <- ladung[, 1] + c(0.1, 0, 0.1, 0.1); ly <- ladung[, 2] + c(-0.25, -0.25, 0.25, -0.05)
+ax <- c(0, 0.5, 0, 0)
+w <- strwidth(namen, cex = 0.8); h <- strheight(namen, cex = 0.8)
+rect(lx - ax * w - 0.05, ly - h, lx + (1 - ax) * w + 0.05, ly + h,
+     col = adjustcolor("white", 0.85), border = NA)
+for (i in 1:4) text(lx[i], ly[i], namen[i], adj = c(ax[i], 0.5), cex = 0.8, col = "grey10")
 legend("topright", levels(iris$Species), col = cols, pch = 16,
        bty = "n", cex = 0.8)
 @
@@ -784,7 +792,7 @@ PCA und Clustering sind rein beschreibende Methoden. Sie zeigen Muster in den vo
 
 \textbf{2.3} Was lehrt das Anscombe-Quartett?
 
-\textbf{2.4} Berechnen Sie Mittelwert, Varianz und Standardabweichung der Werte 2, 4, 6 (Varianz mit $n-1$ im Nenner). Warum teilt man meist durch $n-1$ und nicht durch $n$?
+\textbf{2.4} Berechnen Sie Mittelwert, Varianz und Standardabweichung der Werte 2, 4, 6 (Varianz mit $n-1$ im Nenner).
 
 \textbf{2.5} Bei den Körpergewichten von Mäusen in einem Labor liegt der Mittelwert deutlich über dem Median. Was sagt das über die Verteilung?
 
@@ -813,7 +821,7 @@ PCA und Clustering sind rein beschreibende Methoden. Sie zeigen Muster in den vo
 
 \textbf{2.3} Datensätze mit nahezu identischen Kennzahlen (Mittelwert, Varianz, Korrelation, Regressionsgerade) können völlig verschieden aussehen. Kennzahlen ersetzen nicht den Blick auf die Daten.
 
-\textbf{2.4} Mittelwert 4; Varianz $((2-4)^2 + 0 + (6-4)^2)/2 = 4$; Standardabweichung 2. Durch $n-1$ teilt man, weil der Mittelwert aus denselben Daten berechnet wird; mit $n$ würde die Varianz der Population im Mittel unterschätzt.
+\textbf{2.4} Mittelwert 4; Varianz $((2-4)^2 + 0 + (6-4)^2)/2 = 4$; Standardabweichung 2.
 
 \textbf{2.5} Die Verteilung ist rechtsschief: Einige wenige sehr schwere Mäuse ziehen den Mittelwert nach oben, den Median kaum.
 
@@ -941,13 +949,14 @@ f(x\mid p) = \begin{cases} p^x(1-p)^{1-x} & \text{falls} \quad x=0,1 \\
 0 & \text{sonst.}\end{cases}
 \end{equation}
 
-In der Formel bezeichnet $x$ den Ausgang des Wurfs (1 = Kopf, 0 = Zahl). In der Biologie entspricht einem solchen Münzwurf zum Beispiel die Frage, ob ein einzelner Samen keimt oder ob ein markiertes Tier überlebt. Die Erweiterung der Bernoulliverteilung auf mehrere Würfe ist die Binomialverteilung, die angibt, mit welcher Wahrscheinlichkeit man bei $n$ Münzwürfen $k$-mal Kopf erhält, wenn die Wahrscheinlichkeit für Kopf $p$ ist:
+In der Formel bezeichnet $x$ den Ausgang des Wurfs (1 = Kopf, 0 = Zahl). Den senkrechten Strich liest man „gegeben“: $f(x \mid p)$ ist die Wahrscheinlichkeit für den Ausgang $x$, wenn der Parameter den Wert $p$ hat. Für $x = 1$ ergibt die Formel $p$, für $x = 0$ ergibt sie $1-p$. In der Biologie entspricht einem solchen Münzwurf zum Beispiel die Frage, ob ein einzelner Samen keimt oder ob ein markiertes Tier überlebt. Die Erweiterung der Bernoulliverteilung auf mehrere Würfe ist die Binomialverteilung, die angibt, mit welcher Wahrscheinlichkeit man bei $n$ Münzwürfen $k$-mal Kopf erhält, wenn die Wahrscheinlichkeit für Kopf $p$ ist:
 
 \begin{equation}
 B(k\mid p,n)=\begin{cases}
   \binom nk p^k (1-p)^{n-k} &\text{falls} \quad k\in\left\{0,1,\dots,n\right\}\\
   0            & \text{sonst.}\end{cases}
 \end{equation}
+Der Binomialkoeffizient $\binom nk$ („$n$ über $k$“) zählt, auf wie viele Arten sich $k$ Erfolge auf $n$ Würfe verteilen können; der Rest der Formel ist die Wahrscheinlichkeit für eine bestimmte solche Abfolge. Vorsicht, der Buchstabe $p$ hat in der Statistik mehrere Bedeutungen: $p(\ldots)$ mit Klammer steht für eine Wahrscheinlichkeit, $p$ allein hier für den Parameter der Binomialverteilung, und in Kapitel~\ref{ch: tests} kommt der p-Wert hinzu.
 
 Neben Bernoulli- und Binomialverteilung gibt es eine ganze Reihe weiterer Verteilungen. Abb.~\ref{fig: verteilungen} zeigt diejenigen, die uns in der Biologie am häufigsten begegnen, jeweils für mehrere Parameterwerte. Die Parameter bestimmen Lage, Breite und Form einer Verteilung. Man kann sie sich als Stellschrauben vorstellen, mit denen man eine Verteilungsfamilie an ein konkretes Problem anpasst, und genau diese Parameter sind es, die wir später aus den Daten schätzen werden.
 
@@ -1121,13 +1130,15 @@ for (N in c(5, 50)) {
 \begin{equation}
 SE = \frac{s}{\sqrt{n}}
 \end{equation}
-und beschreibt, wie stark der Stichprobenmittelwert um den wahren Mittelwert schwankt. Für $s$ nimmt man dabei die korrigierte Standardabweichung (mit $n-1$, Abschnitt~\ref{sec: kennzahlen}): Der Standardfehler soll die Unsicherheit für die Population schätzen, und die empirische Varianz würde deren Streuung systematisch unterschätzen. Er nimmt mit der Wurzel der Stichprobengröße ab: Die vierfache Datenmenge halbiert den Standardfehler. Der Standardfehler ist nicht dasselbe wie die Standardabweichung\marginnote{$SE = s/\sqrt{n}$: Unsicherheit des Mittelwerts, nicht Streuung der Daten.} der Daten: Die Standardabweichung beschreibt die Streuung der Einzelwerte und ändert sich bei mehr Daten nicht systematisch, der Standardfehler beschreibt die Unsicherheit des Mittelwerts. Mit dem Standardfehler kann man ein \textbf{Konfidenzintervall}\marginnote{CI: von engl. confidence interval, Konfidenzintervall.} (CI) für den Mittelwert angeben. Ein 95\,\%-CI ist ein Bereich um den Schätzwert, der so konstruiert ist, dass er bei wiederholten Stichproben in 95\,\% der Fälle den wahren Wert enthält; was das genau bedeutet, besprechen wir in Abschnitt~\ref{sec: konfidenzintervall}. Für den Mittelwert ist das 95\,\%-CI bei nicht zu kleinem $n$ ungefähr Mittelwert $\pm$ 2 (genauer 1.96) Standardfehler (bei kleinem $n$ nimmt man statt 2 das Quantil der t-Verteilung, z.B. 2.26 bei $n = 10$).
+und beschreibt, wie stark der Stichprobenmittelwert um den wahren Mittelwert schwankt. Für $s$ nimmt man dabei die korrigierte Standardabweichung (mit $n-1$, Abschnitt~\ref{sec: kennzahlen}); warum, erklären wir nach dem folgenden Beispiel. Er nimmt mit der Wurzel der Stichprobengröße ab: Die vierfache Datenmenge halbiert den Standardfehler. Der Standardfehler ist nicht dasselbe wie die Standardabweichung\marginnote{$SE = s/\sqrt{n}$: Unsicherheit des Mittelwerts, nicht Streuung der Daten.} der Daten: Die Standardabweichung beschreibt die Streuung der Einzelwerte und ändert sich bei mehr Daten nicht systematisch, der Standardfehler beschreibt die Unsicherheit des Mittelwerts. Mit dem Standardfehler kann man ein \textbf{Konfidenzintervall}\marginnote{CI: von engl. confidence interval, Konfidenzintervall.} (CI) für den Mittelwert angeben. Ein 95\,\%-CI ist ein Bereich um den Schätzwert, der so konstruiert ist, dass er bei wiederholten Stichproben in 95\,\% der Fälle den wahren Wert enthält; was das genau bedeutet, besprechen wir in Abschnitt~\ref{sec: konfidenzintervall}. Für den Mittelwert ist das 95\,\%-CI bei nicht zu kleinem $n$ ungefähr Mittelwert $\pm$ 2 (genauer 1.96) Standardfehler (bei kleinem $n$ nimmt man statt 2 das Quantil der t-Verteilung, z.B. 2.26 bei $n = 10$).
 
 <<>>=
 x <- airquality$Temp
 sd(x)                       # Streuung der Einzelwerte
 sd(x) / sqrt(length(x))     # Standardfehler des Mittelwerts
 @
+
+\paragraph{Warum durch $n-1$?} Der Standardfehler soll die Unsicherheit für die Population beschreiben, also braucht man eine Schätzung ihrer Streuung $\sigma$; $s$ ist der Schätzwert dafür. Weil der Mittelwert aus derselben Stichprobe berechnet wird, liegen die Daten im Schnitt etwas näher an diesem Stichprobenmittelwert als am wahren Mittelwert der Population. Die empirische Varianz (mit $1/n$) würde $\sigma^2$ deshalb systematisch um den Faktor $(n-1)/n$ unterschätzen, und die Division durch $n-1$ gleicht das aus. Will man dagegen nur die vorliegenden Daten beschreiben, sind beide Formeln vertretbar.
 
 \subsection{Nichtparametrische Modelle}\label{sec: nichtparametrisch}
 
@@ -1186,7 +1197,7 @@ Die drei Verfahren beantworten unterschiedliche Fragen. Für den Keimungsversuch
 
 \textbf{3.4} Warum ist die Normalverteilung so wichtig, obwohl viele Daten nicht normalverteilt sind?
 
-\textbf{3.5} Was ist der Unterschied zwischen Standardabweichung und Standardfehler? Was passiert mit beiden, wenn man die Stichprobe vervierfacht?
+\textbf{3.5} Was ist der Unterschied zwischen Standardabweichung und Standardfehler? Was passiert mit beiden, wenn man die Stichprobe vervierfacht? Warum nimmt man für den Standardfehler die korrigierte Standardabweichung (mit $n-1$)?
 
 \textbf{3.6} Sie messen die Flügellänge von 25 Schmetterlingen: Mittelwert 32\,mm, Standardabweichung 5\,mm. Wie groß ist der Standardfehler des Mittelwerts, und in welchem Bereich liegt ungefähr das 95\,\%-Konfidenzintervall?
 
@@ -1201,11 +1212,11 @@ Die drei Verfahren beantworten unterschiedliche Fragen. Für den Keimungsversuch
 
 \textbf{3.4} Weil nach dem zentralen Grenzwertsatz Mittelwerte (und viele andere aus den Daten berechnete Größen) bei nicht zu kleinen Stichproben annähernd normalverteilt streuen, auch wenn die Einzelwerte nicht normalverteilt sind.
 
-\textbf{3.5} Die Standardabweichung beschreibt die Streuung der Einzelwerte, der Standardfehler (= Standardabweichung / Wurzel aus $n$) die Unsicherheit des Mittelwerts. Bei vierfacher Stichprobe ändert sich die Standardabweichung nicht systematisch, der Standardfehler halbiert sich.
+\textbf{3.5} Die Standardabweichung beschreibt die Streuung der Einzelwerte, der Standardfehler (= Standardabweichung / Wurzel aus $n$) die Unsicherheit des Mittelwerts. Bei vierfacher Stichprobe ändert sich die Standardabweichung nicht systematisch, der Standardfehler halbiert sich. Die korrigierte Standardabweichung nimmt man, weil $1/n$ die Streuung der Population unterschätzt.
 
 \textbf{3.6} $SE = 5/\sqrt{25} = 1$\,mm. Ungefähres 95\,\%-CI: $32 \pm 2 \cdot 1$, also etwa 30 bis 34\,mm (mit dem t-Quantil 2.06 genauer 29.9 bis 34.1\,mm).
 
-\textbf{3.7} Der Hypothesentest fragt, ob ein so großer oder größerer Unterschied auch ohne Wirkung der Behandlung wahrscheinlich wäre (p-Wert). Die Maximum-Likelihood-Schätzung fragt, welcher Unterschied am besten zu den Daten passt und wie genau er bestimmt ist (Schätzwert mit Konfidenzintervall). Die Bayes'sche Statistik fragt, wie wahrscheinlich verschiedene Werte des Unterschieds sind, gegeben die Daten und das Vorwissen (Posterior), z.B. wie wahrscheinlich es ist, dass die Behandlung die Keimung verbessert.}
+\textbf{3.7} Der Hypothesentest fragt, ob ein so großer oder größerer Unterschied auch ohne Wirkung der Behandlung wahrscheinlich wäre (p-Wert). Die Maximum-Likelihood-Schätzung fragt, welcher Unterschied am besten zu den Daten passt und wie genau er bestimmt ist (Schätzwert mit Konfidenzintervall). Die Bayes'sche Statistik fragt, wie wahrscheinlich verschiedene Werte des Unterschieds sind, gegeben die Daten und das Vorwissen (Posterior).}
 
 \chapter{Hypothesentests}\label{ch: tests}\label{sec: tests}
 
@@ -1219,9 +1230,9 @@ Die drei Verfahren beantworten unterschiedliche Fragen. Für den Keimungsversuch
 \textbf{In diesem Kapitel geht es darum,}
 \begin{itemize}\setlength{\itemsep}{1pt}
 \item wie ein Hypothesentest funktioniert und was ein p-Wert aussagt,
-\item wie der t-Test als klassischer Test zwei Gruppen vergleicht und worauf man dabei achten muss,
+\item wie der t-Test als klassischer Test zwei Gruppen vergleicht und worauf man dabei achten muss, auch ob man einseitig oder zweiseitig testet,
 \item welche Fehler man dabei machen kann und warum viele Tests leicht zu falschen Entdeckungen führen,
-\item welcher Test zu welchen Daten passt und wann Rangtests und einseitige Tests sinnvoll sind.
+\item welcher Test zu welchen Daten passt und wann Rangtests sinnvoll sind.
 \end{itemize}
 \end{mdframed}
 
@@ -1286,6 +1297,8 @@ for (seiten in 1:2) {
 Ein kleiner p-Wert zeigt also an, dass die beobachteten oder extremere Daten unter $H_0$ sehr unwahrscheinlich wären. Nun folgt ein Schritt, dessen Sinn sich erst in Abschnitt~\ref{sec: fehlerarten} ganz erschließt: Wenn der p-Wert eine gewisse Schwelle (das sogenannte Signifikanzniveau $\alpha$) erreicht oder unterschreitet, so sagt man, die „Nullhypothese wird abgelehnt“, „es gibt signifikante Evidenz gegen die Nullhypothese“, oder einfach: „der Test bzw. Effekt ist signifikant“. Der Wert von $\alpha$ ist eine Übereinkunft, in der Ökologie üblicherweise 0.05, sodass ein p-Wert von höchstens 0.05 ($p \leq 0.05$) zur Ablehnung der Nullhypothese führt.\marginnote{Signifikant: $p \leq \alpha$ (meist 0.05), $H_0$ wird abgelehnt.}
 
 Der p-Wert wird notorisch falsch interpretiert. Er ist \emph{nicht} die Wahrscheinlichkeit, dass die Nullhypothese wahr oder die Alternativhypothese falsch ist \citep[siehe][]{Cohen-earthisround-1994}. Der p-Wert ist eine Wahrscheinlichkeit für Daten unter der Annahme, dass $H_0$ gilt, und keine Wahrscheinlichkeit für $H_0$ selbst. Aussagen über die Wahrscheinlichkeit von Hypothesen erlaubt erst die Bayes'sche Statistik (Kapitel~\ref{ch: bayes}).
+
+Ebenso wenig sagt ein kleiner p-Wert, dass ein Effekt groß oder wichtig ist.\marginnote{Signifikant heißt nicht relevant: Wie wichtig ein Effekt ist, zeigt seine Größe, nicht der p-Wert.} Der p-Wert hängt nicht nur von der Größe des Effekts ab, sondern auch von der Datenmenge: Mit sehr vielen Daten wird schon ein winziger, biologisch bedeutungsloser Unterschied hoch signifikant, mit wenigen Daten bleibt auch ein großer Effekt oft nicht signifikant. Ob ein Effekt relevant ist, beurteilt man deshalb an seiner Größe (Effektstärke, Abschnitt~\ref{sec: ttest}). Auch die Schwelle 0.05 ist eine Konvention und keine Grenze zwischen wahr und falsch: $p = 0.049$ ist kaum stärkere Evidenz als $p = 0.051$.
 
 Was ein p-Wert ist, sieht man auch, wenn man ein ganzes Experiment (jedes Mal mit neuen Daten) im Computer viele Male wiederholt und jedes Mal den p-Wert notiert (Abb.~\ref{fig: pverteilung}). Stimmt $H_0$, sind die p-Werte bei einem Test mit stetiger Teststatistik \textbf{gleichverteilt}\marginnote{Unter $H_0$ sind p-Werte (bei stetiger Teststatistik) gleichverteilt zwischen 0 und 1, unter $H_1$ häufen sie sich bei 0.} (engl. uniform) zwischen 0 und 1: Jeder Bereich gleicher Breite ist gleich wahrscheinlich, und deshalb liegen im Mittel 5\,\% der p-Werte bei höchstens 0.05. Das folgt direkt aus der Definition des p-Werts. Gibt es dagegen einen Effekt, häufen sich die p-Werte nahe 0. Ein einzelner p-Wert ist also selbst eine Zufallsgröße, die von Wiederholung zu Wiederholung desselben Experiments stark schwankt, auch wenn es einen echten Effekt gibt.
 
@@ -1360,6 +1373,17 @@ Alle zehn Differenzen sind positiv oder null. Das ist ein klares Muster, das im 
 Für die Darstellung der Ergebnisse empfiehlt es sich, nicht nur den p-Wert anzugeben, sondern immer auch die Größe des Effekts. Also nicht „das Mittel wirkte signifikant“, sondern etwa: „Mit Mittel 2 schliefen die Patienten im Mittel 1.6 Stunden länger als mit Mittel 1 (95\,\%-CI 0.7--2.5\,h, gepaarter t-Test, $p = 0.003$).“
 
 \paragraph{Effektstärke.} Die Größe eines Effekts\marginnote{Effektstärke: wie groß ein Effekt ist, nicht nur ob er signifikant ist.} gibt man am besten in den Einheiten der Messung an, also als Differenz der Mittelwerte mit Konfidenzintervall, wie im Beispiel oben (1.6 Stunden mehr Schlaf). Diese Angabe ist direkt biologisch interpretierbar. Daneben gibt es standardisierte Effektstärken, die den Unterschied in Einheiten der Streuung ausdrücken. Die bekannteste ist \textbf{Cohens $d$}: die Differenz der Mittelwerte geteilt durch die Standardabweichung (beim gepaarten Vergleich die Standardabweichung der Differenzen; dieser Wert ist dann allerdings nicht direkt mit $d$ für unabhängige Gruppen vergleichbar). Im Schlafbeispiel ist $d = \Sexpr{round(mean(d), 2)} / \Sexpr{round(sd(d), 2)} \approx \Sexpr{round(mean(d)/sd(d), 1)}$, der mittlere Unterschied ist also etwas größer als die typische Streuung der Differenzen zwischen den Patienten. Standardisierte Effektstärken sind nützlich, um Studien mit verschiedenen Messgrößen zu vergleichen, und man braucht sie für die Planung der Stichprobengröße (Abschnitt~\ref{sec: power}). Für $d$ gibt es verbreitete Faustregeln, was als „kleiner“, „mittlerer“ oder „großer“ Effekt gilt. Sie stammen aus den Verhaltenswissenschaften und lassen sich nicht ohne Weiteres auf biologische Fragen übertragen; ob ein Effekt groß ist, entscheidet letztlich die Biologie.
+
+\section{Einseitige und zweiseitige Tests}\label{sec: einseitig}
+
+Bei jedem Test muss man festlegen, welche Abweichungen von $H_0$ als „extrem“ gelten. Standardmäßig testen die meisten Funktionen \emph{zweiseitig}: $H_0$ wird abgelehnt, wenn die Teststatistik in einer der beiden Richtungen extrem ist, das Schlafmittel also deutlich besser oder deutlich schlechter wirkt. Ein \emph{einseitiger} Test schaut dagegen nur in eine Richtung\marginnote{Einseitig testen nur, wenn die Richtung vor der Datenerhebung feststand.} (in R \texttt{alternative = "greater"} oder \texttt{"less"}). Liegt der beobachtete Effekt in der vorhergesagten Richtung, ist der einseitige p-Wert bei symmetrischen Teststatistiken wie beim t-Test halb so groß wie der zweiseitige:
+
+<<>>=
+# H1: Mittel 2 wirkt besser als Mittel 1
+t.test(d, alternative = "greater")
+@
+
+Der einseitige Test ist also empfindlicher für Effekte in der vorhergesagten Richtung, aber blind für Effekte in der anderen. Er ist deshalb nur zulässig, wenn die Richtung vor der Datenerhebung aus inhaltlichen Gründen feststand, etwa weil ein Effekt in die andere Richtung biologisch nicht möglich ist oder für die Fragestellung keine Rolle spielt. Ein Beispiel: Man prüft, ob ein Bodenpilz das Wachstum einer Pflanze fördert, und würde den Pilz nur dann einsetzen, wenn er das tut. Ob er das Wachstum hemmt oder einfach keinen Effekt hat, macht für diese Entscheidung keinen Unterschied. Selbst dann gilt der einseitige Test als weniger streng; in der Medikamentenzulassung empfehlen die Richtlinien deshalb, einseitig mit halbem $\alpha$ zu testen, also mit 2.5\,\% \citep{ICH-E9-1998}. Zuerst die Daten anzuschauen und dann die passende Richtung zu wählen, ist nicht zulässig. Man hätte dann effektiv beide Richtungen getestet, jede mit $\alpha$, und würde ohne echten Effekt doppelt so oft ein signifikantes Ergebnis erhalten wie angegeben (die Typ-I-Fehlerrate, Abschnitt~\ref{sec: fehlerarten}, wäre $2\alpha$). Im Zweifel testet man zweiseitig.
 
 \section{Fehlerarten und Teststärke}\label{sec: fehlerarten}
 
@@ -1509,17 +1533,6 @@ w$p.value
 
 Der Rangtest vergleicht hier die Kontrolle mit Behandlung 1 der PlantGrowth-Daten\label{ds: PlantGrowth}\marginnote{Datensatz \texttt{PlantGrowth}: Trockengewicht von je 10 Pflanzen unter einer Kontrolle (\texttt{ctrl}) und zwei Behandlungen (\texttt{trt1}, \texttt{trt2}), aus \citet{Dobson-IntroductionStatisticalModelling-1983}. In R enthalten.} und findet keinen signifikanten Unterschied ($p = \Sexpr{sprintf("%.2f", w$p.value)}$).
 
-\section{Einseitige und zweiseitige Tests}\label{sec: einseitig}
-
-Bei jedem Test muss man festlegen, welche Abweichungen von $H_0$ als „extrem“ gelten. Standardmäßig testen die meisten Funktionen \emph{zweiseitig}: $H_0$ wird abgelehnt, wenn die Teststatistik in einer der beiden Richtungen extrem ist, das Schlafmittel also deutlich besser oder deutlich schlechter wirkt. Ein \emph{einseitiger} Test schaut dagegen nur in eine Richtung\marginnote{Einseitig testen nur, wenn die Richtung vor der Datenerhebung feststand.} (in R \texttt{alternative = "greater"} oder \texttt{"less"}). Liegt der beobachtete Effekt in der vorhergesagten Richtung, ist der einseitige p-Wert bei symmetrischen Teststatistiken wie beim t-Test halb so groß wie der zweiseitige:
-
-<<>>=
-# H1: Mittel 2 wirkt besser als Mittel 1
-t.test(d, alternative = "greater")
-@
-
-Der einseitige Test ist also empfindlicher für Effekte in der vorhergesagten Richtung, aber blind für Effekte in der anderen. Er ist deshalb nur zulässig, wenn die Richtung vor der Datenerhebung aus inhaltlichen Gründen feststand, etwa weil ein Effekt in die andere Richtung biologisch nicht möglich ist oder für die Fragestellung keine Rolle spielt. Ein Beispiel: Man prüft, ob ein Bodenpilz das Wachstum einer Pflanze fördert, und würde den Pilz nur dann einsetzen, wenn er das tut. Ob er das Wachstum hemmt oder einfach keinen Effekt hat, macht für diese Entscheidung keinen Unterschied. Selbst dann gilt der einseitige Test als weniger streng; in der Medikamentenzulassung empfehlen die Richtlinien deshalb, einseitig mit halbem $\alpha$ zu testen, also mit 2.5\,\% \citep{ICH-E9-1998}. Zuerst die Daten anzuschauen und dann die passende Richtung zu wählen, ist nicht zulässig. Man hätte dann effektiv beide Richtungen getestet, jede mit $\alpha$, und die tatsächliche Typ-I-Fehlerrate wäre doppelt so hoch wie angegeben. Im Zweifel testet man zweiseitig.
-
 \section{\vt Weitere Tests}
 
 Es gibt natürlich viel mehr Hypothesentests, als wir hier besprechen können, und niemand kennt sie alle. Das ist auch nicht nötig. Der Trick ist, sich zuerst genau zu überlegen, welche Nullhypothese man testen will und welches Skalenniveau die Variablen haben. Dann findet man den passenden Test in jedem Statistikbuch oder mit einer kurzen Suche. Eine Übersicht bietet zum Beispiel die \href{https://en.wikipedia.org/wiki/List_of_statistical_tests}{Liste statistischer Tests auf Wikipedia} (englisch). Und vieles, wofür es eigene Tests gibt, lässt sich auch als Regressionsmodell formulieren, wie wir in Kapitel~\ref{ch: regression} sehen werden.
@@ -1533,7 +1546,7 @@ Es gibt natürlich viel mehr Hypothesentests, als wir hier besprechen können, u
 \item Der Anteil falscher unter den signifikanten Ergebnissen (False Discovery Rate) kann weit über 5\,\% liegen, besonders bei geringer Teststärke und seltenen echten Effekten. Multiples Testen verschärft das; Korrekturen wie Bonferroni, Holm oder Benjamini-Hochberg wirken dem entgegen.
 \item Welcher Test passt, hängt vor allem vom Skalenniveau der Variablen ab: Anteile (\texttt{prop.test}), Kreuztabellen (\texttt{chisq.test}), Mittelwerte (\texttt{t.test}, \texttt{aov}), Korrelationen (\texttt{cor.test}). Für mehr als zwei Gruppen verwendet man die ANOVA (Kapitel~\ref{ch: regression}).
 \item Rangtests machen weniger Annahmen, haben aber bei normalverteilten Daten etwas weniger Teststärke. Einseitige Tests nur, wenn die Richtung vor der Datenerhebung feststand.
-\item Immer die Effektstärke mit Konfidenzintervall berichten, nicht nur den p-Wert.
+\item Signifikant heißt nicht relevant: Mit vielen Daten wird auch ein winziger Effekt signifikant. Deshalb immer die Effektstärke mit Konfidenzintervall berichten, nicht nur den p-Wert.
 \end{itemize}
 
 \vspace{0.3cm}
@@ -1549,7 +1562,7 @@ Es gibt natürlich viel mehr Hypothesentests, als wir hier besprechen können, u
 
 \textbf{4.4} Zusatzfrage: Nennen Sie eine der vielen möglichen sinnvollen Teststatistiken für die vorige Frage.
 
-\textbf{4.5} In der Physik gibt es das sogenannte Standardmodell, das die Eigenschaften und Wechselwirkungen der Materie beschreibt. In den letzten 20 Jahren wurde das Standardmodell immer wieder getestet, so „erfolgreich“, dass die Physiker schon ein bisschen deprimiert sind, weil sie nichts Neues entdecken. Was ist die Nullhypothese, die bei diesen Tests angewandt wird?
+\textbf{4.5} Nach den Mendel'schen Regeln erwartet man in der zweiten Tochtergeneration einer Kreuzung (bei einem dominant-rezessiven Erbgang) ein Verhältnis von 3:1 zwischen dominantem und rezessivem Phänotyp. Sie zählen die Phänotypen in Ihrer eigenen Kreuzung und wollen prüfen, ob die Daten zu dieser Vorhersage passen. Was ist hier die Nullhypothese?
 
 \textbf{4.6} Sie lesen einen Artikel über ein medizinisches Experiment. Getestet wurde ein Medikament gegen eine Kontrolle, und der p-Wert ist 0.03. Die Autoren schreiben: „Die Wahrscheinlichkeit, dass das Medikament nicht wirkt, ist 3\,\%.“ Stimmen Sie zu?
 
@@ -1600,9 +1613,11 @@ Es gibt natürlich viel mehr Hypothesentests, als wir hier besprechen können, u
 \textbf{4.27} Was ist Cohens $d$, und wann ist eine Effektstärke in den Einheiten der Messung nützlicher?
 
 \textbf{4.28} Im Keimungsversuch keimten 15 von 30 behandelten und 10 von 30 unbehandelten Samen; \texttt{prop.test()} ergibt $p = 0.29$ und für den Unterschied der Keimraten ein 95\,\%-Konfidenzintervall von $-0.11$ bis $0.45$. Ein Kollege schreibt: „Die Behandlung hat keinen Effekt auf die Keimung.“ Was ist an diesem Satz falsch, und wie formulieren Sie das Ergebnis besser?
+
+\textbf{4.29} In einem Düngeversuch mit 5000 Weizenpflanzen pro Gruppe ist der mittlere Ertrag mit Dünger um 2\,\% höher als ohne ($p < 0.001$). Zeigt das, dass der Dünger wirkt? Lohnt sich sein Einsatz?
 \end{mdframed}
 
-\Loesungen{4}{4.1--4.28}{\textbf{4.1} $p(T(d) \geq T(D_{obs}) \mid H_0)$, in Worten: die Wahrscheinlichkeit, die beobachteten oder extremere Daten zu erhalten, wenn $H_0$ wahr ist.
+\Loesungen{4}{4.1--4.29}{\textbf{4.1} $p(T(d) \geq T(D_{obs}) \mid H_0)$, in Worten: die Wahrscheinlichkeit, die beobachteten oder extremere Daten zu erhalten, wenn $H_0$ wahr ist.
 
 \textbf{4.2} „Extremer“ bezieht sich auf die Teststatistik. Diese misst, wie stark die Daten von $H_0$ abweichen, und wird vom „Erfinder“ des Tests gewählt. Weil es hierfür unterschiedliche Möglichkeiten gibt, gibt es durchaus verschiedene Tests mit gleicher $H_0$, aber anderen Teststatistiken. Außerdem kommt es darauf an, ob man einseitig (nur Abweichungen in eine Richtung) oder zweiseitig (Abweichungen in beide Richtungen) testet.
 
@@ -1610,7 +1625,7 @@ Es gibt natürlich viel mehr Hypothesentests, als wir hier besprechen können, u
 
 \textbf{4.4} Mögliche Antworten: Varianz der drei Mittelwerte, Unterschied zwischen größtem und kleinstem Mittelwert, Durchschnitt der Beträge der paarweisen Differenzen der Mittelwerte, … (alles, womit man die Futtermittel vergleichen kann; natürlich kann man auch den Mittelwert durch den Median ersetzen).
 
-\textbf{4.5} $H_0$ = das Standardmodell. Anmerkung: Das Beispiel zeigt, dass es zwei Möglichkeiten gibt, Nullhypothesen aufzustellen. Wenn wir einen vermuteten, aber unsicheren Effekt nachweisen wollen, stellen wir die umgekehrte Nullhypothese auf, also dass es keinen Effekt gibt (der Normalfall in der Analyse biologischer Daten). Wenn ein Effekt oder Modell dagegen schon gut bekannt ist, es also eine etablierte Theorie gibt, ist das normale Vorgehen, diese Theorie als $H_0$ zu setzen und zu prüfen, ob die Daten davon abweichen.
+\textbf{4.5} $H_0$: Die Phänotypen spalten im Verhältnis 3:1 auf, wie von den Mendel'schen Regeln vorhergesagt. Anmerkung: Das Beispiel zeigt, dass es zwei Möglichkeiten gibt, Nullhypothesen aufzustellen. Wenn wir einen vermuteten, aber unsicheren Effekt nachweisen wollen, stellen wir die umgekehrte Nullhypothese auf, also dass es keinen Effekt gibt (der Normalfall in der Analyse biologischer Daten). Wenn ein Effekt oder Modell dagegen schon gut bekannt ist, es also eine etablierte Theorie gibt, ist das normale Vorgehen, diese Theorie als $H_0$ zu setzen und zu prüfen, ob die Daten davon abweichen.
 
 \textbf{4.6} Nein. Der p-Wert gibt die Wahrscheinlichkeit der Daten (oder extremerer Daten) gegeben $H_0$ an, nicht die Wahrscheinlichkeit von $H_0$.
 
@@ -1656,7 +1671,9 @@ Es gibt natürlich viel mehr Hypothesentests, als wir hier besprechen können, u
 
 \textbf{4.27} Cohens $d$ ist die Differenz der Mittelwerte geteilt durch die Standardabweichung, also ein Unterschied in Einheiten der Streuung. Effektstärken in Messeinheiten (z.B. Stunden, Gramm) sind biologisch direkt interpretierbar; standardisierte Maße helfen beim Vergleich zwischen Studien oder bei der Poweranalyse.
 
-\textbf{4.28} Nicht signifikant heißt nur „mit $H_0$ vereinbar“ (vgl.~4.14); das Konfidenzintervall reicht bis zu einer um 45 Prozentpunkte höheren Keimrate. Besser: „Die Keimrate war mit Behandlung um 17 Prozentpunkte höher (95\,\%-CI $-11$ bis $+45$ Prozentpunkte); der Unterschied war nicht signifikant ($p = 0.29$).“}
+\textbf{4.28} Nicht signifikant heißt nur „mit $H_0$ vereinbar“ (vgl.~4.14); das Konfidenzintervall reicht bis zu einer um 45 Prozentpunkte höheren Keimrate. Besser: „Die Keimrate war mit Behandlung um 17 Prozentpunkte höher (95\,\%-CI $-11$ bis $+45$ Prozentpunkte); der Unterschied war nicht signifikant ($p = 0.29$).“
+
+\textbf{4.29} Der Test zeigt, dass ein so großer Unterschied ohne Wirkung des Düngers sehr unwahrscheinlich wäre; der Dünger wirkt also vermutlich, aber nur sehr schwach. Bei 5000 Pflanzen pro Gruppe wird schon ein winziger Unterschied signifikant. Ob sich der Einsatz lohnt, entscheidet nicht der p-Wert, sondern die Größe des Effekts (2\,\% mehr Ertrag, am besten mit Konfidenzintervall) im Vergleich zu Kosten und Nebenwirkungen des Düngers.}
 
 \chapter{Maximum Likelihood und Konfidenzintervalle}\label{ch: schaetzen}
 
@@ -1686,7 +1703,7 @@ Hierzu definieren wir zunächst die Likelihoodfunktion $L(\theta)$ eines Modells
 L(\theta) := p(D_{obs} \mid M, \theta)
 \end{equation}
 
-Der Maximum-Likelihood-Schätzer (MLE)\marginnote{MLE: Parameterwert, unter dem die Daten am wahrscheinlichsten sind, nicht der wahrscheinlichste Parameterwert.} ist dann die Parameterkombination, für welche die Wahrscheinlichkeit in Gl.~\ref{eq: likelihood} maximal wird. Man behandelt diesen Wert als die beste Schätzung („best guess“) für den jeweiligen Parameter. Warum ist das sinnvoll? Weil der MLE bei den üblichen Modellen Eigenschaften hat, die man sich von einem Schätzer wünscht:\marginnote{Fachbegriffe: Der MLE ist \emph{konsistent} (nähert sich mit mehr Daten dem wahren Wert), \emph{asymptotisch normalverteilt} und \emph{effizient} (kleinstmögliche Varianz bei vielen Daten).} Er wird mit mehr Daten immer genauer und streut dann annähernd normalverteilt um den wahren Wert, und zwar so wenig, wie es mit diesen Daten überhaupt möglich ist. Bei kleinen Stichproben kann der MLE dagegen verzerrt sein. Ein Beispiel kennen wir schon: Der MLE der Varianz einer Normalverteilung ist die empirische Varianz mit $1/n$, die die Varianz systematisch unterschätzt (Abschnitt~\ref{sec: kennzahlen}).
+Der Maximum-Likelihood-Schätzer (MLE)\marginnote{MLE: Parameterwert, unter dem die Daten am wahrscheinlichsten sind, nicht der wahrscheinlichste Parameterwert.} ist dann die Parameterkombination, für welche die Wahrscheinlichkeit in Gl.~\ref{eq: likelihood} maximal wird. Man behandelt diesen Wert als die beste Schätzung („best guess“) für den jeweiligen Parameter. Warum ist das sinnvoll? Weil der MLE bei den üblichen Modellen Eigenschaften hat, die man sich von einem Schätzer wünscht:\marginnote{Fachbegriffe: Der MLE ist \emph{konsistent} (nähert sich mit mehr Daten dem wahren Wert), \emph{asymptotisch normalverteilt} und \emph{effizient} (kleinstmögliche Varianz bei vielen Daten).} Er wird mit mehr Daten immer genauer und streut dann annähernd normalverteilt um den wahren Wert, und zwar so wenig, wie es mit diesen Daten überhaupt möglich ist. Bei kleinen Stichproben kann der MLE dagegen verzerrt sein. Ein Beispiel kennen wir schon: Der MLE der Varianz einer Normalverteilung ist die empirische Varianz mit $1/n$, die die Varianz systematisch unterschätzt (Abschnitt~\ref{sec: zgs}).
 
 Ein einfaches Beispiel ist der Keimungsversuch aus Abschnitt~\ref{sec: modell}. Für die 30 behandelten Samen, von denen 15 gekeimt sind, nehmen wir als Modell eine Binomialverteilung mit unbekannter Keimwahrscheinlichkeit $p$ an (nicht zu verwechseln mit dem p-Wert). Die Likelihood ist dann $L(p) = \binom{30}{15} p^{15}(1-p)^{15}$, also die Wahrscheinlichkeit, genau 15 gekeimte Samen zu beobachten, als Funktion von $p$ (Abb.~\ref{fig: likelihood}). Sie ist bei $p = 0.5$ maximal, der MLE ist hier also einfach die beobachtete Keimrate $15/30$. Ebenso ist bei einem Normalverteilungsmodell der MLE des Mittelwerts der Stichprobenmittelwert. Bei kontinuierlichen Daten, etwa Messwerten, die man als normalverteilt annimmt, ist die Wahrscheinlichkeit eines exakten Wertes null. Man setzt dann statt der Wahrscheinlichkeit die Wahrscheinlichkeitsdichte der Beobachtungen ein. Bei unabhängigen Beobachtungen ist die Likelihood das Produkt der Dichten (bzw.\ Wahrscheinlichkeiten) der einzelnen Datenpunkte, $L(\theta) = \prod_i f(x_i \mid \theta)$. In der Praxis rechnet man mit ihrem Logarithmus, der \emph{log-Likelihood}, weil aus dem Produkt dann eine Summe wird. In komplizierteren Modellen, etwa den Regressionen der späteren Kapitel, findet man den MLE dagegen nicht mehr durch Hinsehen, sondern durch numerische Optimierung.
 
@@ -1729,7 +1746,7 @@ points(ki[, 1], 1:50, pch = 16, cex = 0.9, col = cl)
 
 Bei nicht zu kleinen Stichproben erhält man ein ungefähres 95\,\%-Konfidenzintervall wegen der asymptotischen Normalverteilung des MLE als Schätzwert $\pm$ 1.96 Standardfehler, also genauso wie beim Mittelwert in Abschnitt~\ref{sec: zgs}. Im Keimungsbeispiel ist der Standardfehler der geschätzten Keimrate $\sqrt{p(1-p)/n} = \sqrt{0.5 \cdot 0.5/30} \approx 0.09$, das Intervall reicht also von etwa 0.32 bis 0.68 (Abb.~\ref{fig: likelihood}). Mit 30 Samen ist die Keimrate demnach noch recht unsicher bestimmt.
 
-\paragraph{Fehlerbalken.} In Abbildungen werden Mittelwerte oft mit \textbf{Fehlerbalken}\marginnote{Fehlerbalken: immer angeben, ob sie SD, SE oder Konfidenzintervall zeigen.} gezeigt. Diese Balken können aber ganz Verschiedenes bedeuten (Abb.~\ref{fig: fehlerbalken}): die Standardabweichung (wie stark streuen die einzelnen Werte?), den Standardfehler (wie genau kennen wir den Mittelwert?) oder ein Konfidenzintervall (welche Werte des wahren Mittelwerts sind mit den Daten vereinbar?). Bei denselben Daten sind die Balken für den Standardfehler am kürzesten; das 95\,\%-Konfidenzintervall ist bei nicht zu kleinem $n$ etwa doppelt so lang. Die Standardabweichung ist ab etwa 7 Beobachtungen pro Gruppe am längsten. Bei sehr kleinen Stichproben, wie sie im Labor häufig sind, ist dagegen das Konfidenzintervall am längsten, bei $n = 3$ etwa zweieinhalbmal so lang wie die Standardabweichung. Wer nicht dazuschreibt, was die Balken zeigen, macht die Abbildung deshalb unlesbar. Am informativsten ist meist das Konfidenzintervall, oder man zeigt gleich die Einzelwerte.
+\paragraph{Fehlerbalken.} In Abbildungen werden Mittelwerte oft mit \textbf{Fehlerbalken}\marginnote{Fehlerbalken: immer angeben, ob sie SD, SE oder Konfidenzintervall zeigen.} gezeigt. Diese Balken können aber ganz Verschiedenes bedeuten (Abb.~\ref{fig: fehlerbalken}): die Standardabweichung (wie stark streuen die einzelnen Werte?), den Standardfehler (wie genau kennen wir den Mittelwert?) oder ein Konfidenzintervall (welche Werte des wahren Mittelwerts sind mit den Daten vereinbar?). Bei denselben Daten sind die Balken für den Standardfehler am kürzesten; das 95\,\%-Konfidenzintervall ist bei nicht zu kleinem $n$ etwa doppelt so lang. Die Standardabweichung ist ab etwa 7 Beobachtungen pro Gruppe am längsten. Bei sehr kleinen Stichproben, wie sie im Labor häufig sind, ist dagegen das Konfidenzintervall am längsten, bei $n = 3$ etwa zweieinhalbmal so lang wie die Standardabweichung. Wer nicht dazuschreibt, was die Balken zeigen, macht die Abbildung deshalb unlesbar. Am informativsten ist meist das Konfidenzintervall, oder man zeigt gleich die Einzelwerte. Vorsicht beim Vergleich zweier Gruppen:\marginnote{Überlappende 95\,\%-CIs zweier Mittelwerte heißen nicht „kein signifikanter Unterschied“.} Auch wenn sich ihre 95\,\%-Konfidenzintervalle etwas überlappen, kann der Unterschied signifikant sein. Ob sich zwei Gruppen unterscheiden, zeigt erst das Konfidenzintervall des Unterschieds selbst.
 
 <<k5-fehlerbalken, echo=FALSE, fig.width=5.6, fig.height=3.2, fig.cap="Dieselben Daten (Trockengewicht von je 10 Pflanzen unter einer Kontrolle und zwei Behandlungen, Datensatz PlantGrowth) mit drei verschiedenen Arten von Fehlerbalken um den Mittelwert (Punkt): Standardabweichung (SD), Standardfehler (SE) und 95\\,\\%-Konfidenzintervall (CI). Graue Punkte: Einzelwerte.\\label{fig: fehlerbalken}">>=
 pg <- split(PlantGrowth$weight, PlantGrowth$group)
@@ -1742,7 +1759,7 @@ for (art in c("SD", "SE", "95%-CI")) {
   plot(rep(1:3, n) + runif(30, -0.15, 0.15), PlantGrowth$weight, pch = 16,
        col = "grey75", xlim = c(0.5, 3.5), ylim = c(3.4, 6.6), xaxt = "n",
        xlab = "", ylab = if (art == "SD") "Trockengewicht" else "", main = c(SD = "a) SD", SE = "b) SE", "95%-CI" = "c) 95%-CI")[art])
-  axis(1, at = 1:3, labels = names(pg))
+  axis(1, at = 1:3, labels = names(pg), gap.axis = 0)
   arrows(1:3, m - w, 1:3, m + w, angle = 90, code = 3, length = 0.05,
          col = "steelblue", lwd = 2)
   points(1:3, m, pch = 16, col = "tomato", cex = 1.2)
@@ -1912,7 +1929,7 @@ Verfahren & Ergebnis & Aussage \\
 \midrule
 Hypothesentest & $p \approx \Sexpr{round(pt$p.value, 2)}$ (Permutationstest und \texttt{prop.test}) & Ein so großer Unterschied wäre auch ohne Effekt nicht ungewöhnlich. \\
 MLE und Konfidenzintervall & Unterschied 0.17, 95\,\%-CI $\Sexpr{round(pt$conf.int[1], 2)}$ bis \Sexpr{round(pt$conf.int[2], 2)} & Am besten passt ein Plus von 17 Prozentpunkten, aber alles von einem leichten Minus bis zu einem großen Plus ist mit den Daten vereinbar. \\
-Bayes (flacher Prior) & Unterschied im Mittel \Sexpr{round(mean(post_d), 2)}, 95\,\%-Kredibilitätsintervall ($\star$ Abschnitt~\ref{sec: kredibilitaet}) $\Sexpr{round(quantile(post_d, 0.025), 2)}$ bis \Sexpr{round(quantile(post_d, 0.975), 2)}; $p(p_B > p_K \mid D) \approx \Sexpr{round(mean(post_d > 0), 2)}$ & Ein positiver Effekt ist wahrscheinlich, aber nicht sicher. \\
+Bayes (flacher Prior) & Unterschied im Mittel \Sexpr{round(mean(post_d), 2)}, 95\,\%-Kredibilitätsintervall ($\star$ Abschnitt~\ref{sec: kredibilitaet}) $\Sexpr{round(quantile(post_d, 0.025), 2)}$ bis \Sexpr{round(quantile(post_d, 0.975), 2)}; Wahrscheinlichkeit, dass die Keimrate mit Behandlung höher ist: $\approx \Sexpr{round(mean(post_d > 0), 2)}$ & Ein positiver Effekt ist wahrscheinlich, aber nicht sicher. \\
 \bottomrule
 \end{tabular}
 \caption{Drei Antworten auf die Frage, ob die Kältebehandlung die Keimrate erhöht (15 von 30 gegenüber 10 von 30 gekeimten Samen).}
@@ -2033,6 +2050,12 @@ Diese MLEs, die geschätzten Parameter der Regression, nennt man auch \textbf{Ko
 Zusätzlich wird die Unsicherheit jedes Schätzers als Standardfehler ausgegeben (\texttt{Std. Error}; $\pm 1.96 \cdot$ \texttt{Std. Error} entspricht ungefähr dem 95\,\%-Konfidenzintervall) sowie ein p-Wert für die Nullhypothese, dass der Parameter 0 ist. Die Spalte \texttt{t value} ist der Schätzwert geteilt durch seinen Standardfehler, also dieselbe Signal-Rausch-Teststatistik wie beim t-Test (Abschnitt~\ref{sec: ttest}), aus der der p-Wert berechnet wird. Unter der Tabelle steht der \texttt{Residual standard error}, die Schätzung von $\sigma$: Im Beispiel streuen die Ozonwerte typischerweise etwa \Sexpr{round(summary(fit)$sigma)} ppb um die Gerade. Über der Tabelle stehen unter \texttt{Residuals} Kennzahlen der Residuen (Minimum, erstes Quartil, Median, drittes Quartil, Maximum). Liegt der Median nahe 0 und sind \texttt{1Q} und \texttt{3Q} etwa gleich weit von ihm entfernt, sind die Residuen ungefähr symmetrisch verteilt; Minimum und Maximum hängen stark von einzelnen Punkten ab. Im Beispiel spricht vor allem das Maximum (\Sexpr{round(max(residuals(fit)))} gegenüber \Sexpr{round(min(residuals(fit)))}) für einige große positive Residuen; das sehen wir uns in Abschnitt~\ref{sec: residuen} genauer an. Die Zeile \texttt{observations deleted due to missingness} sagt, dass Tage mit fehlenden Werten weggelassen wurden.  %Dieser p-Wert basiert auf einem bestimmten Typ von T-Test, wobei das vollständige Modell gegen ein Modell mit auf 0 gesetzten Parametern getestet wird. Zusätzlich gibt es noch einen weiteren p-Wert, welcher auf einer anderen Testgröße am Ende der Regressionsausgabe beruht. Dieser testet die Nullhypothese mit allen Parametern gleich 0.
 
 Die Regressionstabelle beantwortet also drei Fragen: Was ist der beste Schätzwert für die Abhängigkeit (\texttt{Estimate})? Wie unsicher ist diese Schätzung (\texttt{Std. Error})? Und gibt es signifikante Evidenz gegen die Nullhypothese, dass die Abhängigkeit null ist (\texttt{Pr(>|t|)})?
+
+<<include=FALSE>>=
+p_ic <- format(summary(fit)$coefficients[1, 4], digits = 3)   # z.B. "9.37e-13"
+p_ic_tex <- sub("e-0*", " \\\\cdot 10^{-", p_ic)
+@
+Drei Details der Ausgabe verwirren anfangs oft. Die Sterne hinter den p-Werten geben nur grob an, wie klein der p-Wert ist (die Legende steht unter \texttt{Signif. codes}, \texttt{***} heißt $p < 0.001$); über die Größe des Effekts sagen sie nichts.\marginnote{Sterne in der Ausgabe: grob eingeteilte p-Werte, keine Effektgröße.} Zahlen wie \texttt{\Sexpr{p_ic}} sind wissenschaftliche Notation, also $\Sexpr{p_ic_tex}}$, und \texttt{< 2e-16} heißt, dass der p-Wert kleiner ist, als R ihn noch genau angibt, also praktisch null. Und \texttt{\Sexpr{fit$df.residual} degrees of freedom} sind die Freiheitsgrade der Residuen: die Zahl der Beobachtungen (\Sexpr{nobs(fit)} Tage mit Ozonmessung) minus die Zahl der geschätzten Parameter (Achsenabschnitt und Steigung).
 
 Am Ende der Ausgabe steht außerdem das \textbf{Bestimmtheitsmaß} $R^2$ (\texttt{Multiple R-squared}).\marginnote{$R^2$: erklärter Varianzanteil. Nicht dasselbe wie Signifikanz.} Es gibt an, welcher Anteil der Varianz der abhängigen Variable durch das Modell erklärt wird, und liegt zwischen 0 (das Modell erklärt nichts) und 1 (alle Punkte liegen genau auf der Geraden). Bei der einfachen linearen Regression ist $R^2$ gleich dem Quadrat des Pearson-Korrelationskoeffizienten. Man sollte $R^2$ und p-Wert nicht verwechseln: Ein Effekt kann hoch signifikant sein und trotzdem nur einen kleinen Teil der Variation erklären, etwa bei sehr großen Datensätzen, und umgekehrt. Daneben steht \texttt{Adjusted R-squared}, ein korrigiertes $R^2$, das die Zahl der Prädiktoren berücksichtigt. Das normale $R^2$ steigt mit jedem zusätzlichen Prädiktor, auch einem völlig nutzlosen. Das korrigierte $R^2$ steigt nur, wenn der Prädiktor mehr erklärt, als ein reiner Zufallsprädiktor im Mittel erklären würde. Das ist eine viel niedrigere Hürde als Signifikanz. In der letzten Zeile der Ausgabe steht schließlich ein F-Test (\texttt{F-statistic}). Er testet das Modell als Ganzes gegen ein Modell, das nur einen Achsenabschnitt hat, also die Nullhypothese, dass alle Steigungen null sind (zu F-Tests mehr in Abschnitt~\ref{sec: anova}). Bei nur einem Prädiktor mit einem einzigen Koeffizienten (metrisch oder mit zwei Stufen) ist sein p-Wert derselbe wie der des Prädiktors.
 
@@ -2155,7 +2178,7 @@ diagplot(gut, 3, "Konstante Varianz"); diagplot(trichter, 3, "Varianz steigt")
 
 In den Diagnoseplots der Ozondaten (Abb.~\ref{fig: residuen-echt}) erkennt man oben links einen Bogen: Bei mittleren vorhergesagten Werten liegen die Residuen eher unter null, bei niedrigen und hohen eher darüber. Der Zusammenhang ist also wohl nicht ganz linear. Außerdem nimmt die Streuung der Residuen bis zu mittleren Vorhersagen leicht zu, und der Q-Q-Plot zeigt am rechten Ende Abweichungen von der Geraden, also einige zu große positive Residuen. Das ist typisch für Messgrößen, die nicht negativ werden können. Eine mögliche Abhilfe wäre, Ozon zu logarithmieren oder einen quadratischen Term aufzunehmen. Man sieht an diesem Beispiel auch, dass echte Residuen nie so eindeutig aussehen wie die simulierten Muster in Abb.~\ref{fig: residuen-muster}. Es braucht etwas Übung, um zu beurteilen, ob eine Abweichung so groß ist, dass sie die Ergebnisse gefährdet.
 
-\paragraph{Gekrümmte Zusammenhänge.} Einen quadratischen Term nimmt man in R mit \texttt{I()} auf (ohne \texttt{I()} hätte \texttt{\textasciicircum} in einer Modellformel eine andere Bedeutung):
+\paragraph{Gekrümmte Zusammenhänge.}\label{sec: polynom} Einen quadratischen Term\marginnote{Polynom: $a + b_1 x + b_2 x^2 + \ldots$; der Grad ist die höchste Potenz von $x$.} nimmt man in R mit \texttt{I()} auf (ohne \texttt{I()} hätte \texttt{\textasciicircum} in einer Modellformel eine andere Bedeutung):
 
 <<>>=
 fit2 <- lm(Ozone ~ Temp + I(Temp^2), data = airquality)
@@ -2166,7 +2189,16 @@ Aus der Spalte \texttt{Estimate} liest man die angepasste Kurve ab:
 \[
 \widehat{\text{Ozon}} = \Sexpr{round(coef(fit2)[1], 1)} \Sexpr{round(coef(fit2)[2], 2)} \cdot \text{Temp} + \Sexpr{round(coef(fit2)[3], 3)} \cdot \text{Temp}^2.
 \]
-Zusammen beschreiben die Koeffizienten eine nach oben gekrümmte Kurve (Parabel) mit dem Tiefpunkt bei etwa \Sexpr{round(-coef(fit2)[2] / (2 * coef(fit2)[3]))}\,°F, am unteren Rand der gemessenen Temperaturen. Oberhalb davon nimmt das Ozon mit steigender Temperatur immer stärker zu; dass die Kurve unterhalb des Tiefpunkts wieder leicht ansteigt, folgt nur aus der Form der Parabel und sollte man nicht deuten. Einzeln lassen sich die Koeffizienten von \texttt{Temp} und \texttt{I(Temp\textasciicircum 2)} kaum deuten, wohl aber die Kurve als Ganzes. Obwohl die Kurve gekrümmt ist, ist das immer noch eine lineare Regression\marginnote{Linear in den Parametern: Die Vorhersage ist eine gewichtete Summe der Prädiktoren; diese dürfen transformiert sein (z.B. $x^2$).}, denn das Modell ist linear in den Parametern (nur ist eine der Variablen $\text{Temp}^2$). Alles, was wir über Koeffizienten, Standardfehler und Residuen gesagt haben, gilt deshalb unverändert. Ob man den quadratischen Term braucht, zeigt hier sein p-Wert; allgemein vergleicht man solche Modelle wie in Abschnitt~\ref{sec: modellselektion}.
+Zusammen beschreiben die Koeffizienten eine nach oben gekrümmte Kurve (Parabel) mit dem Tiefpunkt bei etwa \Sexpr{round(-coef(fit2)[2] / (2 * coef(fit2)[3]))}\,°F, am unteren Rand der gemessenen Temperaturen. Oberhalb davon nimmt das Ozon mit steigender Temperatur immer stärker zu; dass die Kurve unterhalb des Tiefpunkts wieder leicht ansteigt, folgt nur aus der Form der Parabel und sollte man nicht deuten. Einzeln lassen sich die Koeffizienten von \texttt{Temp} und \texttt{I(Temp\textasciicircum 2)} kaum deuten, wohl aber die Kurve als Ganzes. Obwohl die Kurve gekrümmt ist, ist das immer noch eine lineare Regression\marginnote{Linear in den Parametern: Die Vorhersage ist eine gewichtete Summe der Prädiktoren; diese dürfen transformiert sein (z.B. $x^2$).}, denn das Modell ist linear in den Parametern (nur ist eine der Variablen $\text{Temp}^2$). Alles, was wir über Koeffizienten, Standardfehler und Residuen gesagt haben, gilt deshalb unverändert. Ob man den quadratischen Term braucht, zeigt hier sein p-Wert; allgemein vergleicht man solche Modelle wie in Abschnitt~\ref{sec: modellselektion}. Eine solche Summe von Potenzen von $x$ heißt \emph{Polynom}, ihr Grad ist die höchste Potenz, hier also 2. Polynome höheren Grades begegnen uns beim Bias-Varianz-Dilemma wieder (Abschnitt~\ref{sec: biasvarianz}).
+
+\paragraph{Transformationen.}\label{sec: transformation} Die andere Abhilfe ist, die abhängige Variable zu transformieren, meist zu logarithmieren.\marginnote{Log-Transformation: für positive, rechtsschiefe Größen, deren Streuung mit dem Mittelwert wächst. Die Effekte wirken dann multiplikativ.} Das bietet sich bei positiven, rechtsschiefen Größen an, deren Streuung mit dem Mittelwert wächst, etwa Konzentrationen oder Biomassen:
+
+<<>>=
+fit_log <- lm(log(Ozone) ~ Temp, data = airquality)
+coef(fit_log)
+@
+
+Die Koeffizienten beziehen sich jetzt auf den Logarithmus des Ozons. Nimmt man die Steigung in den Exponenten, erhält man einen Faktor: Pro Grad Fahrenheit ist der Ozonwert im Mittel $e^{\Sexpr{round(coef(fit_log)[2], 3)}} \approx \Sexpr{round(exp(coef(fit_log)[2]), 2)}$-mal so hoch, also um etwa \Sexpr{round(100 * (exp(coef(fit_log)[2]) - 1))}\,\% höher. Die Temperatur wirkt in diesem Modell multiplikativ statt additiv. Für kleine Koeffizienten gilt als Faustregel: $b = 0.05$ heißt etwa 5\,\% mehr pro Einheit des Prädiktors. Ob die Transformation die Probleme behoben hat, prüft man wieder an den Diagnoseplots der Residuen. Der Logarithmus ist nur für positive Werte definiert; für Zählungen nimmt man besser ein Poisson-GLM, das denselben multiplikativen Zusammenhang über den Log-Link herstellt, für binäre Daten ein logistisches GLM (beide in Kapitel~\ref{ch: glm}).
 
 
 
@@ -2341,9 +2373,16 @@ text(17.5, 13.5, "Datenbereich", cex = 0.8, col = "steelblue")
 \textbf{7.11} Im Q-Q-Plot einer Regression liegen die Punkte in der Mitte auf der Geraden, die größten Residuen aber deutlich darüber. Was sagt das über die Verteilung der Residuen?
 
 \textbf{7.12} Die Regression \texttt{Ozone \textasciitilde{} Temp} hat den Achsenabschnitt \Sexpr{round(coef(lm(Ozone ~ Temp, data = airquality))[1])} und die Steigung \Sexpr{round(coef(lm(Ozone ~ Temp, data = airquality))[2], 2)}\,ppb pro °F. Gemessen wurde zwischen \Sexpr{min(airquality$Temp)} und \Sexpr{max(airquality$Temp)}\,°F. Welches Ozon sagt das Modell für einen Tag mit 40\,°F vorher, und was folgt daraus?
+
+\textbf{7.13} Lesen Sie die Ausgabe einer Regression des Ozons (ppb) auf die Windgeschwindigkeit (mph):
+<<k7-aufgabe-wind>>=
+fw <- lm(Ozone ~ Wind, data = airquality)
+summary(fw)
+@
+a) Wie ändert sich der Ozonwert im Mittel pro mph mehr Wind, und in welchem Bereich liegt ungefähr das 95\,\%-Konfidenzintervall dieses Effekts? b) Was bedeuten der Wert \texttt{\Sexpr{format(summary(fw)$coefficients[2, 4], digits = 3)}} und die drei Sterne in der Zeile \texttt{Wind}? c) Welcher Anteil der Variation des Ozons hängt mit dem Wind zusammen?
 \end{mdframed}
 
-\Loesungen{7}{7.1--7.12}{\textbf{7.1} Die abhängige Variable ist eine lineare Funktion der Parameter (die Prädiktoren können transformiert sein, z.B. $x^2$), die Beobachtungen sind unabhängig, und die Residuen sind normalverteilt mit konstanter Varianz.
+\Loesungen{7}{7.1--7.13}{\textbf{7.1} Die abhängige Variable ist eine lineare Funktion der Parameter (die Prädiktoren können transformiert sein, z.B. $x^2$), die Beobachtungen sind unabhängig, und die Residuen sind normalverteilt mit konstanter Varianz.
 
 \textbf{7.2} Per Maximum Likelihood: Man sucht die Parameterwerte, für die die Wahrscheinlichkeit der Daten unter den Annahmen der linearen Regression maximal ist. Bei normalverteilten Residuen ist das dasselbe wie die Methode der kleinsten Quadrate (Summe der quadrierten Residuen minimal).
 
@@ -2365,7 +2404,9 @@ text(17.5, 13.5, "Datenbereich", cex = 0.8, col = "steelblue")
 
 \textbf{7.11} Die Residuen sind rechtsschief: Es gibt mehr und größere positive Abweichungen, als bei einer Normalverteilung zu erwarten wären.
 
-\textbf{7.12} $\Sexpr{round(coef(lm(Ozone ~ Temp, data = airquality))[1])} + \Sexpr{round(coef(lm(Ozone ~ Temp, data = airquality))[2], 2)} \cdot 40 \approx \Sexpr{round(sum(coef(lm(Ozone ~ Temp, data = airquality)) * c(1, 40)))}$\,ppb, also eine negative Konzentration, die es nicht geben kann. 40\,°F liegt weit außerhalb des gemessenen Bereichs; das ist eine Extrapolation, für die das lineare Modell nicht gilt (Abschnitt~\ref{sec: extrapolation}). Schon unterhalb von etwa 60\,°F wird die Gerade negativ, ein Hinweis darauf, dass der Zusammenhang gekrümmt ist.}
+\textbf{7.12} $\Sexpr{round(coef(lm(Ozone ~ Temp, data = airquality))[1])} + \Sexpr{round(coef(lm(Ozone ~ Temp, data = airquality))[2], 2)} \cdot 40 \approx \Sexpr{round(sum(coef(lm(Ozone ~ Temp, data = airquality)) * c(1, 40)))}$\,ppb, also eine negative Konzentration, die es nicht geben kann. 40\,°F liegt weit außerhalb des gemessenen Bereichs; das ist eine Extrapolation, für die das lineare Modell nicht gilt (Abschnitt~\ref{sec: extrapolation}). Schon unterhalb von etwa 60\,°F wird die Gerade negativ, ein Hinweis darauf, dass der Zusammenhang gekrümmt ist.
+
+\textbf{7.13} a) Die Steigung (\texttt{Estimate}) ist $\Sexpr{round(coef(fw)[2], 2)}$\,ppb pro mph: Pro mph mehr Wind ist der Ozonwert im Mittel um \Sexpr{-round(coef(fw)[2], 2)}\,ppb niedriger. Das 95\,\%-Konfidenzintervall der Steigung ist ungefähr \texttt{Estimate} $\pm 2 \cdot$ \texttt{Std. Error}, also etwa $\Sexpr{round(coef(fw)[2] - 2 * summary(fw)$coefficients[2, 2], 1)}$ bis $\Sexpr{round(coef(fw)[2] + 2 * summary(fw)$coefficients[2, 2], 1)}$\,ppb pro mph. b) \texttt{\Sexpr{format(summary(fw)$coefficients[2, 4], digits = 3)}} ist der p-Wert für $H_0$: Steigung = 0, in wissenschaftlicher Notation, also praktisch null. Die drei Sterne heißen nur $p < 0.001$; wie groß der Effekt ist, zeigt a). c) $R^2 = \Sexpr{round(summary(fw)$r.squared, 2)}$, etwa \Sexpr{round(100 * summary(fw)$r.squared)}\,\% der Variation. Das ist ein Zusammenhang, kein Beleg für eine Ursache: Wind und Temperatur sind korreliert (Kapitel~\ref{ch: multreg}).}
 
 
 \chapter{Multiple Regression}\label{ch: multreg}
@@ -2684,7 +2725,7 @@ Welche Variablen gehören in ein Modell? Die Antwort hängt davon ab, was man mi
 
 \subsection{Das Bias-Varianz-Dilemma}\label{sec: biasvarianz}
 
-Wie komplex sollte ein Modell sein? Abb.~\ref{fig: overfitting} zeigt das Problem an den Ozondaten. An dieselben 20 zufällig gewählten Messungen (blau) haben wir Polynome vom Grad 0, 2 und 10 angepasst. Das Polynom vom Grad 0 ist zu starr und liegt systematisch daneben (\emph{Underfitting}). Das vom Grad 10 schwingt zwischen den Punkten wild hin und her: Es folgt dem Zufall dieser 20 Messungen und sähe mit anderen Daten ganz anders aus. Es merkt sich sozusagen die Daten, statt das Muster dahinter zu lernen (\emph{Overfitting}). Das vom Grad 2 liegt dazwischen und beschreibt auch die übrigen Messungen (grau) am besten.
+Wie komplex sollte ein Modell sein? Abb.~\ref{fig: overfitting} zeigt das Problem an den Ozondaten. An dieselben 20 zufällig gewählten Messungen (blau) haben wir Polynome (Abschnitt~\ref{sec: polynom}, Absatz „Gekrümmte Zusammenhänge“) vom Grad 0, 2 und 10 angepasst. Das Polynom vom Grad 0 ist zu starr und liegt systematisch daneben (\emph{Underfitting}). Das vom Grad 10 schwingt zwischen den Punkten wild hin und her: Es folgt dem Zufall dieser 20 Messungen und sähe mit anderen Daten ganz anders aus. Es merkt sich sozusagen die Daten, statt das Muster dahinter zu lernen (\emph{Overfitting}). Das vom Grad 2 liegt dazwischen und beschreibt auch die übrigen Messungen (grau) am besten.
 
 <<overfitting, echo=FALSE, fig.env="figure*", out.width="\\linewidth", fig.width=9, fig.height=3, fig.cap="Underfitting und Overfitting. An dieselben 20 zufällig gewählten Messungen (blau) wurden Polynome vom Grad 0, 2 und 10 angepasst; grau sind die übrigen Messungen. Grad 0 ist zu einfach (Underfitting), Grad 10 folgt dem Zufall dieser 20 Messungen (Overfitting).\\label{fig: overfitting}">>=
 d <- na.omit(airquality[, c("Ozone", "Temp")])
@@ -2801,7 +2842,7 @@ Als grobe Faustregel kann man sich merken: Will man zwei genestete Modelle mit e
 
 Weil sich das Ergebnis einer multiplen Regression durch die Auswahl der Variablen beeinflussen lässt, kann man, bewusst oder unbewusst, mit der Statistik schummeln. \textbf{p-Hacking} heißt, so lange mit der Analyse zu experimentieren\marginnote{p-Hacking: Analyse so lange variieren, bis $p \leq 0.05$. Erhöht die Rate falsch positiver Ergebnisse.}, bis ein signifikantes Ergebnis herauskommt. Typisch ist: mehrere abhängige Variablen messen und am Ende die „interessanteste“ berichten, erklärende Variablen ein- und ausschließen, bis es passt, Ausreißer selektiv entfernen, nur Teile der Daten auswerten oder weitere Daten erheben, wenn das Ergebnis noch nicht signifikant ist. Jeder einzelne dieser Schritte wirkt harmlos. \citet{Simmons-Falsepositivepsychology-2011} haben aber in Simulationen gezeigt, dass sie zusammen die Rate falsch positiver Ergebnisse weit über die nominellen 5\,\% treiben. Das ist nichts anderes als verdecktes multiples Testen (Abschnitt~\ref{sec: multiples Testen}). Das beste Gegenmittel ist, Hypothese, Variablen und Analyse vor der Datenerhebung festzulegen und aufzuschreiben (Vorregistrierung, Abschnitt~\ref{sec: vorregistrierung}).
 
-\begin{mdframed}[backgroundcolor=black!10,rightline=false,leftline=false]
+\begin{mdframed}[backgroundcolor=black!10,rightline=false,leftline=false,nobreak=true]
 \textbf{Reproduzierbarkeit und gutes wissenschaftliches Arbeiten}\label{sec: reproduzierbarkeit}
 
 Reproduzierbarkeit bedeutet, dass jeder Schritt einer Analyse nachvollziehbar und wiederholbar ist, für andere und auch für einen selbst ein Jahr später. Das ist weniger selbstverständlich, als man denkt. Ein paar Grundsätze helfen sehr.
@@ -2937,7 +2978,7 @@ Die Gerade sagt für sehr trockene Böden eine negative Keimwahrscheinlichkeit v
 
 Bei Zähldaten (Abb.~\ref{fig: glm-problem}b) sieht es ähnlich aus. Zählungen sind ganzzahlig und nie negativ, die Gerade sagt aber bei niedrigen Temperaturen negative Individuenzahlen voraus. Außerdem streuen Zählungen umso stärker, je größer ihr Mittelwert ist: Wo im Mittel ein Individuum zu erwarten ist, findet man meist 0, 1 oder 2; wo zehn zu erwarten sind, auch einmal 5 oder 16. Auch hier ist die Varianz also nicht konstant, und gekrümmte Zusammenhänge wie im Bild sind die Regel.
 
-Man könnte versuchen, die Daten so zu transformieren, dass sie besser zur linearen Regression passen, etwa Zählungen zu logarithmieren. Das war lange üblich und ist manchmal eine brauchbare Notlösung. Für binäre Daten funktioniert es aber gar nicht und bei Zählungen mit vielen Nullen nur schlecht. Die GLMs gehen den umgekehrten Weg: Die Daten bleiben, wie sie sind, und wir passen das Modell an die Daten an.
+Man könnte versuchen, die Daten so zu transformieren, dass sie besser zur linearen Regression passen, etwa Zählungen zu logarithmieren (Abschnitt~\ref{sec: transformation}, Absatz „Transformationen“). Das war lange üblich und ist manchmal eine brauchbare Notlösung. Für binäre Daten funktioniert es aber gar nicht und bei Zählungen mit vielen Nullen nur schlecht. Die GLMs gehen den umgekehrten Weg: Die Daten bleiben, wie sie sind, und wir passen das Modell an die Daten an.
 
 \section{Die drei Bausteine eines GLM}\label{sec: glm-bausteine}
 
@@ -3077,7 +3118,7 @@ Die Abbildung zeigt auch zwei verschiedene Arten von Unsicherheit, die man ausei
 
 Die Ausgabe eines GLM sieht aus wie die einer linearen Regression, aber bei der Interpretation muss man einen Schritt mehr denken. Die geschätzten Parameter beziehen sich nämlich nicht direkt auf die abhängige Variable, sondern auf die Skala der Link-Funktion, also auf den linearen Prädiktor vor der Rücktransformation.
 
-Bei der Poisson-Regression mit Log-Link heißt das: Ein Koeffizient von 0.2 bedeutet nicht, dass die erwartete Zahl um 0.2 steigt, sondern ihr Logarithmus. Nimmt man den Koeffizienten in den Exponenten, erhält man einen Faktor: Steigt der Prädiktor um eine Einheit, multipliziert sich der erwartete Zählwert mit $e^{0.2} \approx 1.22$, er steigt also um etwa 22\,\%. Effekte wirken in einem GLM mit Log-Link demnach multiplikativ, nicht additiv. Im Fütterungsbeispiel ist der Koeffizient für \texttt{attractiveness} etwa \Sexpr{round(coef(fm)[2], 2)}: Pro Einheit Attraktivität erhält ein Jungvogel im Mittel \Sexpr{round(exp(coef(fm)[2]), 2)}-mal so viele Futterstücke.
+Bei der Poisson-Regression mit Log-Link heißt das: Ein Koeffizient von 0.2 bedeutet nicht, dass die erwartete Zahl um 0.2 steigt, sondern ihr Logarithmus. Nimmt man den Koeffizienten in den Exponenten, erhält man einen Faktor: Steigt der Prädiktor um eine Einheit, multipliziert sich der erwartete Zählwert mit $e^{0.2} \approx 1.22$, er steigt also um etwa 22\,\%. Effekte wirken in einem GLM mit Log-Link demnach multiplikativ, nicht additiv, wie beim logarithmierten Ozon in Abschnitt~\ref{sec: transformation}. Im Fütterungsbeispiel ist der Koeffizient für \texttt{attractiveness} etwa \Sexpr{round(coef(fm)[2], 2)}: Pro Einheit Attraktivität erhält ein Jungvogel im Mittel \Sexpr{round(exp(coef(fm)[2]), 2)}-mal so viele Futterstücke.
 
 Bei der logistischen Regression liegen die Koeffizienten auf der Skala der log-Odds. Die Odds (Chancen) sind das Verhältnis $p/(1-p)$, also zum Beispiel 3:1, wenn drei von vier überleben. Exponentiert man einen Koeffizienten, erhält man das \emph{Odds Ratio}\marginnote{Odds = $p/(1-p)$. In der logistischen Regression ist $e^{\text{Koeffizient}}$ das Odds Ratio.}, den Faktor, um den sich die Chancen ändern, wenn der Prädiktor um eine Einheit steigt (bzw. wenn man von der Referenzstufe in eine andere Gruppe wechselt). Im Titanic-Beispiel gibt \texttt{exp(coef(fmt))} für \texttt{sexmale} an, um welchen Faktor die Überlebenschancen der Männer kleiner waren als die der Frauen gleichen Alters (hier etwa \Sexpr{round(exp(coef(fmt))[2], 2)}). Passagiere ohne Altersangabe werden dabei übrigens automatisch aus der Analyse ausgeschlossen. Odds Ratios sind nicht ganz leicht zu interpretieren. Oft ist es anschaulicher, die vorhergesagten Wahrscheinlichkeiten für typische Werte der Prädiktoren auszurechnen und darzustellen (z.B. mit \texttt{predict(fmt, type = "response")} oder dem Paket \texttt{effects}).
 
@@ -3467,9 +3508,9 @@ Mit dem Random Forest haben wir bisher nur ein Verfahren genauer angeschaut. Tat
 
 \subsection{Das künstliche Neuron}
 
-Neuronale Netze sind lose vom Nervensystem inspiriert, aber ein \textbf{künstliches Neuron} ist viel einfacher als eine Nervenzelle. Es erhält Eingangswerte $x_1, \ldots, x_p$, multipliziert jeden mit einem \emph{Gewicht} $w_1, \ldots, w_p$ und addiert die Produkte zusammen mit einer Konstanten $b$:
+Neuronale Netze sind lose vom Nervensystem inspiriert, aber ein \textbf{künstliches Neuron} ist viel einfacher als eine Nervenzelle. Es erhält Eingangswerte $x_1, \ldots, x_m$, multipliziert jeden mit einem \emph{Gewicht} $w_1, \ldots, w_m$ und addiert die Produkte zusammen mit einer Konstanten $w_0$ (im maschinellen Lernen oft \emph{Bias} genannt, was nichts mit dem Bias eines Schätzers zu tun hat):
 \[
-z = b + w_1 x_1 + w_2 x_2 + \ldots + w_p x_p.
+z = w_0 + w_1 x_1 + w_2 x_2 + \ldots + w_m x_m.
 \]
 Diese Formel kennen wir bereits: Sie ist der lineare Prädiktor einer multiplen Regression. Die Gewichte entsprechen den Steigungen, die Konstante dem Achsenabschnitt. Im zweiten Schritt wird $z$ durch eine \textbf{Aktivierungsfunktion} $f$ geschickt, und das Ergebnis $a = f(z)$ ist die Ausgabe des Neurons.\marginnote{Künstliches Neuron: gewichtete Summe der Eingänge, danach eine Aktivierungsfunktion.}
 
@@ -3694,7 +3735,7 @@ Neuronale Netze sind auch die Grundlage der \emph{generativen KI}, also von Mode
 
 \textbf{11.6} Grad 0 hat den größten Bias (Underfitting): Die waagerechte Linie kann den Anstieg des Ozons mit der Temperatur nicht abbilden, ändert sich aber kaum, wenn man andere Trainingsdaten zieht (kleine Varianz). Grad 10 hat die größte Varianz (Overfitting): Er kann sich fast jeder Form anpassen (kleiner Bias), folgt aber dem Zufall der 20 Trainingspunkte und ergibt für jede neue Stichprobe eine ganz andere Kurve. Bei 20 Trainingspunkten liegt Grad 2 dem Optimum am nächsten, weil er die Krümmung abbildet, ohne einzelnen Punkten nachzujagen, sodass die Summe aus Bias und Varianz am kleinsten ist.
 
-\textbf{11.7} Das Neuron bildet eine gewichtete Summe seiner Eingänge plus eine Konstante, $z = b + w_1x_1 + \ldots + w_px_p$ (wie der lineare Prädiktor einer Regression), und gibt $a = f(z)$ aus, wobei $f$ die Aktivierungsfunktion ist. Ein einzelnes Neuron mit Sigmoid-Aktivierung ist eine logistische Regression; mit der Kreuzentropie (das ist die negative log-Likelihood der Binomialverteilung) trainiert, liefert es im Prinzip dieselben Koeffizienten wie \texttt{glm(..., family = binomial)}.
+\textbf{11.7} Das Neuron bildet eine gewichtete Summe seiner Eingänge plus eine Konstante, $z = w_0 + w_1x_1 + \ldots + w_mx_m$ (wie der lineare Prädiktor einer Regression), und gibt $a = f(z)$ aus, wobei $f$ die Aktivierungsfunktion ist. Ein einzelnes Neuron mit Sigmoid-Aktivierung ist eine logistische Regression; mit der Kreuzentropie (das ist die negative log-Likelihood der Binomialverteilung) trainiert, liefert es im Prinzip dieselben Koeffizienten wie \texttt{glm(..., family = binomial)}.
 
 \textbf{11.8} Ohne nichtlineare Aktivierung wäre jedes Neuron linear, und eine Hintereinanderschaltung linearer Funktionen ist wieder linear; das Netz wäre dann nicht flexibler als eine lineare Regression. Erst die Nichtlinearität erlaubt gekrümmte Zusammenhänge und Interaktionen. Beispiele: Sigmoid $1/(1+e^{-z})$, tanh, ReLU $\max(0,z)$.
 
@@ -3727,7 +3768,7 @@ Neuronale Netze sind auch die Grundlage der \emph{generativen KI}, also von Mode
 Bevor wir Studien planen, sollten wir uns fragen, was eine gute Studie auszeichnet. Die Antwort ist \textbf{Validität}, die Gültigkeit der wissenschaftlichen Schlussfolgerungen aus einer empirischen Studie. Man unterscheidet vier Dimensionen:
 
 \begin{itemize}
-\item \textbf{Konstruktvalidität:} Messen wir (korrekt) das, was wir zu messen glauben? Korreliert die Messgröße mit anderen Größen, mit denen sie korrelieren sollte (Konvergenzvalidität), und nicht mit solchen, mit denen sie nicht korrelieren sollte (Diskriminanzvalidität)? Beispiel: Ist der Preis eines Autos wirklich ein Maß für den sozialen Status? Ist das Halten am Zebrastreifen wirklich ein Maß für ethisches Verhalten? Auch im Labor ersetzt man schwer messbare Größen oft durch Näherungen, und auch Messfehler gehören zur Konstruktvalidität (mehr dazu in Abschnitt~\ref{sec: messung}).
+\item \textbf{Konstruktvalidität:} Messen wir (korrekt) das, was wir zu messen glauben? Korreliert die Messgröße mit anderen Größen, mit denen sie korrelieren sollte (Konvergenzvalidität), und nicht mit solchen, mit denen sie nicht korrelieren sollte (Diskriminanzvalidität)? Beispiel: Messen die Fänge in Barberfallen die Dichte von Laufkäfern oder eher ihre Aktivität, also wie viel sie umherlaufen? Man spricht deshalb vorsichtiger von „Aktivitätsdichte“. Auch im Labor ersetzt man schwer messbare Größen oft durch Näherungen, und auch Messfehler gehören zur Konstruktvalidität (mehr dazu in Abschnitt~\ref{sec: messung}).
 \item \textbf{Statistische Validität:} Ist die Statistik korrekt? Es kann schiefgehen, wenn man die falsche Methode benutzt, vor allem aber, wenn man so lange mit der Analyse herumspielt, bis das Ergebnis „passt“ (p-Hacking, Abschnitt~\ref{sec: phacking}). Ein p-Wert kontrolliert die Typ-I-Fehlerrate nur für den einen Test, für den er berechnet wurde; bei vielen Tests oder Analysevarianten steigt der Anteil falsch positiver Ergebnisse, ebenso bei niedriger Teststärke (Abschnitt~\ref{sec: fdr}).
 \item \textbf{Interne Validität:} Sind kausale Zusammenhänge ausreichend gezeigt, d.h., sind Störfaktoren ausgeschlossen (Abschnitt~\ref{sec: stoerfaktor})?
 \item \textbf{Externe Validität:} Lassen sich die gefundenen Beziehungen auf andere Bereiche (andere Populationen, Orte, Bedingungen) übertragen?
@@ -3741,7 +3782,7 @@ Eine grundlegende Unterscheidung ist, ob wir Daten durch ein Experiment oder dur
 
 \begin{itemize}
 \item \textbf{Kontrollierte (manipulative) Experimente:} Wir legen die experimentellen Bedingungen selbst fest. Normalerweise werden nur die interessierenden Prädiktoren gezielt verändert, während andere Variablen konstant gehalten oder randomisiert werden. Ein Beispiel ist ein Düngeversuch im Gewächshaus.
-\item \textbf{Natürliche Experimente:} Hier ist die Zuweisung zu den Gruppen durch äußere Umstände entstanden, aber annähernd zufällig. Man könnte sich zum Beispiel vorstellen, dass aufgrund eines Computerfehlers 1000 zufällig ausgewählten Menschen in Deutschland eine Million Euro überwiesen werden.
+\item \textbf{Natürliche Experimente:} Hier ist die Zuweisung zu den Gruppen durch äußere Umstände entstanden, aber annähernd zufällig. Ein Beispiel: Ein Sturm wirft in einem großen Waldgebiet einige von vielen vergleichbaren Flächen um und verschont die anderen. Vergleicht man danach die Lebensgemeinschaften, ähnelt das einem Experiment, in dem der Zufall die Flächen den Gruppen zugeteilt hat, vorausgesetzt, der Sturm hat nicht gezielt bestimmte Flächen getroffen, etwa nur exponierte Kuppen.
 \item \textbf{Quasi-Experimente:} Hier ist es genau umgekehrt wie beim natürlichen Experiment. Es gibt einen gezielten Eingriff, aber er konnte nicht (vollständig) randomisiert werden, etwa aus ethischen oder praktischen Gründen. Ein Bach wird renaturiert, weil die Fläche verfügbar war, nicht weil das Los auf ihn gefallen ist.
 \item \textbf{Beobachtungsstudien:} Wir greifen nicht in das System ein, sondern beobachten nur, etwa die Artenzahl von Vögeln auf Flächen mit unterschiedlicher Landnutzung. Störfaktoren gibt es hier eigentlich immer, und wir müssen versuchen, sie statistisch zu berücksichtigen (kausale Analyse, Kapitel~\ref{ch: kausal}).
 \end{itemize}
@@ -4072,7 +4113,7 @@ Natürliche Experimente sind ein Glücksfall, denn die Zuweisung ist hier annäh
 
 Fassen wir zusammen. Eine gute Versuchsplanung beginnt nicht mit der Frage, wie viele Replikate man braucht, sondern mit der Frage, was man wissen will und welche Daten dafür nötig sind. Die folgende Checkliste ordnet die Schritte dieses Kapitels in der Reihenfolge, in der man sie bei der Planung durchgehen sollte.
 
-\begin{mdframed}[backgroundcolor=black!10,rightline=false,leftline=false]
+\begin{mdframed}[backgroundcolor=black!10,rightline=false,leftline=false,nobreak=true]
 \textbf{Checkliste für die Versuchsplanung}
 
 \begin{enumerate}\setlength{\itemsep}{1pt}
@@ -4193,14 +4234,14 @@ e) Der Vergleich ergibt einen Unterschied von $-0.12$\,mm (95\,\%-CI $-0.26$ bis
 a) Wer Blühstreifen anlegt, unterscheidet sich wahrscheinlich auch sonst, etwa in Bewirtschaftung, Pestizideinsatz oder Lage der Äcker. Diese Störfaktoren können die Bienenzahl ebenfalls beeinflussen; ein Unterschied wäre nicht kausal interpretierbar (Abschnitt~\ref{sec: stoerfaktor}).\\
 b) Kontrolle: Äcker ohne Blühstreifen, sonst gleich bewirtschaftet. Randomisierung: Blühstreifen per Los zuweisen. Replikation: 10 Äcker pro Behandlung. Balance: in jeder Region gleich viele Äcker jeder Behandlung, die Region als Block (Abschnitt~\ref{sec: blockdesign}).\\
 c) Die Versuchseinheit ist der Acker, denn die Behandlung wird pro Acker zugewiesen. Behandelt man die 100 Zählungen als unabhängig, ist das Pseudoreplikation: Die Standardfehler werden zu klein und die p-Werte zu optimistisch. Man fasst die Zählungen pro Acker zusammen (z.B. Summe) oder berücksichtigt die Abhängigkeit im Modell.\\
-d) Die Bienenzahl ist eine Zählung: GLM mit Poisson-Verteilung und Log-Link, mit Blühstreifen und Region als Prädiktoren. Danach Residuen prüfen, insbesondere auf Überdispersion; liegt sie vor, nimmt man die negative Binomialverteilung (Abschnitt~\ref{sec: overdispersion}).\\
+d) Die Bienenzahl ist eine Zählung: GLM mit Poisson-Verteilung und Log-Link, mit Blühstreifen und Region als Prädiktoren. Danach Residuen prüfen, insbesondere auf Überdispersion; liegt sie vor, nimmt man ein Quasi-Modell oder die negative Binomialverteilung (Abschnitt~\ref{sec: overdispersion}).\\
 e) Wegen des Log-Links wirkt der Koeffizient multiplikativ: $e^{0.4} \approx 1.49$. „Auf Äckern mit Blühstreifen fanden wir im Mittel etwa 1.5-mal so viele Wildbienen wie auf Kontrolläckern (95\,\%-CI 1.1- bis 2.0-mal, $p = 0.009$).“ Weil die Behandlung randomisiert war, ist das ein kausaler Effekt der Blühstreifen, gültig für Äcker wie die untersuchten.
 
 \textbf{13.2}\\
 a) Stickstoffdeposition lässt sich auf vielen Wiesen kaum gezielt und zufällig verändern; man hat eine Beobachtungsstudie. Kausale Schlüsse sind dann nur möglich, wenn man die Störfaktoren kennt und im Modell berücksichtigt (Abschnitt~\ref{sec: kausalregression}).\\
 b) Pfeile: Niederschlag $\rightarrow$ Stickstoff, Niederschlag $\rightarrow$ Artenzahl, Nutzung $\rightarrow$ Stickstoff, Nutzung $\rightarrow$ Artenzahl, Stickstoff $\rightarrow$ Grasbiomasse $\rightarrow$ Artenzahl sowie der gesuchte Pfeil Stickstoff $\rightarrow$ Artenzahl. Niederschlag und Nutzungsintensität sind Störfaktoren und gehören ins Modell. Die Grasbiomasse ist ein Mediator: Über sie wirkt der Stickstoff. Will man den Gesamteffekt des Stickstoffs, lässt man sie weg; nimmt man sie auf, schätzt man nur den Teil des Effekts, der nicht über die Gräser läuft.\\
 c) Bei starker Kollinearität enthalten die Daten wenig Information darüber, welcher der beiden Prädiktoren wirkt; die Standardfehler werden groß. Weglassen darf man den Niederschlag trotzdem nicht, weil der Stickstoffeffekt sonst verzerrt wäre.\\
-d) Die Artenzahl ist eine Zählung: GLM mit Poisson-Verteilung und Log-Link (bei Überdispersion negative Binomialverteilung). Bei großen Artenzahlen und kleiner Streuung kann auch eine lineare Regression genügen, wenn die Residuen passen.\\
+d) Die Artenzahl ist eine Zählung: GLM mit Poisson-Verteilung und Log-Link (bei Überdispersion ein Quasi-Modell oder die negative Binomialverteilung, Abschnitt~\ref{sec: overdispersion}). Bei großen Artenzahlen und kleiner Streuung kann auch eine lineare Regression genügen, wenn die Residuen passen.\\
 e) Nur unter Annahmen: dass alle wichtigen Störfaktoren gemessen und richtig im Modell sind und das Modell passt. Das Ergebnis ist ein kausaler Hinweis, kein Beweis; gestützt wird er, wenn Experimente in kleinerem Maßstab (Düngeversuche) dieselbe Richtung zeigen.
 
 \textbf{13.3}\\
@@ -4211,26 +4252,26 @@ d) Mit vier Endpunkten steigt die Wahrscheinlichkeit, dass mindestens einer zuf�
 e) Ein nicht signifikantes Ergebnis zeigt keine Unbedenklichkeit. Das Konfidenzintervall schließt eine Abnahme um bis zu 0.26\,mm ein, also auch den als relevant definierten Effekt von 0.2\,mm. Besser: „Das Wachstum war mit Fungizid im Mittel um 0.12\,mm geringer (95\,\%-CI $-0.26$ bis $+0.02$\,mm, $p = 0.09$). Eine biologisch relevante Abnahme können wir nicht ausschließen.“}
 
 
-\chapter*{Verwendete Datensätze}\addcontentsline{toc}{chapter}{Verwendete Datensätze}
+\chapter*{Verwendete Datensätze}\addcontentsline{toc}{chapter}{Verwendete Datensätze}\label{ch: datensaetze}
 
-Die Beispiele im Skript verwenden die folgenden Datensätze. Eine Beschreibung mit Quelle steht jeweils in der Randnotiz auf der angegebenen Seite. „R“ heißt, dass der Datensatz in R enthalten ist; die Beschreibung erhält man dort mit einem Fragezeichen vor dem Namen, z.B. \texttt{?airquality}.
+Die Beispiele im Skript verwenden die folgenden Datensätze. Eine Beschreibung mit Quelle steht jeweils in der Randnotiz auf der angegebenen Seite; die letzte Spalte nennt die Kapitel, in denen der Datensatz vorkommt. „R“ heißt, dass der Datensatz in R enthalten ist; die Beschreibung erhält man dort mit einem Fragezeichen vor dem Namen, z.B. \texttt{?airquality}.
 
 \begin{table}[h]
 \footnotesize
-\begin{tabular}{@{}lp{4.6cm}lr@{}}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3.6cm}lrl@{}}
 \toprule
-Datensatz & Inhalt & Paket & Seite \\
+Datensatz & Inhalt & Paket & Seite & Kapitel \\
 \midrule
-\texttt{anscombe} & Anscombe-Quartett: vier erfundene Datensätze & R & \pageref{ds: anscombe} \\
-\texttt{airquality} & Luftqualität in New York, Mai bis September 1973 & R & \pageref{ds: airquality} \\
-\texttt{co2} & CO$_2$-Konzentration am Mauna Loa, 1959--1997 & R & \pageref{ds: co2} \\
-\texttt{UCBAdmissions} & Zulassungen in Berkeley 1973 nach Geschlecht & R & \pageref{ds: UCBAdmissions} \\
-\texttt{iris} & Blütenmaße dreier Iris-Arten & R & \pageref{ds: iris} \\
-\texttt{sleep} & zusätzlicher Schlaf unter zwei Schlafmitteln & R & \pageref{ds: sleep} \\
-\texttt{PlantGrowth} & Pflanzengewicht unter Kontrolle und zwei Behandlungen & R & \pageref{ds: PlantGrowth} \\
-\texttt{ToothGrowth} & Vitamin C und Zahnwachstum bei Meerschweinchen & R & \pageref{ds: ToothGrowth} \\
-\texttt{TitanicSurvival} & Überleben der Passagiere der Titanic & \texttt{carData} & \pageref{ds: TitanicSurvival} \\
-\texttt{birdfeeding} & Fütterung von Jungvögeln & \texttt{EcoData} & \pageref{ds: birdfeeding} \\
+\texttt{anscombe} & Anscombe-Quartett: vier erfundene Datensätze & R & \pageref{ds: anscombe} & 2 \\
+\texttt{airquality} & Luftqualität in New York, Mai bis September 1973 & R & \pageref{ds: airquality} & 2, 3, 7--9, 11 \\
+\texttt{co2} & CO$_2$-Konzentration am Mauna Loa, 1959--1997 & R & \pageref{ds: co2} & 2 \\
+\texttt{UCBAdmissions} & Zulassungen in Berkeley 1973 nach Geschlecht & R & \pageref{ds: UCBAdmissions} & 2, 4, 9 \\
+\texttt{iris} & Blütenmaße dreier Iris-Arten & R & \pageref{ds: iris} & 2 \\
+\texttt{sleep} & zusätzlicher Schlaf unter zwei Schlafmitteln & R & \pageref{ds: sleep} & 4 \\
+\texttt{PlantGrowth} & Pflanzengewicht unter Kontrolle und zwei Behandlungen & R & \pageref{ds: PlantGrowth} & 4, 5, 7 \\
+\texttt{ToothGrowth} & Vitamin C und Zahnwachstum bei Meerschweinchen & R & \pageref{ds: ToothGrowth} & 8 \\
+\texttt{TitanicSurvival} & Überleben der Passagiere der Titanic & \texttt{carData} & \pageref{ds: TitanicSurvival} & 10 \\
+\texttt{birdfeeding} & Fütterung von Jungvögeln & \texttt{EcoData} & \pageref{ds: birdfeeding} & 10 \\
 \bottomrule
 \end{tabular}
 \end{table}

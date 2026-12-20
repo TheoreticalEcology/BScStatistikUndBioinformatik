@@ -416,14 +416,14 @@ for (i in 1:4) {
 \end{center}
 \end{figure}
 
-\marginnote{Code und Kennzahlen zum Anscombe-Quartett: \texttt{?anscombe} in R.}
+\label{ds: anscombe}\marginnote{Datensatz \texttt{anscombe}: vier erfundene Datensätze mit je 11 Wertepaaren ($x_1, y_1$ bis $x_4, y_4$) \citep{Anscombe-Graphsinstatistical-1973}. In R enthalten (Beschreibung mit \texttt{?anscombe}).}
 
 Kennzahlen sind sehr nützlich, können aber auch in die Irre führen. Ein bekanntes Beispiel ist das Anscombe-Quartett \citep{Anscombe-Graphsinstatistical-1973}: vier erfundene Datensätze, die in Mittelwert, Varianz, Korrelation und Regressionsgerade fast identisch sind, aber ganz unterschiedlich aussehen (Abb.~\ref{fig: Anscombes Quartet}). Kennzahlen ersetzen also nicht den Blick auf die Daten.
 
 
 Im Folgenden gehen wir wie in der Vorlesung vor: zuerst behandeln wir eine einzelne Variable, dann zwei Variablen, schließlich viele Variablen. Für jeden Fall gibt es passende Kennzahlen und passende Abbildungen, und beide sollte man zusammen verwenden.
 
-Als durchgehendes Beispiel für eine und zwei Variablen verwenden wir die Luftqualitätsdaten \texttt{airquality} aus New York.\marginnote{Datensatz \texttt{airquality}: tägliche Luftqualitätsmessungen in New York von Mai bis September 1973 (153 Tage): Ozon in ppb (parts per billion, Teile pro Milliarde), Sonneneinstrahlung in Langley, Wind in mph (Meilen pro Stunde; 10\,mph $\approx$ 16\,km/h), Temperatur in °F (Grad Fahrenheit; 68\,°F = 20\,°C). An 37 Tagen fehlt der Ozonwert (\texttt{NA}). In R enthalten.} Sie begleiten uns durch das ganze Skript bis zum maschinellen Lernen (Kapitel~\ref{ch: Prädiktive Statistik}). Für einige Beispiele, etwa für zwei kategoriale Variablen und für viele Variablen auf einmal, nehmen wir andere Datensätze.
+Als durchgehendes Beispiel für eine und zwei Variablen verwenden wir die Luftqualitätsdaten \texttt{airquality} aus New York.\label{ds: airquality}\marginnote{Datensatz \texttt{airquality}: tägliche Luftqualitätsmessungen in New York von Mai bis September 1973 (153 Tage): Ozon in ppb (parts per billion, Teile pro Milliarde), Sonneneinstrahlung in Langley, Wind in mph (Meilen pro Stunde; 10\,mph $\approx$ 16\,km/h), Temperatur in °F (Grad Fahrenheit; 68\,°F = 20\,°C). An 37 Tagen fehlt der Ozonwert (\texttt{NA}). Quelle: New York State Department of Conservation und National Weather Service \citep{Chambers-GraphicalMethodsData-1983}. In R enthalten.} Sie begleiten uns durch das ganze Skript bis zum maschinellen Lernen (Kapitel~\ref{ch: Prädiktive Statistik}). Für einige Beispiele, etwa für zwei kategoriale Variablen und für viele Variablen auf einmal, nehmen wir andere Datensätze.
 
 \section{Eine Variable}\label{sec: kennzahlen}
 
@@ -499,7 +499,7 @@ Meist interessiert uns nicht eine Variable allein, sondern wie zwei Variablen zu
 
 \subsection{Zwei metrische Variablen: Streudiagramm und Korrelation}
 
-Zwei metrische Variablen, die paarweise gemessen wurden, stellt man in einem \textbf{Streudiagramm} dar (Abb.~\ref{fig: streu-linie}a). Ist eine der beiden Variablen die Zeit oder eine andere Größe, deren Reihenfolge eine Bedeutung hat, verbindet man die Punkte zu einem \textbf{Liniendiagramm} (Abb.~\ref{fig: streu-linie}b). Die Linie zeigt dann den zeitlichen Verlauf. Bei voneinander unabhängigen Beobachtungen, wie verschiedenen Tagen in einem Streudiagramm, würde eine Linie dagegen eine Verbindung vortäuschen, die es nicht gibt.
+\label{ds: co2}\marginnote{Datensatz \texttt{co2}: monatliche CO$_2$-Konzentration der Luft (ppm) am Observatorium Mauna Loa (Hawaii), 1959 bis 1997, gemessen von C.\,D. Keeling und T.\,P. Whorf (Scripps Institution of Oceanography). In R enthalten.}Zwei metrische Variablen, die paarweise gemessen wurden, stellt man in einem \textbf{Streudiagramm} dar (Abb.~\ref{fig: streu-linie}a). Ist eine der beiden Variablen die Zeit oder eine andere Größe, deren Reihenfolge eine Bedeutung hat, verbindet man die Punkte zu einem \textbf{Liniendiagramm} (Abb.~\ref{fig: streu-linie}b). Die Linie zeigt dann den zeitlichen Verlauf. Bei voneinander unabhängigen Beobachtungen, wie verschiedenen Tagen in einem Streudiagramm, würde eine Linie dagegen eine Verbindung vortäuschen, die es nicht gibt.
 
 <<streu-linie, echo=FALSE, fig.width=7, fig.height=3, fig.cap="Abbildungen für zwei metrische Variablen. a) Streudiagramm: Ozon gegen Temperatur an Sommertagen in New York (Datensatz airquality). Jeder Punkt ist ein Tag. b) Liniendiagramm: monatliche CO$_2$-Konzentration am Mauna Loa (Datensatz co2). Die Punkte sind verbunden, weil ihre zeitliche Reihenfolge eine Bedeutung hat.\\label{fig: streu-linie}">>=
 par(mfrow = c(1, 2), mar = c(4, 4.2, 2, 1), las = 1, font.main = 1, cex.main = 1)
@@ -655,7 +655,7 @@ Ob die Unterschiede zwischen den Gruppen größer sind, als man durch Zufall erw
 
 \subsection{Zwei kategoriale Variablen: Kontingenztabelle}
 
-Eine \emph{Kontingenztabelle} (auch Kreuztabelle) zählt, wie oft die Kombinationen der Kategorien zweier Variablen vorkommen, etwa wie oft rote, gelbe und blaue Blüten jeweils von Bienen, Hummeln oder Schwebfliegen besucht werden. Darstellen kann man sie als Balkendiagramm, und zwar auf drei Arten (Abb.~\ref{fig: balken-zwei}). Im gruppierten Diagramm stehen die Balken nebeneinander, und man kann die absoluten Häufigkeiten gut vergleichen (a). Im gestapelten Diagramm stehen sie übereinander; die Höhe des Stapels zeigt dann zusätzlich die Gesamtzahl jeder Gruppe (b). Skaliert man jeden Stapel auf 100\,\%, sieht man direkt die Anteile (c), zum Beispiel den Anteil der Zugelassenen bei Männern und Frauen im unten beschriebenen Berkeley-Datensatz, auch wenn die Gruppen verschieden groß sind.
+Eine \emph{Kontingenztabelle} (auch Kreuztabelle) zählt, wie oft die Kombinationen der Kategorien zweier Variablen vorkommen, etwa wie oft rote, gelbe und blaue Blüten jeweils von Bienen, Hummeln oder Schwebfliegen besucht werden. Darstellen kann man sie als Balkendiagramm, und zwar auf drei Arten (Abb.~\ref{fig: balken-zwei}).\label{ds: UCBAdmissions}\marginnote{Datensatz \texttt{UCBAdmissions}: 4526 Bewerbungen um einen Studienplatz im Graduiertenstudium in den sechs größten Departments der University of California, Berkeley, im Jahr 1973, ausgezählt nach Zulassung, Geschlecht und Department \citep{Bickel-SexBiasGraduate-1975}. In R enthalten.} Im gruppierten Diagramm stehen die Balken nebeneinander, und man kann die absoluten Häufigkeiten gut vergleichen (a). Im gestapelten Diagramm stehen sie übereinander; die Höhe des Stapels zeigt dann zusätzlich die Gesamtzahl jeder Gruppe (b). Skaliert man jeden Stapel auf 100\,\%, sieht man direkt die Anteile (c), zum Beispiel den Anteil der Zugelassenen bei Männern und Frauen im unten beschriebenen Berkeley-Datensatz, auch wenn die Gruppen verschieden groß sind.
 
 <<balken-zwei, echo=FALSE, fig.width=6.4, fig.height=3, fig.cap="Zwei kategoriale Variablen: Zulassung nach Geschlecht an der University of California, Berkeley, im Jahr 1973 (Datensatz UCBAdmissions, alle sechs Departments zusammen). a) Gruppiertes Balkendiagramm der Anzahlen, b) gestapeltes Balkendiagramm der Anzahlen, c) gestapeltes Balkendiagramm der Anteile (jeder Stapel auf 100\\,\\% skaliert).\\label{fig: balken-zwei}">>=
 tab <- margin.table(UCBAdmissions, c(1, 2))
@@ -694,7 +694,7 @@ Eine\marginnote{Beispiele irreführender Abbildungen: \href{https://en.wikipedia
 
 Bisher haben wir einzelne Variablen und Paare von Variablen betrachtet. In der Biologie misst man aber oft viele Variablen gleichzeitig: bei einer Pflanze vielleicht Höhe, Blattlänge, Blattbreite, Blütengröße und Samengewicht, bei einer Vegetationsaufnahme die Häufigkeit von fünfzig Arten. Solche Variablen hängen in der Regel untereinander zusammen: Große Pflanzen haben eben meist auch große Blätter. Man könnte nun alle Paare einzeln anschauen, aber bei fünfzig Variablen sind das über tausend Streudiagramme, und das wesentliche Muster geht dabei verloren. Die multivariate deskriptive Statistik bietet Methoden, um in solchen Daten den Überblick zu behalten. Die beiden wichtigsten werden hier kurz vorgestellt: PCA und Clustering.
 
-\paragraph{Die Iris-Daten.} Als Beispiel für die multivariate Statistik verwenden wir einen der bekanntesten Datensätze überhaupt. Der Botaniker Edgar Anderson hat an je 50 Blüten dreier Schwertlilienarten (\emph{Iris setosa}, \emph{I. versicolor} und \emph{I. virginica}) vier Maße in Zentimetern genommen: Länge und Breite der Kelchblätter (\emph{Sepal}) und der Kronblätter (\emph{Petal}). Ronald Fisher hat die Daten 1936 verwendet \citep{Fisher-usemultiplemeasurements-1936}, um zu zeigen, wie man Arten anhand mehrerer Merkmale gleichzeitig unterscheiden kann; in R stehen sie als \texttt{iris} zur Verfügung. Abb.~\ref{fig: iris} zeigt alle Paare der vier Maße. Man sieht, dass die Maße stark zusammenhängen und dass sich \emph{setosa} deutlich von den beiden anderen Arten abhebt.
+\paragraph{Die Iris-Daten.} Als Beispiel für die multivariate Statistik verwenden wir einen der bekanntesten Datensätze überhaupt. Der Botaniker Edgar Anderson hat an je 50 Blüten dreier Schwertlilienarten (\emph{Iris setosa}, \emph{I. versicolor} und \emph{I. virginica}) vier Maße in Zentimetern genommen: Länge und Breite der Kelchblätter (\emph{Sepal}) und der Kronblätter (\emph{Petal}). Ronald Fisher hat die Daten 1936 verwendet \citep{Fisher-usemultiplemeasurements-1936}, um zu zeigen, wie man Arten anhand mehrerer Merkmale gleichzeitig unterscheiden kann; in R stehen sie als \texttt{iris} zur Verfügung.\label{ds: iris}\marginnote{Datensatz \texttt{iris}: 150 Blüten, Variablen \texttt{Sepal.Length}, \texttt{Sepal.Width}, \texttt{Petal.Length}, \texttt{Petal.Width} und \texttt{Species} \citep{Anderson-IrisesGaspePeninsula-1935}. In R enthalten.} Abb.~\ref{fig: iris} zeigt alle Paare der vier Maße. Man sieht, dass die Maße stark zusammenhängen und dass sich \emph{setosa} deutlich von den beiden anderen Arten abhebt.
 
 <<iris-paare, echo=FALSE, fig.width=5.6, fig.height=5.6, fig.cap="Die Iris-Daten: alle paarweisen Streudiagramme der vier Blütenmaße (cm) von je 50 Blüten dreier Arten (blau: setosa, rot: versicolor, gelb: virginica).\\label{fig: iris}">>=
 cols <- c("steelblue", "tomato", "goldenrod3")
@@ -1314,7 +1314,7 @@ Im Zähler steht das Signal, der Unterschied der Mittelwerte, im Nenner das Raus
 
 Beim t-Test muss man zwei Entscheidungen treffen, die das Ergebnis stark beeinflussen können. Erstens: Haben die beiden Gruppen dieselbe Varianz? Der klassische t-Test nimmt das an. R rechnet ohne weitere Angabe den Welch-Test, der ungleiche Varianzen erlaubt (\texttt{var.equal = FALSE}), und das ist eine vernünftige Voreinstellung. Der klassische t-Test (\texttt{var.equal = TRUE}) ist übrigens mathematisch identisch mit einer linearen Regression mit der Gruppe als kategorialem Prädiktor, \texttt{lm(y \textasciitilde{} gruppe)} (Kapitel~\ref{ch: regression}): Beide liefern denselben t-Wert (bis auf das Vorzeichen, das von der Reihenfolge der Gruppen abhängt) und denselben p-Wert. Zweitens, und noch wichtiger: Sind die Beobachtungen gepaart?\marginnote{Gepaart: jede Beobachtung hat genau einen Partner in der anderen Gruppe (z.B. derselbe Patient).} Gepaart heißt, dass zu jeder Beobachtung in der einen Gruppe eine bestimmte Beobachtung in der anderen gehört, etwa dieselbe Person vor und nach einer Behandlung oder zwei Blätter derselben Pflanze. Bei gepaarten Daten vergleicht man die Differenzen innerhalb der Paare, und das ist viel genauer, weil die Unterschiede zwischen den Individuen herausfallen.
 
-Ein klassisches Beispiel sind Daten von \citet{Cushny-actionopticalisomers-1905}, die \citet{Student-probableerrormean-1908} verwendet hat, um den t-Test einzuführen. Sie zeigen die Wirkung zweier Schlafmittel (zusätzliche Stunden Schlaf im Vergleich zur Kontrolle) an 10 Patienten. Jeder Patient hat beide Mittel erhalten, die Daten sind also gepaart (Abb.~\ref{fig: Student Sleep Data}).
+\label{ds: sleep}\marginnote{Datensatz \texttt{sleep}: zusätzlicher Schlaf in Stunden (\texttt{extra}) von 10 Patienten unter zwei Schlafmitteln (\texttt{group}), also 20 Werte; \texttt{ID} bezeichnet den Patienten. Trotz des Namens ist \texttt{group} das Mittel, nicht eine Gruppe von Personen. In R enthalten.}Ein klassisches Beispiel sind Daten von \citet{Cushny-actionopticalisomers-1905}, die \citet{Student-probableerrormean-1908} verwendet hat, um den t-Test einzuführen. Sie zeigen die Wirkung zweier Schlafmittel (zusätzliche Stunden Schlaf im Vergleich zur Kontrolle) an 10 Patienten. Jeder Patient hat beide Mittel erhalten, die Daten sind also gepaart (Abb.~\ref{fig: Student Sleep Data}).
 
 \begin{figure}[htbp]
 \begin{center}
@@ -1507,7 +1507,7 @@ w <- wilcox.test(weight ~ group, exact = FALSE,
 w$p.value
 @
 
-Der Rangtest vergleicht hier die Kontrolle mit Behandlung 1 der PlantGrowth-Daten\marginnote{Datensatz \texttt{PlantGrowth}: Trockengewicht von je 10 Pflanzen unter einer Kontrolle (\texttt{ctrl}) und zwei Behandlungen (\texttt{trt1}, \texttt{trt2}), aus \citet{Dobson-IntroductionStatisticalModelling-1983}. In R enthalten.} und findet keinen signifikanten Unterschied ($p = \Sexpr{sprintf("%.2f", w$p.value)}$).
+Der Rangtest vergleicht hier die Kontrolle mit Behandlung 1 der PlantGrowth-Daten\label{ds: PlantGrowth}\marginnote{Datensatz \texttt{PlantGrowth}: Trockengewicht von je 10 Pflanzen unter einer Kontrolle (\texttt{ctrl}) und zwei Behandlungen (\texttt{trt1}, \texttt{trt2}), aus \citet{Dobson-IntroductionStatisticalModelling-1983}. In R enthalten.} und findet keinen signifikanten Unterschied ($p = \Sexpr{sprintf("%.2f", w$p.value)}$).
 
 \section{Einseitige und zweiseitige Tests}\label{sec: einseitig}
 
@@ -2468,7 +2468,7 @@ legend("topleft", c("Wind 5 mph", "Wind 10 mph", "Wind 15 mph"), col = wcol, lwd
 
 Ist der Koeffizient der Interaktion positiv, wird die Steigung von $x_1$ mit höheren Werten von $x_2$ größer; ist er negativ, wird sie kleiner. Im Beispiel ist die Interaktion negativ: Je windiger es ist, desto schwächer steigt das Ozon mit der Temperatur (Abb.~\ref{fig: interaktion}). Bei der Interpretation muss man aber aufpassen: Sobald eine Interaktion im Modell ist, beschreibt der Koeffizient von $x_1$ den Effekt von $x_1$ bei $x_2 = 0$. Im Beispiel wäre das der Temperatureffekt bei völliger Windstille, also außerhalb der Daten (der schwächste gemessene Wind liegt bei gut 2 Meilen pro Stunde). Umgekehrt beschreibt der Koeffizient für \texttt{Wind} jetzt den Windeffekt bei einer Temperatur von 0 Grad Fahrenheit, weit unterhalb aller Messungen. Deshalb ist er hier sogar positiv, obwohl der Wind das Ozon im größten Teil des Datenbereichs senkt (nach dem Modell erst ab etwa \Sexpr{round(-coef(lm(Ozone ~ Temp * Wind, data = aq))["Wind"] / coef(lm(Ozone ~ Temp * Wind, data = aq))["Temp:Wind"])} Grad Fahrenheit), und das ist kein Widerspruch. Aus diesem Grund ist es oft sinnvoll, die Prädiktoren vorher zu zentrieren (den Mittelwert abzuziehen). Dann beschreiben die Haupteffekte die Effekte bei mittleren Bedingungen.
 
-\paragraph{Interaktion zweier Faktoren.} In Experimenten sind die Prädiktoren oft kategorial, etwa die Faktoren eines faktoriellen Versuchs (Abschnitt~\ref{sec: faktoriell}). Ein klassisches Beispiel ist der Datensatz \texttt{ToothGrowth}: Gemessen wurde die Länge der zahnbildenden Zellen (Odontoblasten) von 60 Meerschweinchen, die Vitamin C in einer von drei Dosen (0.5, 1 oder 2\,mg pro Tag) und auf einem von zwei Wegen erhielten, als Orangensaft (OJ) oder als reine Ascorbinsäure (VC). Ein Modell mit Interaktion schreibt man genauso wie oben:
+\paragraph{Interaktion zweier Faktoren.} In Experimenten sind die Prädiktoren oft kategorial, etwa die Faktoren eines faktoriellen Versuchs (Abschnitt~\ref{sec: faktoriell}). Ein klassisches Beispiel ist der Datensatz \texttt{ToothGrowth}: Gemessen wurde die Länge der zahnbildenden Zellen (Odontoblasten) von 60 Meerschweinchen, die Vitamin C in einer von drei Dosen (0.5, 1 oder 2\,mg pro Tag) und auf einem von zwei Wegen erhielten, als Orangensaft (OJ) oder als reine Ascorbinsäure (VC).\label{ds: ToothGrowth}\marginnote{Datensatz \texttt{ToothGrowth}: Länge der Odontoblasten (\texttt{len}), Verabreichungsweg (\texttt{supp}) und Dosis in mg pro Tag (\texttt{dose}) von 60 Meerschweinchen \citep{Crampton-GrowthOdontoblastsIncisor-1947}. In R enthalten.} Ein Modell mit Interaktion schreibt man genauso wie oben:
 
 <<>>=
 m_tg <- lm(len ~ supp * factor(dose), data = ToothGrowth)
@@ -3023,7 +3023,7 @@ Poisson-Regression & Zählungen & Poisson & Log & \texttt{glm(y \textasciitilde\
 
 \section{Binäre Daten: logistische Regression}\label{sec: logistisch}
 
-\marginnote{Datensatz \texttt{TitanicSurvival} (Paket \texttt{carData}): Überleben, Geschlecht, Alter und Klasse von 1309 Passagieren der Titanic (1912); bei 263 fehlt das Alter.}Die logistische Regression ist die Standardoption für binäre Daten (0/1, anwesend/abwesend, überlebt/tot, infiziert/nicht infiziert). Sie nimmt an, dass die Beobachtungen binomialverteilt sind (Münzwurf-Modell), wobei die Wahrscheinlichkeit $p$ für eine 1 vom linearen Prädiktor abhängt. Als Link verwendet man den Logit (Abschnitt~\ref{sec: glm-bausteine}). Dasselbe Modell eignet sich auch für Daten der Form „$k$ von $n$“, zum Beispiel 7 von 10 Samen gekeimt; in R gibt man die abhängige Variable dann als \texttt{cbind(gekeimt, nicht\_gekeimt)} an.
+\label{ds: TitanicSurvival}\marginnote{Datensatz \texttt{TitanicSurvival}: Überleben, Geschlecht, Alter und Klasse von 1309 Passagieren der Titanic (1912); bei 263 fehlt das Alter. Teil eines größeren, von Thomas Cason zusammengestellten Datensatzes (\texttt{titanic3}, verbreitet von Frank Harrell). In R im Paket \texttt{carData}.}Die logistische Regression ist die Standardoption für binäre Daten (0/1, anwesend/abwesend, überlebt/tot, infiziert/nicht infiziert). Sie nimmt an, dass die Beobachtungen binomialverteilt sind (Münzwurf-Modell), wobei die Wahrscheinlichkeit $p$ für eine 1 vom linearen Prädiktor abhängt. Als Link verwendet man den Logit (Abschnitt~\ref{sec: glm-bausteine}). Dasselbe Modell eignet sich auch für Daten der Form „$k$ von $n$“, zum Beispiel 7 von 10 Samen gekeimt; in R gibt man die abhängige Variable dann als \texttt{cbind(gekeimt, nicht\_gekeimt)} an.
 
 Ein Beispiel mit den Daten der Titanic-Passagiere: Wie hing die Überlebenswahrscheinlichkeit von Geschlecht und Alter ab? Der Logit-Link wird in R automatisch gewählt, wenn man die Binomialverteilung angibt.
 
@@ -3042,7 +3042,7 @@ Die Regressionstabelle sieht aus wie bei der linearen Regression. Den größten 
 
 Die Poisson-Regression ist die Standardoption für Zähldaten. Zähldaten sind nie negativ, ihr Erwartungswert muss also positiv sein. Deshalb verwendet man den Log-Link (Abschnitt~\ref{sec: glm-bausteine}). R wählt diesen Link wieder automatisch aus, wenn man als Verteilung \texttt{family = poisson} angibt.
 
-Als Beispiel dienen Beobachtungen zur Fütterung von Jungvögeln: Hängt die Zahl der Futterstücke, die ein Jungvogel von den Eltern erhält, von seiner Attraktivität ab, wie sie die Beobachter eingeschätzt haben?
+Als Beispiel dienen Beobachtungen zur Fütterung von Jungvögeln: Hängt die Zahl der Futterstücke, die ein Jungvogel von den Eltern erhält, von seiner Attraktivität ab, wie sie die Beobachter eingeschätzt haben?\label{ds: birdfeeding}\marginnote{Datensatz \texttt{birdfeeding}: Zahl der Futterstücke (\texttt{feeding}) und eingeschätzte Attraktivität auf einer Skala von 1 bis 5 (\texttt{attractiveness}) von 25 Jungvögeln. Quelle: Kursmaterial \texttt{biometry.github.io/APES}. Im Paket \texttt{EcoData}, das man von GitHub installiert (\texttt{TheoreticalEcology/EcoData}).}
 
 <<>>=
 library(EcoData)   # enthält den Datensatz birdfeeding
@@ -4210,6 +4210,30 @@ c) Tiere in einem Glas sind nicht unabhängig; wird die Behandlung pro Glas zuge
 d) Mit vier Endpunkten steigt die Wahrscheinlichkeit, dass mindestens einer zufällig signifikant wird (multiples Testen, Abschnitt~\ref{sec: multiples Testen}). Man legt vorab einen Hauptendpunkt fest (hier das Wachstum), am besten in einer Vorregistrierung, und korrigiert für die übrigen oder berichtet sie als explorativ.\\
 e) Ein nicht signifikantes Ergebnis zeigt keine Unbedenklichkeit. Das Konfidenzintervall schließt eine Abnahme um bis zu 0.26\,mm ein, also auch den als relevant definierten Effekt von 0.2\,mm. Besser: „Das Wachstum war mit Fungizid im Mittel um 0.12\,mm geringer (95\,\%-CI $-0.26$ bis $+0.02$\,mm, $p = 0.09$). Eine biologisch relevante Abnahme können wir nicht ausschließen.“}
 
+
+\chapter*{Verwendete Datensätze}\addcontentsline{toc}{chapter}{Verwendete Datensätze}
+
+Die Beispiele im Skript verwenden die folgenden Datensätze. Eine Beschreibung mit Quelle steht jeweils in der Randnotiz auf der angegebenen Seite. „R“ heißt, dass der Datensatz in R enthalten ist; die Beschreibung erhält man dort mit einem Fragezeichen vor dem Namen, z.B. \texttt{?airquality}.
+
+\begin{table}[h]
+\footnotesize
+\begin{tabular}{@{}lp{4.6cm}lr@{}}
+\toprule
+Datensatz & Inhalt & Paket & Seite \\
+\midrule
+\texttt{anscombe} & Anscombe-Quartett: vier erfundene Datensätze & R & \pageref{ds: anscombe} \\
+\texttt{airquality} & Luftqualität in New York, Mai bis September 1973 & R & \pageref{ds: airquality} \\
+\texttt{co2} & CO$_2$-Konzentration am Mauna Loa, 1959--1997 & R & \pageref{ds: co2} \\
+\texttt{UCBAdmissions} & Zulassungen in Berkeley 1973 nach Geschlecht & R & \pageref{ds: UCBAdmissions} \\
+\texttt{iris} & Blütenmaße dreier Iris-Arten & R & \pageref{ds: iris} \\
+\texttt{sleep} & zusätzlicher Schlaf unter zwei Schlafmitteln & R & \pageref{ds: sleep} \\
+\texttt{PlantGrowth} & Pflanzengewicht unter Kontrolle und zwei Behandlungen & R & \pageref{ds: PlantGrowth} \\
+\texttt{ToothGrowth} & Vitamin C und Zahnwachstum bei Meerschweinchen & R & \pageref{ds: ToothGrowth} \\
+\texttt{TitanicSurvival} & Überleben der Passagiere der Titanic & \texttt{carData} & \pageref{ds: TitanicSurvival} \\
+\texttt{birdfeeding} & Fütterung von Jungvögeln & \texttt{EcoData} & \pageref{ds: birdfeeding} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 % Literaturverzeichnis aus der fertigen .bbl-Datei (gleicher Ordner)
 \renewcommand\bibsection{\chapter*{\bibname}\addcontentsline{toc}{chapter}{\bibname}}

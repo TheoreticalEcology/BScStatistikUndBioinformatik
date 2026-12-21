@@ -2,7 +2,7 @@
 
 \usepackage[T1]{fontenc}\renewcommand{\ttdefault}{lmtt}
 \usepackage[utf8]{inputenc}
-\usepackage[ngerman,shorthands=off]{babel}
+\usepackage[english,ngerman,shorthands=off]{babel}
 
 \usepackage{color}
 \usepackage{xcolor}
@@ -20,8 +20,10 @@
 %\usepackage{natbib} 
 
 \usepackage{mdframed}
-\mdfsetup{innertopmargin=8pt, innerbottommargin=8pt, innerleftmargin=10pt, innerrightmargin=10pt, skipabove=14pt, skipbelow=14pt, needspace=12\baselineskip, startinnercode={\setlength{\parindent}{0pt}\setlength{\parskip}{3pt}\emergencystretch=3em}}
+% Kästen im Flattersatz wie der Haupttext (sonst dehnt TeX in schmalen Kästen nur die Abstände um =, ≤, ≈)
+\mdfsetup{innertopmargin=8pt, innerbottommargin=8pt, innerleftmargin=10pt, innerrightmargin=10pt, skipabove=14pt, skipbelow=14pt, needspace=5\baselineskip, startinnercode={\RaggedRight\setlength{\parindent}{0pt}\setlength{\parskip}{3pt}\emergencystretch=3em}}
 \usepackage{mdwlist}
+\usepackage{placeins}
 
 \usepackage[]{hyperref}
 \makeatletter % tufte-book setzt keinen hyperref-Anker in \@caption (Links sprangen zum Abschnitt)
@@ -110,8 +112,17 @@ library(knitr)
 options(width = 64)
 opts_knit$set(tidy = T, fig=TRUE, fig.height = 4, fig.width=4, fig.align='center')
 render_listings()
+# Negative Zahlen aus \Sexpr mit echtem Minuszeichen statt Bindestrich (im Text wie in $...$)
+local({
+  alt <- knit_hooks$get("inline")
+  knit_hooks$set(inline = function(x) {
+    neg <- is.numeric(x) && length(x) == 1 && !is.na(x) && x < 0
+    x <- alt(if (neg) -x else x)
+    if (neg) paste0("\\ensuremath{-}", x) else gsub("(?<![\\w.])-(?=[0-9.])", "\\\\ensuremath{-}", x, perl = TRUE)
+  })
+})
 # Paneltitel einheitlich nicht fett; Schrift Pagella (siehe unten)
-knit_hooks$set(pars = function(before, options, envir) if (before) par(font.main = 1, family = "Pagella"))
+knit_hooks$set(pars = function(before, options, envir) if (before) par(font.main = 1, cex.main = 1, family = "Pagella"))
 opts_chunk$set(pars = TRUE)
 # Einheitliche Schriftgröße in R-Abbildungen: R-Punktgröße so wählen, dass die
 # Schrift nach dem Skalieren auf die Ausgabebreite etwa 9 pt groß ist
@@ -209,7 +220,7 @@ set.seed(123)
 \raggedbottom
 \setlength{\textfloatsep}{14pt plus 3pt minus 4pt}
 \renewcommand{\topfraction}{0.85}\renewcommand{\bottomfraction}{0.7}\renewcommand{\textfraction}{0.12}\renewcommand{\floatpagefraction}{0.7}
-\hyphenation{Kon-fi-denz-in-ter-vall Kon-fi-denz-in-ter-val-le Kon-fi-denz-in-ter-valls Kon-fi-denz-band Wahr-schein-lich-keit Wahr-schein-lich-kei-ten Vor-her-sa-ge-in-ter-vall}
+\hyphenation{Kon-fi-denz-in-ter-vall Kon-fi-denz-in-ter-val-le Kon-fi-denz-in-ter-valls Kon-fi-denz-band Wahr-schein-lich-keit Wahr-schein-lich-kei-ten Vor-her-sa-ge-in-ter-vall De-sign De-signs False}
 
 \begin{document}
 %\SweaveOpts{concordance=TRUE} % don't activate this for knitr
@@ -410,7 +421,7 @@ Kennzahlen\marginnote{Lage: Mittelwert, Median. Streuung: Varianz, Standardabwei
 \begin{figure}[!t]
 \begin{center}
 <<k3-anscombe, echo=FALSE, fig.width=5.2, fig.height=4.5>>=
-par(mfrow = c(2, 2), mar = c(3.5, 3.5, 1.8, 0.5), mgp = c(2.2, 0.7, 0), las = 1, cex = 0.95, cex.main = 1)
+par(mfrow = c(2, 2), mar = c(3.5, 3.5, 1.8, 0.5), mgp = c(2.2, 0.7, 0), las = 1, cex = 1, cex.main = 1)
 for (i in 1:4) {
   x <- anscombe[[paste0("x", i)]]; y <- anscombe[[paste0("y", i)]]
   m <- lm(y ~ x)
@@ -553,7 +564,7 @@ Korrelationskoeffizienten gibt es in zwei wichtigen Gruppen:
 library(mvtnorm)
 
 MyPlot <- function(xy, xlim = c(-4, 4), ylim = c(-4, 4), eps = 1e-15) {
-   title = round(cor(xy[,1], xy[,2]), 1)
+   title = sub("-", "\u2212", round(cor(xy[,1], xy[,2]), 1))  # echtes Minuszeichen
    if (sd(xy[,2]) < eps) title = "n. d." # corr. coeff. is undefined
    plot(xy, main = title, xlab = "", ylab = "", cex.main = 1.5, font.main = 1,
         col = "steelblue", pch = 16, cex = 0.3,
@@ -623,12 +634,12 @@ Others <- function(n = 1000) {
 
 <<rangkorrelation, echo=FALSE, fig.width=4.6, fig.height=4.4, fig.cap="Pearson-Korrelation $r$ und Spearman-Rangkorrelation $\\rho$ im Vergleich (simulierte Daten, je 50 Punkte). a) Linearer Zusammenhang: beide fast gleich. b) Monotoner, gekrümmter Zusammenhang: die Rangkorrelation ist höher. c) Kein Zusammenhang bis auf einen extremen Punkt (rechts oben): $r$ ist deutlich positiv, $\\rho$ nahe null. d) U-förmiger Zusammenhang: beide nahe null.\\label{fig: rangkorrelation}">>=
 set.seed(5); n <- 50
-par(mfrow = c(2, 2), mar = c(0.5, 0.5, 2.5, 0.5), las = 1, cex = 0.85)
+par(mfrow = c(2, 2), mar = c(0.5, 0.5, 2.5, 0.5), las = 1, cex = 1)
 zeichne <- function(x, y, titel) {
   plot(x, y, pch = 16, col = adjustcolor("steelblue", 0.7), xaxt = "n", yaxt = "n",
        xlab = "", ylab = "",
-       main = sprintf("%s\nr = %.2f, \u03c1 = %.2f", titel, cor(x, y),
-                      cor(x, y, method = "spearman")))
+       main = gsub("-(?=[0-9])", "\u2212", perl = TRUE, sprintf("%s\nr = %.2f, \u03c1 = %.2f", titel, cor(x, y),
+                      cor(x, y, method = "spearman"))))
 }
 x <- rnorm(n); zeichne(x, x + rnorm(n, 0, 0.5), "a) linear")
 x <- runif(n, 0, 4); zeichne(x, exp(1.3 * x) + rnorm(n, 0, 1), "b) monoton gekrümmt")
@@ -669,18 +680,18 @@ Ob die Unterschiede zwischen den Gruppen größer sind, als man durch Zufall erw
 
 Eine \emph{Kontingenztabelle} (auch Kreuztabelle) zählt, wie oft die Kombinationen der Kategorien zweier Variablen vorkommen, etwa wie oft rote, gelbe und blaue Blüten jeweils von Bienen, Hummeln oder Schwebfliegen besucht werden. Darstellen kann man sie als Balkendiagramm, und zwar auf drei Arten (Abb.~\ref{fig: balken-zwei}).\label{ds: UCBAdmissions}\marginnote{Datensatz \texttt{UCBAdmissions}: 4526 Bewerbungen um einen Studienplatz im Graduiertenstudium in den sechs größten Departments der University of California, Berkeley, im Jahr 1973, ausgezählt nach Zulassung, Geschlecht und Department \citep{Bickel-SexBiasGraduate-1975}. In R enthalten.} Im gruppierten Diagramm stehen die Balken nebeneinander, und man kann die absoluten Häufigkeiten gut vergleichen (a). Im gestapelten Diagramm stehen sie übereinander; die Höhe des Stapels zeigt dann zusätzlich die Gesamtzahl jeder Gruppe (b). Skaliert man jeden Stapel auf 100\,\%, sieht man direkt die Anteile (c), zum Beispiel den Anteil der Zugelassenen bei Männern und Frauen im unten beschriebenen Berkeley-Datensatz, auch wenn die Gruppen verschieden groß sind.
 
-<<balken-zwei, echo=FALSE, fig.width=6.4, fig.height=3, fig.cap="Zwei kategoriale Variablen: Zulassung nach Geschlecht an der University of California, Berkeley, im Jahr 1973 (Datensatz UCBAdmissions, alle sechs Departments zusammen). a) Gruppiertes Balkendiagramm der Anzahlen, b) gestapeltes Balkendiagramm der Anzahlen, c) gestapeltes Balkendiagramm der Anteile (jeder Stapel auf 100\\,\\% skaliert).\\label{fig: balken-zwei}">>=
+<<balken-zwei, echo=FALSE, fig.width=6.4, fig.height=3, fig.cap="Zwei kategoriale Variablen: Zulassung nach Geschlecht an der University of California, Berkeley, im Jahr 1973 (Datensatz \\texttt{UCBAdmissions}, alle sechs Departments zusammen). a) Gruppiertes Balkendiagramm der Anzahlen, b) gestapeltes Balkendiagramm der Anzahlen, c) gestapeltes Balkendiagramm der Anteile (jeder Stapel auf 100\\,\\% skaliert).\\label{fig: balken-zwei}">>=
 tab <- margin.table(UCBAdmissions, c(1, 2))
-par(mfrow = c(1, 3), mar = c(3, 4, 2, 0.5), las = 1, font.main = 1, cex = 0.85)
+par(mfrow = c(1, 3), mar = c(3, 4, 2, 0.5), las = 1, font.main = 1, cex = 1)
 bc <- c("steelblue", "grey80")
 barplot(tab, beside = TRUE, col = bc, border = NA,
-        names.arg = c("Männer", "Frauen"), ylab = "Anzahl Bewerbungen",
+        names.arg = c("Männer", "Frauen"), cex.names = 0.85, ylab = "Anzahl Bewerbungen",
         ylim = c(0, 1.45 * max(tab)), main = "a) gruppiert")
 legend("topleft", c("zugelassen", "abgelehnt"), fill = bc, border = NA,
        bty = "n", cex = 0.85)
-barplot(tab, col = bc, border = NA, names.arg = c("Männer", "Frauen"),
-        ylab = "", main = "b) gestapelt")
-barplot(prop.table(tab, 2), col = bc, border = NA,
+barplot(tab, col = bc, border = NA, names.arg = c("Männer", "Frauen"), cex.names = 0.85,
+        space = 0.5, ylab = "", main = "b) gestapelt")
+barplot(prop.table(tab, 2), col = bc, border = NA, cex.names = 0.85, space = 0.5,
         names.arg = c("Männer", "Frauen"), ylab = "Anteil", main = "c) Anteile")
 @
 
@@ -737,7 +748,7 @@ arrows(0, 0, ladung[, 1], ladung[, 2], length = 0.08,
 namen <- c("Kelchblatt-Länge", "Kelchblatt-Breite",
            "Kronblatt-Länge", "Kronblatt-Breite")
 # Beschriftung neben dem Pfeilende, auf weißem Grund
-lx <- ladung[, 1] + c(0.1, 0, 0.1, 0.1); ly <- ladung[, 2] + c(-0.25, -0.25, 0.25, -0.05)
+lx <- ladung[, 1] + c(0.1, 0, 0.1, 0.1); ly <- ladung[, 2] + c(-0.25, -0.25, 0.3, -0.3)
 ax <- c(0, 0.5, 0, 0)
 w <- strwidth(namen, cex = 0.8); h <- strheight(namen, cex = 0.8)
 rect(lx - ax * w - 0.05, ly - h, lx + (1 - ax) * w + 0.05, ly + h,
@@ -972,7 +983,7 @@ Neben Bernoulli- und Binomialverteilung gibt es eine ganze Reihe weiterer Vertei
 \begin{center}
 <<k4-verteilungen, echo=FALSE, fig.width=7, fig.height=6.5, fig.wide=TRUE>>=
 cols <- c("black", "steelblue", "tomato", "goldenrod3")
-par(mfrow = c(3, 3), mar = c(3.4, 3.8, 1.8, 0.5), mgp = c(2.2, 0.6, 0), las = 1, cex = 0.9)
+par(mfrow = c(3, 3), mar = c(3.4, 3.8, 1.8, 0.5), mgp = c(2.2, 0.6, 0), las = 1, cex = 0.9)  # neun Felder: etwas kleiner
 
 # Hilfsfunktion für diskrete Verteilungen: senkrechte Striche,
 # leicht seitlich versetzt, damit sich die Verteilungen nicht verdecken
@@ -1052,7 +1063,7 @@ legend("topright", legend = c("Form 1 (Exponential)", "Form 2", "Form 5"),
        col = cols[1:3], lwd = 2, bty = "n")
 
 curve(dbeta(x, 0.5, 0.5), from = 0.001, to = 0.999, n = 501, lwd = 2,
-      col = cols[1], ylim = c(0, 4.5), xlab = "x", ylab = "Dichte",
+      col = cols[1], ylim = c(0, 6), xlab = "x", ylab = "Dichte",
       main = "Beta(a, b)")
 curve(dbeta(x, 1, 1), from = 0, to = 1, n = 501, lwd = 2, col = cols[2],
       add = TRUE)
@@ -1100,7 +1111,7 @@ axis(1, at = 1:3, labels = lam)
 for (i in 1:3) points(jitter(rep(i, 200), amount = 0.25), rpois(200, lam[i]),
                       pch = 16, cex = 0.4, col = adjustcolor("steelblue", 0.6))
 m <- seq(0, 20, length.out = 200)
-plot(m, m, type = "l", lwd = 2, col = "steelblue", las = 1, ylim = c(0, 20),
+plot(m, m, type = "l", lwd = 2, col = "steelblue", las = 1, ylim = c(0, 26),
      xlab = "Mittelwert", ylab = "Varianz", main = "b) Varianz gegen Mittelwert")
 lines(m, m * (1 - m / 20), lwd = 2, col = "tomato")
 abline(h = 4, lwd = 2, lty = 2)
@@ -1118,7 +1129,7 @@ Das erklärt zweierlei. Erstens, warum Merkmale, die von vielen kleinen Einflüs
 \begin{center}
 <<clt, echo=FALSE, fig.height=2.6, fig.width=6>>=
 set.seed(1)
-par(mfrow = c(1, 3), mar = c(4, 4, 2, 0.5), las = 1, cex = 0.9, cex.main = 1)
+par(mfrow = c(1, 3), mar = c(4, 4, 2, 0.5), las = 1, cex = 0.9, cex.main = 1)  # sonst Feldtitel abgeschnitten
 br <- seq(0, 12, by = 0.1)
 hist(rexp(10000), breaks = br, xlim = c(0, 4), freq = FALSE, main = "Einzelwerte",
      xlab = "x", ylab = "Dichte", col = "steelblue", border = "white")
@@ -1159,7 +1170,6 @@ Ob parametrisch oder nichtparametrisch, am Ende erhalten wir ein Modell, das es 
 \begin{equation}
 p(D_{obs} \mid M, \theta)
 \end{equation}
-
 gegeben unsere Modellannahmen $M$ und gegebenenfalls die Parameter $\theta$. Diese Größe ist der Ausgangspunkt für alle Verfahren der schließenden Statistik, die wir im Folgenden kennenlernen.
 
 \section{Drei Wege zu statistischen Schlüssen}\label{sec: inferenz}
@@ -1279,7 +1289,6 @@ Allgemein definieren wir den p-Wert \marginnote{p-Wert: Wahrscheinlichkeit, unte
 \begin{equation}
 p := p(T(d) \geq T(D_{obs}) \mid H_0)
 \end{equation}
-
 als die Wahrscheinlichkeit, die beobachteten oder noch extremere Daten (gemessen an der Teststatistik $T$) zu erhalten, wenn $H_0$ wahr ist (siehe Abb.~\ref{fig: teststatistik}). Dabei ist $D_{obs}$ unser beobachteter Datensatz und $d$ ein Datensatz, wie er unter $H_0$ entstehen könnte, etwa eine der Neuaufteilungen im Permutationstest. Was „extremer“ heißt, legt die Teststatistik fest: Sie misst, wie stark die Daten von $H_0$ abweichen. Ist $T$ eine Differenz mit Vorzeichen, wie im Keimungsbeispiel, zählen bei dieser Formel nur große positive Werte als extrem (einseitiger Test). Meist testet man aber zweiseitig, d.h., Abweichungen in beide Richtungen zählen, und man vergleicht den Betrag $|T|$ (Abb.~\ref{fig: teststatistik}, rechts; mehr dazu in Abschnitt~\ref{sec: einseitig}).
 
 
@@ -1354,13 +1363,13 @@ points(rep(1, 10), x1, pch = 16, col = "steelblue"); points(rep(2, 10), x2, pch 
 \end{figure}
 
 <<eval=FALSE>>=
-## ungepaart (Welch-Test): hier falsch,
-## weil die Werte nicht unabhängig sind
+# ungepaart (Welch-Test): hier falsch,
+# weil die Werte nicht unabhängig sind
 t.test(extra ~ group, data = sleep)
 @
 
 <<>>=
-## gepaarter t-Test (dieselben 10 Patienten in beiden Gruppen)
+# gepaarter t-Test (dieselben 10 Patienten in beiden Gruppen)
 with(sleep, t.test(extra[group == 2], extra[group == 1],
                    paired = TRUE))
 @
@@ -1397,7 +1406,7 @@ Der einseitige Test ist also empfindlicher für Effekte in der vorhergesagten Ri
 
 Warum die Regel $p \leq \alpha$ sinnvoll ist, sieht man, wenn man sich überlegt, was bei ihrer Anwendung passiert. Zuerst: Wie oft wird ein Ergebnis signifikant, wenn $H_0$ wahr ist? Ein genauer Blick auf die Definition zeigt: in einem Anteil $\alpha$ aller Fälle, denn so ist der p-Wert definiert (Abb.~\ref{fig: pverteilung}, links). Ein solches falsch positives Ergebnis nennt man Typ-I-Fehler.\marginnote{Typ-I-Fehler (falsch positiv): $H_0$ stimmt, wird aber abgelehnt. Rate = $\alpha$.} \textbf{Die Typ-I-Fehlerrate ist also $\alpha$ (bei diskreten Tests höchstens $\alpha$)}. 
 
-Die andere Möglichkeit, einen falschen Schluss zu ziehen, ist, dass der Test nicht signifikant wird, obwohl $H_0$ falsch ist. Das nennt man ein falsch negatives Ergebnis oder Typ-II-Fehler, seine Rate bezeichnet man mit $\beta$. Die Gegenwahrscheinlichkeit $1-\beta$, also die Wahrscheinlichkeit, ein signifikantes Ergebnis zu erhalten, wenn $H_0$ nicht wahr ist, nennt man die Teststärke (engl. power).\marginnote{Typ-II-Fehler (falsch negativ): $H_0$ ist falsch, wird aber nicht abgelehnt. Teststärke = $1-\beta$.} Die Typ-II-Fehlerrate ist im Allgemeinen nicht bekannt, kann aber berechnet werden, wenn man den datengenerierenden Prozess, die Stichprobengröße und $\alpha$ kennt. Sie nimmt ab, die Teststärke steigt also, mit größerer Effektstärke, mehr Daten, größerem $\alpha$ und weniger Streuung (Rauschen). Einen Überblick über die beiden Fehler gibt Abb.~\ref{fig: Error Types}. In der Medizin, etwa bei diagnostischen Tests, heißt die Rate richtig positiver Ergebnisse $1-\beta$ auch Sensitivität (engl. sensitivity) und die Rate richtig negativer Ergebnisse $1-\alpha$ Spezifität (engl. specificity).
+Die andere Möglichkeit, einen falschen Schluss zu ziehen, ist, dass der Test nicht signifikant wird, obwohl $H_0$ falsch ist. Das nennt man ein falsch negatives Ergebnis oder Typ-II-Fehler, seine Rate bezeichnet man mit $\beta$. Die Gegenwahrscheinlichkeit $1-\beta$, also die Wahrscheinlichkeit, ein signifikantes Ergebnis zu erhalten, wenn $H_0$ nicht wahr ist, nennt man die \textbf{Teststärke} (engl. power, auch im Deutschen oft „Power“).\marginnote{Typ-II-Fehler (falsch negativ): $H_0$ ist falsch, wird aber nicht abgelehnt. Teststärke = $1-\beta$.} Die Typ-II-Fehlerrate ist im Allgemeinen nicht bekannt, kann aber berechnet werden, wenn man den datengenerierenden Prozess, die Stichprobengröße und $\alpha$ kennt. Sie nimmt ab, die Teststärke steigt also, mit größerer Effektstärke, mehr Daten, größerem $\alpha$ und weniger Streuung (Rauschen). Einen Überblick über die beiden Fehler gibt Abb.~\ref{fig: Error Types}. In der Medizin, etwa bei diagnostischen Tests, heißt die Rate richtig positiver Ergebnisse $1-\beta$ auch Sensitivität (engl. sensitivity) und die Rate richtig negativer Ergebnisse $1-\alpha$ Spezifität (engl. specificity).
 
 \begin{figure}[htb]
 \begin{center}
@@ -1535,7 +1544,8 @@ Bei 15 von 30 gegenüber 10 von 30 ist der Unterschied übrigens nicht signifika
 
 <<warning=FALSE>>=
 w <- wilcox.test(weight ~ group, exact = FALSE,
-                 data = droplevels(subset(PlantGrowth, group != "trt2")))
+                 data = droplevels(subset(PlantGrowth,
+                                          group != "trt2")))
 w$p.value
 @
 
@@ -1760,7 +1770,7 @@ Bei nicht zu kleinen Stichproben erhält man ein ungefähres 95\,\%-Konfidenzint
 pg <- split(PlantGrowth$weight, PlantGrowth$group)
 m  <- sapply(pg, mean); s <- sapply(pg, sd); n <- sapply(pg, length)
 se <- s / sqrt(n); ki <- qt(0.975, n - 1) * se
-par(mfrow = c(1, 3), mar = c(3, 4, 2, 0.5), las = 1, font.main = 1, cex = 0.85)
+par(mfrow = c(1, 3), mar = c(3, 4, 2, 0.5), las = 1, font.main = 1, cex = 1)
 for (art in c("SD", "SE", "95%-CI")) {
   w <- switch(art, "SD" = s, "SE" = se, "95%-CI" = ki)
   set.seed(1)
@@ -1902,18 +1912,18 @@ Die Bayes-Formel gilt nicht nur für Hypothesen wie „infiziert“, sondern auc
 <<k6-posterior, echo=FALSE, fig.width=6, fig.height=2.8, fig.cap="Prior mal Likelihood ergibt die Posterior, am Keimungsversuch (15 von 30 Samen gekeimt). Die Likelihood ist so skaliert, dass ihre Fläche 1 ist. a) Mit flachem Prior hat die Posterior genau die Form der Likelihood. b) Mit einem informativen Prior (Betaverteilung mit Mittelwert 0.4, etwa aus früheren Versuchen) liegt die Posterior zwischen Prior und Likelihood und ist schmaler als beide.\\label{fig: prior-posterior}">>=
 pp <- seq(0, 1, length.out = 501)
 lik <- dbeta(pp, 16, 16)
-par(mfrow = c(1, 2), mar = c(4, 4, 2, 0.5), las = 1, font.main = 1, cex = 0.85)
+par(mfrow = c(1, 2), mar = c(4, 4, 2, 0.5), las = 1, font.main = 1, cex = 1)
 for (k in 1:2) {
   pr <- if (k == 1) dbeta(pp, 1, 1) else dbeta(pp, 8, 12)
   po <- if (k == 1) dbeta(pp, 16, 16) else dbeta(pp, 23, 27)
-  plot(NA, xlim = c(0, 1), ylim = c(0, 6.2), xlab = "Keimwahrscheinlichkeit",
+  plot(NA, xlim = c(0, 1), ylim = c(0, 7), xlab = "Keimwahrscheinlichkeit",
        ylab = "Dichte", main = if (k == 1) "a) flacher Prior" else "b) informativer Prior")
   lines(pp, pr, lty = 2, lwd = 2, col = "grey40")
   lines(pp, po, lwd = if (k == 1) 5 else 2, col = "tomato")
   lines(pp, lik, lwd = 2, col = "steelblue")
+  if (k == 1) legend("topleft", c("Prior", "Likelihood", "Posterior"), lty = c(2, 1, 1),
+       lwd = 2, col = c("grey40", "steelblue", "tomato"), bty = "n", cex = 0.85)
 }
-legend("topright", c("Prior", "Likelihood", "Posterior"), lty = c(2, 1, 1),
-       lwd = 2, col = c("grey40", "steelblue", "tomato"), bty = "n", cex = 1)
 @
 
 Hat man dagegen Vorwissen, etwa aus früheren Versuchen, dass die Keimrate dieser Art meist um 0.4 liegt, kann man es als (informativen) Prior ausdrücken (Abb.~\ref{fig: prior-posterior}b). Die Posterior ist dann ein Kompromiss zwischen Vorwissen und Daten: Ihr Mittelwert liegt mit 0.46 zwischen dem des Priors (0.4) und dem MLE (0.5), und ihr 95\,\%-Kredibilitätsintervall reicht von etwa 0.33 bis 0.60. Sie ist schmaler als Prior und Likelihood, weil sie beide Informationsquellen kombiniert. Je mehr Daten man hat, desto schmaler wird die Likelihood und desto weniger Einfluss hat der Prior.
@@ -1928,10 +1938,9 @@ set.seed(1)
 post_d <- rbeta(1e5, 16, 16) - rbeta(1e5, 11, 21)   # flacher Prior für beide Gruppen
 @
 
-\begin{table}[htbp]
-\begin{center}
-\small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\begin{table*}[htbp]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{6.6cm}@{}}
 \toprule
 Verfahren & Ergebnis & Aussage \\
 \midrule
@@ -1940,10 +1949,9 @@ MLE und Konfidenzintervall & Unterschied 0.17, 95\,\%-CI $\Sexpr{round(pt$conf.i
 Bayes (flacher Prior) & Unterschied im Mittel \Sexpr{round(mean(post_d), 2)}, 95\,\%-Kredibilitätsintervall ($\star$ Abschnitt~\ref{sec: kredibilitaet}) $\Sexpr{round(quantile(post_d, 0.025), 2)}$ bis \Sexpr{round(quantile(post_d, 0.975), 2)}; Wahrscheinlichkeit, dass die Keimrate mit Behandlung höher ist: $\approx \Sexpr{round(mean(post_d > 0), 2)}$ & Ein positiver Effekt ist wahrscheinlich, aber nicht sicher. \\
 \bottomrule
 \end{tabular}
-\caption{Drei Antworten auf die Frage, ob die Kältebehandlung die Keimrate erhöht (15 von 30 gegenüber 10 von 30 gekeimten Samen).}
+\caption[][1.2\baselineskip]{Drei Antworten auf die Frage, ob die Kältebehandlung die Keimrate erhöht (15 von 30 gegenüber 10 von 30 gekeimten Samen).}
 \label{tab: keimung}
-\end{center}
-\end{table}
+\end{table*}
 
 Die drei Antworten widersprechen sich nicht, sie beleuchten dieselben Daten von verschiedenen Seiten. Der Test findet keine deutliche Evidenz gegen $H_0$; Schätzung und Posterior zeigen einen plausiblen, aber unsicheren positiven Effekt. 30 Samen pro Gruppe reichen nicht, um ihn nachzuweisen. Nur die Bayes'sche Analyse gibt direkt eine Wahrscheinlichkeit für die Hypothese an, dass die Behandlung hilft, und dafür braucht sie den Prior.
 
@@ -2107,7 +2115,6 @@ Was genau sind die Annahmen einer linearen Regression? Der Zusammenhang ist line
 \begin{equation} \label{eq: residuals}
 \mathrm{res}_i = y_i - (a + b \cdot x_i) \sim \epsilon 
 \end{equation}
-
 nämlich der Unterschied zwischen beobachtetem Wert und Modellvorhersage, normalverteilt sein sollte. Diese Werte $\mathrm{res}_i$ heißen Residuen (engl. residuals). Jeder Datenpunkt hat sein Residuum.\marginnote{Residuum: Beobachtung minus Modellvorhersage. Annahmen prüft man an den Residuen, nicht an den Rohdaten.} 
 
 Wir müssen also die Residuen überprüfen. Da man Residuen erst erhält, wenn man ein Modell angepasst hat, heißt das: Wir können nicht vorab sagen, ob man einen Datensatz mit der linearen Regression auswerten darf. Wir passen das Modell erst einmal an und prüfen dann im Nachhinein an den Residuen, ob das in Ordnung war. Dafür erzeugt R mit \texttt{plot(fit)} vier Diagnoseplots. Als Beispiel nehmen wir das Modell für Ozon in Abhängigkeit von der Temperatur von oben (Abb.~\ref{fig: residuen-echt}):
@@ -2155,7 +2162,7 @@ diagplot <- function(m, welche, main = NULL) {
 
 <<residuen-echt, echo=FALSE, fig.width=6.4, fig.height=5.6, fig.cap="Diagnoseplots für die Regression von Ozon auf Temperatur, mit denselben Inhalten wie \\texttt{plot(fit)} in R. Oben links die Residuen gegen die Vorhersage, oben rechts der Q-Q-Plot, unten links die Streuung der Residuen gegen die Vorhersage (in R: Scale-Location), unten rechts die standardisierten Residuen gegen den Hebel (in R: Residuals vs Leverage). Rote Linien: geglätteter Verlauf bzw. Bezugslinien. Die gestrichelte Kurve oben rechts in diesem Feld markiert eine Cook-Distanz von 0.5 (die Kurve für 1 liegt außerhalb des Bildes). Kein Punkt erreicht sie, keiner hat also einen großen Einfluss (größte Cook-Distanz 0.12).\\label{fig: residuen-echt}">>=
 fit <- lm(Ozone ~ Temp, data = airquality)
-par(mfrow = c(2, 2), mar = c(4.2, 4.5, 2, 1), las = 1, cex.main = 1, font.main = 1, cex = 0.95)
+par(mfrow = c(2, 2), mar = c(4.2, 4.5, 2, 1), las = 1, cex.main = 1, font.main = 1, cex = 1)
 for (i in 1:4) diagplot(fit, i)
 @
 
@@ -2178,7 +2185,7 @@ gut      <- lm(I(1 + 0.5 * x + rnorm(n)) ~ x)
 krumm    <- lm(I(1 + 0.5 * x + 0.15 * (x - 5)^2 + rnorm(n)) ~ x)
 schief   <- lm(I(1 + 0.5 * x + 1.5 * (rexp(n) - 1)) ~ x)
 trichter <- lm(I(1 + 0.5 * x + rnorm(n, sd = 0.2 + 0.3 * x)) ~ x)
-par(mfrow = c(3, 2), mar = c(4.2, 4.5, 2, 1), las = 1, cex.main = 1, font.main = 1, cex = 0.85)
+par(mfrow = c(3, 2), mar = c(4.2, 4.5, 2, 1), las = 1, cex.main = 1, font.main = 1, cex = 1)
 diagplot(gut, 1, "Richtige Form"); diagplot(krumm, 1, "Falsche Form (Bogen)")
 diagplot(gut, 2, "Normalverteilt"); diagplot(schief, 2, "Rechtsschief")
 diagplot(gut, 3, "Konstante Varianz"); diagplot(trichter, 3, "Varianz steigt")
@@ -2344,6 +2351,7 @@ segments(c(0, 25), p(c(0, 25)), c(10, 40), p(c(10, 40)), lwd = 2, lty = 2, col =
 text(17.5, 13.5, "Datenbereich", cex = 0.8, col = "steelblue")
 @
 
+\FloatBarrier % Abb. 7.8 vor der Zusammenfassung ausgeben, nicht mitten im Kasten
 \begin{mdframed}[backgroundcolor=blue!5,rightline=false,leftline=false]
 \textbf{Das Wichtigste in Kürze}
 \begin{itemize}\setlength{\itemsep}{1pt}
@@ -2495,7 +2503,7 @@ Welche der beiden Regressionen die „richtige“ ist, ob man also für den Wind
 
 \section{Interaktionen}\label{sec: interaktion}
 
-Bisher haben wir angenommen, dass sich die Effekte der Variablen einfach addieren. Oft hängt der Effekt einer Variable aber vom Wert einer anderen ab. Dünger wirkt vielleicht nur, wenn genug Wasser da ist, und eine Temperaturerhöhung schadet einer Art nur bei Trockenheit. Eine solche Abhängigkeit nennt man \textbf{Interaktion}.\marginnote{Interaktion: Der Effekt einer Variable hängt vom Wert einer anderen ab.} In R schreibt man \texttt{x1 * x2}; das Modell enthält dann die beiden Haupteffekte und zusätzlich das Produkt $x_1 \cdot x_2$.
+Bisher haben wir angenommen, dass sich die Effekte der Variablen einfach addieren. Oft hängt der Effekt einer Variable aber vom Wert einer anderen ab. Dünger wirkt vielleicht nur, wenn genug Wasser da ist, und eine Temperaturerhöhung schadet einer Art nur bei Trockenheit. Eine solche Abhängigkeit nennt man \textbf{Interaktion}.\marginnote{Interaktion: Der Effekt einer Variable hängt vom Wert einer anderen ab.} In R schreibt man \texttt{x1 * x2}; das Modell enthält dann die beiden \textbf{Haupteffekte}\marginnote{Haupteffekt: Effekt einer Variable allein; mit Interaktion gilt er nur für die Referenzstufe bzw. den Wert 0 der anderen Variable.} (die Terme für $x_1$ und $x_2$ allein) und zusätzlich das Produkt $x_1 \cdot x_2$.
 
 <<>>=
 summary(lm(Ozone ~ Temp * Wind, data = aq))$coefficients
@@ -2540,7 +2548,7 @@ legend("topleft", c("Orangensaft (OJ)", "Ascorbinsäure (VC)"), col = c("tomato"
        lwd = 2, pch = 16, bty = "n", cex = 0.85)
 @
 
-Abb.~\ref{fig: interaktion-faktoren} zeigt, was die Interaktion bedeutet: Die Linien der beiden Darreichungsformen laufen nicht parallel. Bei 0.5 und 1\,mg sind die Zellen mit Orangensaft deutlich länger, bei 2\,mg ist der Unterschied verschwunden. Wie bei metrischen Prädiktoren verändert die Interaktion auch hier die Bedeutung der einzelnen Koeffizienten. Als \textbf{Haupteffekt}\marginnote{Haupteffekt: Effekt eines Faktors allein; mit Interaktion gilt er nur für die Referenzstufe bzw. den Wert 0 der anderen Variable.} bezeichnet man den Effekt eines Faktors für sich genommen. Im Modell mit Interaktion beschreibt der Koeffizient \texttt{suppVC} (\Sexpr{round(coef(m_tg)["suppVC"], 2)}) den Unterschied zwischen Ascorbinsäure und Orangensaft nur bei der Referenzdosis 0.5\,mg. Die Interaktionskoeffizienten geben an, um wie viel sich dieser Unterschied bei den anderen Dosen ändert; bei 2\,mg etwa um \Sexpr{round(coef(m_tg)["suppVC:factor(dose)2"], 2)}, sodass er praktisch null wird. Eine Aussage wie „Ascorbinsäure wirkt schlechter“ gilt also nur für bestimmte Dosen. Bei einer signifikanten Interaktion sollte man die Haupteffekte deshalb nicht allein interpretieren, sondern die Gruppenmittelwerte betrachten.
+Abb.~\ref{fig: interaktion-faktoren} zeigt, was die Interaktion bedeutet: Die Linien der beiden Darreichungsformen laufen nicht parallel. Bei 0.5 und 1\,mg sind die Zellen mit Orangensaft deutlich länger, bei 2\,mg ist der Unterschied verschwunden. Wie bei metrischen Prädiktoren verändert die Interaktion auch hier die Bedeutung der einzelnen Koeffizienten. Im Modell mit Interaktion beschreibt der Koeffizient \texttt{suppVC} (\Sexpr{round(coef(m_tg)["suppVC"], 2)}) den Unterschied zwischen Ascorbinsäure und Orangensaft nur bei der Referenzdosis 0.5\,mg. Die Interaktionskoeffizienten geben an, um wie viel sich dieser Unterschied bei den anderen Dosen ändert; bei 2\,mg etwa um \Sexpr{round(coef(m_tg)["suppVC:factor(dose)2"], 2)}, sodass er praktisch null wird. Eine Aussage wie „Ascorbinsäure wirkt schlechter“ gilt also nur für bestimmte Dosen. Bei einer signifikanten Interaktion sollte man die Haupteffekte deshalb nicht allein interpretieren, sondern die Gruppenmittelwerte betrachten.
 
 \section{Varianzanalyse mit mehreren Prädiktoren}\label{sec: anova-mehrere}
 
@@ -2691,7 +2699,7 @@ Das berühmteste Beispiel sind die Zulassungsdaten der Universität Berkeley aus
 
 Interessant ist die Frage, welche Rolle das Department hier spielt. Das Geschlecht beeinflusst die Wahl des Departments, und das Department beeinflusst die Zulassung. Das Department ist also kein Störfaktor, sondern ein \emph{Mediator}. Welche Analyse richtig ist, hängt dann von der Frage ab. Will man wissen, ob Frauen \emph{bei der Auswahl} benachteiligt wurden, interessiert der direkte Effekt: Man berücksichtigt das Department, und die Antwort ist nein. Das gilt allerdings nur, wenn es keine weiteren Störfaktoren zwischen Department und Zulassung gibt, etwa Unterschiede in der Qualifikation der Bewerberinnen und Bewerber. Will man wissen, ob Frauen \emph{insgesamt} schlechtere Chancen hatten, an der Universität angenommen zu werden, interessiert der totale Effekt, und die Antwort ist ja. Simpsons Paradoxon ist also kein Rechenfehler, sondern ein Hinweis darauf, dass man sich die kausale Struktur genau überlegen muss.
 
-<<k8-simpson, echo=FALSE, fig.width=5.2, fig.height=3.6, fig.cap="Simpsons Paradoxon in den Berkeley-Zulassungsdaten von 1973 (sechs größte Departments, Datensatz UCBAdmissions in R). Zulassungsquote von Frauen (rot) und Männern (blau) je Department, die Fläche der Punkte ist proportional zur Zahl der Bewerbungen. Rechts die Quoten über alle sechs Departments zusammen. Innerhalb der Departments sind die Unterschiede meist klein, in Department A deutlich zugunsten der Frauen, insgesamt wurden Frauen aber deutlich seltener zugelassen, weil sie sich vor allem bei den schwer zugänglichen Departments C bis F beworben hatten.\\label{fig: simpson}">>=
+<<k8-simpson, echo=FALSE, fig.width=5.2, fig.height=3.6, fig.cap="Simpsons Paradoxon in den Berkeley-Zulassungsdaten von 1973 (sechs größte Departments, Datensatz \\texttt{UCBAdmissions} in R). Zulassungsquote von Frauen (rot) und Männern (blau) je Department, die Fläche der Punkte ist proportional zur Zahl der Bewerbungen. Rechts die Quoten über alle sechs Departments zusammen. Innerhalb der Departments sind die Unterschiede meist klein, in Department A deutlich zugunsten der Frauen, insgesamt wurden Frauen aber deutlich seltener zugelassen, weil sie sich vor allem bei den schwer zugänglichen Departments C bis F beworben hatten.\\label{fig: simpson}">>=
 ucb <- UCBAdmissions                         # Admit x Gender x Dept
 zq <- function(tab) tab["Admitted", ] / colSums(tab)
 qd <- sapply(1:6, function(j) zq(ucb[, , j]))   # Zeilen: Male, Female
@@ -2850,7 +2858,7 @@ Als grobe Faustregel kann man sich merken: Will man zwei genestete Modelle mit e
 
 Weil sich das Ergebnis einer multiplen Regression durch die Auswahl der Variablen beeinflussen lässt, kann man, bewusst oder unbewusst, mit der Statistik schummeln. \textbf{p-Hacking} heißt, so lange mit der Analyse zu experimentieren\marginnote{p-Hacking: Analyse so lange variieren, bis $p \leq 0.05$. Erhöht die Rate falsch positiver Ergebnisse.}, bis ein signifikantes Ergebnis herauskommt. Typisch ist: mehrere abhängige Variablen messen und am Ende die „interessanteste“ berichten, erklärende Variablen ein- und ausschließen, bis es passt, Ausreißer selektiv entfernen, nur Teile der Daten auswerten oder weitere Daten erheben, wenn das Ergebnis noch nicht signifikant ist. Jeder einzelne dieser Schritte wirkt harmlos. \citet{Simmons-Falsepositivepsychology-2011} haben aber in Simulationen gezeigt, dass sie zusammen die Rate falsch positiver Ergebnisse weit über die nominellen 5\,\% treiben. Das ist nichts anderes als verdecktes multiples Testen (Abschnitt~\ref{sec: multiples Testen}). Das beste Gegenmittel ist, Hypothese, Variablen und Analyse vor der Datenerhebung festzulegen und aufzuschreiben (Vorregistrierung, Abschnitt~\ref{sec: vorregistrierung}).
 
-\begin{mdframed}[backgroundcolor=black!10,rightline=false,leftline=false,nobreak=true]
+\begin{mdframed}[backgroundcolor=black!10,rightline=false,leftline=false]
 \textbf{Reproduzierbarkeit und gutes wissenschaftliches Arbeiten}\label{sec: reproduzierbarkeit}
 
 Reproduzierbarkeit bedeutet, dass jeder Schritt einer Analyse nachvollziehbar und wiederholbar ist, für andere und auch für einen selbst ein Jahr später. Das ist weniger selbstverständlich, als man denkt. Ein paar Grundsätze helfen sehr.
@@ -2965,8 +2973,6 @@ abline(h = c(0, 1), lty = 3, col = "grey50")
 abline(lm1, col = "tomato", lwd = 2)
 lines(xx, predict(glm1, newdata = data.frame(x1 = xx), type = "response"),
       col = "steelblue", lwd = 2)
-legend("bottomright", c("lineare Regression", "GLM"), col = c("tomato", "steelblue"),
-       lwd = 2, bty = "n", cex = 0.8)
 # rechts: Zähldaten
 x2 <- runif(60, 0, 10)
 y2 <- rpois(60, exp(-1 + 0.35 * x2))
@@ -3353,11 +3359,12 @@ Leo Breiman, der den Random Forest in seiner heutigen Form entwickelt hat, besch
 \end{center}
 \end{figure}
 
+\needspace{9\baselineskip}
 Breiman schätzte damals, dass etwa 98\,\% der Statistiker der ersten Kultur angehörten, und kritisierte das deutlich:
 
-\begin{quote}
+\begin{quote}\begin{otherlanguage}{english}
 The statistical community has been committed to the almost exclusive use of data models. This commitment has led to irrelevant theory, questionable conclusions, and has kept statisticians from working on a large range of interesting current problems.
-\end{quote}
+\end{otherlanguage}\end{quote}
 \noindent (Sinngemäß: Die Statistik habe sich fast ausschließlich auf Datenmodelle gestützt; das habe zu irrelevanter Theorie und fragwürdigen Schlüssen geführt und die Statistiker von vielen interessanten aktuellen Problemen ferngehalten.)
 
 Heute sind die Grenzen weniger scharf, und viele Statistikerinnen und Statistiker verwenden beide Ansätze, je nachdem, welche Frage sie beantworten wollen.
@@ -3916,7 +3923,7 @@ Um Pseudoreplikation zu vermeiden, braucht man Replikate auf der Ebene, auf der 
 
 \subsection{Stichprobengröße und Teststärke}\label{sec: power}
 
-Bleibt die Frage, wie viele unabhängige Replikate man braucht. Wie wir in Kapitel~\ref{ch: tests} gesehen haben, hängt die Typ-I-Fehlerrate nicht von der Anzahl der Datenpunkte ab; sie ist immer $\alpha$ (bei diskreten Tests höchstens $\alpha$). Was sich mit der Stichprobengröße ändert, ist die \textbf{Teststärke} (engl. power), also 1 minus die Rate der falsch negativen Ergebnisse (Typ-II-Fehler), und damit auch die False Discovery Rate (Abschnitt~\ref{sec: fdr}). Im Allgemeinen steigt die Teststärke, je stärker der Effekt ist und je mehr Daten vorliegen. Sie sinkt, wenn die Streuung der Daten zunimmt oder wenn man $\alpha$ verkleinert.
+Bleibt die Frage, wie viele unabhängige Replikate man braucht. Wie wir in Kapitel~\ref{ch: tests} gesehen haben, hängt die Typ-I-Fehlerrate nicht von der Anzahl der Datenpunkte ab; sie ist immer $\alpha$ (bei diskreten Tests höchstens $\alpha$). Was sich mit der Stichprobengröße ändert, ist die Teststärke (engl. power), also 1 minus die Rate der falsch negativen Ergebnisse (Typ-II-Fehler), und damit auch die False Discovery Rate (Abschnitt~\ref{sec: fdr}). Im Allgemeinen steigt die Teststärke, je stärker der Effekt ist und je mehr Daten vorliegen. Sie sinkt, wenn die Streuung der Daten zunimmt oder wenn man $\alpha$ verkleinert.
 
 In den meisten Fällen kann man die Effektstärke und die Streuung aus Erfahrung, aus der Literatur oder aus einer Pilotstudie abschätzen. Dann kann man in einer \textbf{Poweranalyse} (engl. power analysis)\marginnote{Poweranalyse: berechnet vor dem Versuch, wie viele Replikate für eine gewünschte Teststärke nötig sind.} berechnen, wie viele Replikate benötigt werden, um eine bestimmte Teststärke zu erreichen. Als Effektstärke nimmt man dabei den kleinsten Effekt, den man noch sicher entdecken möchte, weil er biologisch relevant wäre. Hier ein Beispiel in R für den t-Test. Bei einem Gruppenunterschied von 1 und einer Standardabweichung von 1.5 benötigen wir knapp 50 Replikate pro Gruppe, um eine Teststärke von 0.9 zu erreichen:
 
@@ -3960,7 +3967,7 @@ Das dritte Prinzip ist die \textbf{Replikation} an unabhängigen Versuchseinheit
 
 \subsection{Randomisiertes Blockdesign}\label{sec: blockdesign}
 
-Wie verteilt man die Behandlungen nun auf ein Feld oder ein Gewächshaus? Sie völlig zufällig zu verteilen (vollständige Randomisierung), ist schon gut, denn im Mittel hängt die Behandlung dann nicht mit Gradienten im Boden oder im Licht zusammen. Bei wenigen Replikaten kann es aber passieren, dass zufällig doch mehr Kontrollen auf der schlechteren Seite stehen. Besser ist meist das \emph{randomisierte Blockdesign} (Abb.~\ref{fig: RandomizedBlockDesign}). Man teilt die Fläche in Blöcke, die in sich möglichst einheitlich sind, und bringt in jedem Block die Kontrolle und alle Behandlungen unter, innerhalb des Blocks in zufälliger Anordnung. Weil Kontrolle und Behandlungen eines Blocks nahe beieinander liegen, wirken sich Boden, Mikroklima oder der Tag der Messung auf alle gleich aus. Bei der Auswertung nimmt man den Block als zusätzlichen Faktor ins Modell. Damit wird die Variation zwischen den Blöcken herausgerechnet, und die Teststärke steigt. Das Prinzip funktioniert im Labor genauso wie im Feld; ein Block kann auch ein Messtag oder ein Regalbrett sein. Auch die beiden Klimakammern in Abb.~\ref{fig: pseudoreplikation}b bilden zwei solche Blöcke.
+Wie verteilt man die Behandlungen nun auf ein Feld oder ein Gewächshaus? Ordnet man sie systematisch an, etwa alle Behandlungen auf der einen und alle Kontrollen auf der anderen Seite, ist ihr Effekt nicht vom Effekt eines Gradienten im Boden zu trennen (Abb.~\ref{fig: RandomizedBlockDesign}a). Sie völlig zufällig zu verteilen (vollständige Randomisierung, Abb.~\ref{fig: RandomizedBlockDesign}b), ist schon gut, denn im Mittel hängt die Behandlung dann nicht mit Gradienten im Boden oder im Licht zusammen. Bei wenigen Replikaten kann es aber passieren, dass zufällig doch mehr Kontrollen auf der schlechteren Seite stehen (in Abb.~\ref{fig: RandomizedBlockDesign}b 7 der 12 Kontrollen). Besser ist meist das \emph{randomisierte Blockdesign} (Abb.~\ref{fig: RandomizedBlockDesign}c). Man teilt die Fläche in Blöcke, die in sich möglichst einheitlich sind, und bringt in jedem Block die Kontrolle und alle Behandlungen unter, innerhalb des Blocks in zufälliger Anordnung. Weil Kontrolle und Behandlungen eines Blocks nahe beieinander liegen, wirken sich Boden, Mikroklima oder der Tag der Messung auf alle gleich aus. Bei der Auswertung nimmt man den Block als zusätzlichen Faktor ins Modell. Damit wird die Variation zwischen den Blöcken herausgerechnet, und die Teststärke steigt. Das Prinzip funktioniert im Labor genauso wie im Feld; ein Block kann auch ein Messtag oder ein Regalbrett sein. Auch die beiden Klimakammern in Abb.~\ref{fig: pseudoreplikation}b bilden zwei solche Blöcke.
 
 \begin{figure*}[htbp]
 \begin{center}
@@ -4057,7 +4064,7 @@ Wie verteilt man die Behandlungen nun auf ein Feld oder ein Gewächshaus? Sie v�
 \draw[very thick] (20.15,2.15) rectangle (20.85,3.75);
 \node[font=\small,align=center] at (18,-1.1) {c) randomisierte\\Blöcke};
 \end{tikzpicture}
-\caption{Drei Möglichkeiten, eine Behandlung (B, dunkel) und eine Kontrolle (K, hell) mit je zwölf Parzellen auf einem Feld anzuordnen, dessen Boden von links (fruchtbar, dunkel) nach rechts (karg, hell) schlechter wird. a) Bei systematischer Anordnung steht die Behandlung auf dem besseren Boden; ihr Effekt ist nicht vom Bodeneffekt zu trennen. b) Bei vollständiger Randomisierung ist das im Mittel ausgeschlossen; im Einzelfall können aber zufällig mehr Kontrollen auf einer Seite stehen (hier 7 der 12 Kontrollen auf der kargen rechten Hälfte). c) Im randomisierten Blockdesign bilden je zwei direkt benachbarte Parzellen auf gleich gutem Boden einen Block (schwarzer Rahmen; zur Verdeutlichung mit Abstand gezeichnet). Jeder Block enthält eine Behandlung und eine Kontrolle in zufälliger Anordnung. Der Block wird als Faktor ins Modell aufgenommen.}
+\caption{Drei Anordnungen von Behandlung (B, dunkel) und Kontrolle (K, hell) mit je zwölf Parzellen auf einem Feld, dessen Boden von links (fruchtbar, dunkel) nach rechts (karg, hell) schlechter wird: a) systematisch, b) vollständig randomisiert, c) randomisierte Blöcke aus je zwei benachbarten Parzellen auf gleich gutem Boden (schwarze Rahmen, zur Verdeutlichung mit Abstand gezeichnet).}
 \label{fig: RandomizedBlockDesign}
 \end{center}
 \end{figure*}
@@ -4121,7 +4128,7 @@ Natürliche Experimente sind ein Glücksfall, denn die Zuweisung ist hier annäh
 
 Fassen wir zusammen. Eine gute Versuchsplanung beginnt nicht mit der Frage, wie viele Replikate man braucht, sondern mit der Frage, was man wissen will und welche Daten dafür nötig sind. Die folgende Checkliste ordnet die Schritte dieses Kapitels in der Reihenfolge, in der man sie bei der Planung durchgehen sollte.
 
-\begin{mdframed}[backgroundcolor=black!10,rightline=false,leftline=false,nobreak=true]
+\begin{mdframed}[backgroundcolor=black!10,rightline=false,leftline=false]
 \textbf{Checkliste für die Versuchsplanung}
 
 \begin{enumerate}\setlength{\itemsep}{1pt}
